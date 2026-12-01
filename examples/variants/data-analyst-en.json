@@ -1,0 +1,83 @@
+{
+  "schemaVersion": 1,
+  "target": {
+    "company": "Spruce Retail (fictional)",
+    "role": "Data Analytics Intern"
+  },
+  "language": "en",
+  "headline": "Data Analytics Intern",
+  "sections": [
+    {
+      "type": "experience",
+      "entries": [
+        {
+          "factId": "retail",
+          "bullets": [
+            {
+              "detailId": "clean",
+              "text": "Cleaned and joined records from eight pilot stores in SQL and added date and category checks."
+            },
+            {
+              "detailId": "report",
+              "text": "Maintained a revenue, basket-size, and repeat-purchase dashboard that operations used to review weekly campaigns."
+            },
+            {
+              "detailId": "segment",
+              "text": "Compared new and returning customer journeys and documented findings and data limitations for the review."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "projects",
+      "entries": [
+        {
+          "factId": "model",
+          "bullets": [
+            {
+              "detailId": "forecast",
+              "text": "Used Python to split observations by week, compare moving-average and regression baselines, and report MAE."
+            },
+            {
+              "detailId": "artifact",
+              "text": "Published a reproducible notebook and error plots by time slot, identifying the limited holiday sample."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "skills",
+      "entries": [
+        {
+          "factId": "data-tools",
+          "bullets": []
+        }
+      ]
+    },
+    {
+      "type": "education",
+      "entries": [
+        {
+          "factId": "edu",
+          "bullets": [
+            {
+              "detailId": "course",
+              "text": "Completed coursework in statistics, databases, and mathematical modeling."
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "highlight": {
+    "factId": "retail",
+    "detailIds": [
+      "clean",
+      "report",
+      "segment"
+    ],
+    "caption": "Analytics project scope"
+  }
+}

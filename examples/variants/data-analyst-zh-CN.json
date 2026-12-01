@@ -1,0 +1,83 @@
+{
+  "schemaVersion": 1,
+  "target": {
+    "company": "云杉零售（虚构）",
+    "role": "数据分析实习生"
+  },
+  "language": "zh-CN",
+  "headline": "数据分析实习生",
+  "sections": [
+    {
+      "type": "experience",
+      "entries": [
+        {
+          "factId": "retail",
+          "bullets": [
+            {
+              "detailId": "clean",
+              "text": "用 SQL 清洗并合并 8 家样例门店的交易记录，补充日期和品类校验。"
+            },
+            {
+              "detailId": "report",
+              "text": "维护收入、客单价和复购看板，供运营团队核对每周活动表现。"
+            },
+            {
+              "detailId": "segment",
+              "text": "对比新客和回访顾客的购买路径，将发现和数据限制写进复盘。"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "projects",
+      "entries": [
+        {
+          "factId": "model",
+          "bullets": [
+            {
+              "detailId": "forecast",
+              "text": "用 Python 按周划分训练和验证集，对比移动平均与回归基线，使用 MAE 报告误差。"
+            },
+            {
+              "detailId": "artifact",
+              "text": "输出可复现的笔记本和分时段误差图，标出节假日样本不足的限制。"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "skills",
+      "entries": [
+        {
+          "factId": "data-tools",
+          "bullets": []
+        }
+      ]
+    },
+    {
+      "type": "education",
+      "entries": [
+        {
+          "factId": "edu",
+          "bullets": [
+            {
+              "detailId": "course",
+              "text": "完成统计学、数据库与数学建模课程。"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "highlight": {
+    "factId": "retail",
+    "detailIds": [
+      "clean",
+      "report",
+      "segment"
+    ],
+    "caption": "数据分析项目范围"
+  }
+}

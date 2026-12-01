@@ -1,0 +1,74 @@
+{
+  "schemaVersion": 1,
+  "target": {
+    "company": "Dot Learning (fictional)",
+    "role": "Math Education Product Intern"
+  },
+  "language": "en",
+  "headline": "Math Education Product Intern",
+  "sections": [
+    {
+      "type": "projects",
+      "entries": [
+        {
+          "factId": "prototype",
+          "bullets": [
+            {
+              "detailId": "prototype",
+              "text": "Built a clickable prototype with tiered hints and retries and documented the question rules."
+            },
+            {
+              "detailId": "usability",
+              "text": "Observed six sessions and adjusted hint timing based on pauses and verbal feedback."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "experience",
+      "entries": [
+        {
+          "factId": "tutor",
+          "bullets": [
+            {
+              "detailId": "errors",
+              "text": "Categorized errors in worked fraction exercises to help teachers plan small-group explanations."
+            },
+            {
+              "detailId": "feedback",
+              "text": "Collected feedback from 12 students and reviewed ambiguous instructions and hint order with the teacher."
+            },
+            {
+              "detailId": "lesson",
+              "text": "Supported a trial lesson on fraction word problems, recorded where learners got stuck, and drafted additional hints."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "education",
+      "entries": [
+        {
+          "factId": "edu",
+          "bullets": [
+            {
+              "detailId": "course",
+              "text": "Completed coursework in statistics, databases, and mathematical modeling."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "skills",
+      "entries": [
+        {
+          "factId": "product-tools",
+          "bullets": []
+        }
+      ]
+    }
+  ]
+}
