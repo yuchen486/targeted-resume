@@ -14,6 +14,6 @@
 | 公开文件 | v1.1.0 源码 ZIP 56 个文件、静态 ZIP 25 个文件，逐一核对展开字节；新增 INSTALL_PROMPT.md、NOTICE、CONTRIBUTING.md、growth 契约（中英）、growth-inbox 模板、setup-env.ps1/sh；无任何 `private/`、`.env` 或测试残留条目。 |
 | 环境脚本 | setup-env.sh 通过 bash -n；setup-env.ps1 通过 PSParser 语法检查。两脚本只写工作区 .conda/.cache，优先 Conda、回退已有 Node 22.13+。未在干净机器实测完整安装流程。 |
 | 许可 | LICENSE 换为 Apache-2.0 官方文本（202 行），新增 NOTICE；package.json license=Apache-2.0；README/AGENTS/CONTRIBUTING/THIRD_PARTY 同步声明 v1.0.0 及更早按 MIT 继续有效。 |
-| 发布 | v1.1.0 标签与 Release（源码 ZIP、静态 ZIP、SHA-256 清单）；gh-pages 同步更新；发布状态以最终交付报告为准。 |
+| 发布 | v1.1.0 已推送 main（f4d4a78）并打标签；Release 附源码 ZIP、静态 ZIP、SHA-256 清单（API 核对齐全）；GitHub 识别许可为 Apache-2.0；gh-pages 已更新（c357966），Pages 状态 built，线上 NOTICE / growth 模板 200，import.html 含宋体选项。 |
 
 自动检查记录见 `out/acceptance/report.json`（含 `realCaseConsentedPublicExample`、`hanFontPriorityFallback`）。跨操作系统和手机真机按接收环境另行验证。
