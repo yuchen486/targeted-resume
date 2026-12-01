@@ -2,7 +2,7 @@ import pdfMake from 'pdfmake/build/pdfmake.js';
 import * as pdfjs from 'pdfjs-dist/legacy/build/pdf.mjs';
 import { parseResume } from './data.mjs';
 import { generateResumePdf } from './pdf.mjs';
-import { fontDefinitions, fontFiles, validateFontFile } from './font-files.mjs';
+import { fontDefinitions, hanCandidates, latinFaces, validateFontFile } from './font-files.mjs';
 
 const id = (name) => document.getElementById(name);
 const profileInput = id('profile');
@@ -48,19 +48,33 @@ function prepareResources() {
   return resourcePromise;
 }
 
+function selectedFontNames() {
+  return new Set(Array.from(fontInput.files ?? [], ({ name }) => name.toLowerCase()));
+}
+
+function readyHanCandidate(selected) {
+  return hanCandidates.find((candidate) =>
+    selected.has(candidate.regular.file) && selected.has(candidate.bold.file)) ?? undefined;
+}
+
 function refreshButton() {
-  const selected = new Set(Array.from(fontInput.files ?? [], ({ name }) => name.toLowerCase()));
-  generateButton.disabled = !profile || !variant || !fontFiles.every((file) => selected.has(file)) || generating;
+  const selected = selectedFontNames();
+  const latinReady = selected.has(latinFaces.regular.file) && selected.has(latinFaces.bold.file);
+  generateButton.disabled = !profile || !variant || !readyHanCandidate(selected) || !latinReady || generating;
   generateButton.textContent = generating ? '正在生成…' : '生成 PDF';
 }
 
 async function readSelectedFonts() {
   const selected = new Map(Array.from(fontInput.files ?? [], (file) => [file.name.toLowerCase(), file]));
-  return Object.fromEntries(await Promise.all(fontFiles.map(async (file) => {
-    const bytes = new Uint8Array(await selected.get(file).arrayBuffer());
-    validateFontFile(file, bytes);
-    return [file, { data: bytes }];
+  const han = readyHanCandidate(selectedFontNames());
+  if (!han) throw new Error('请选择一套中文字体：微软雅黑（msyh.ttc + msyhbd.ttc）或宋体+黑体（simsun.ttc + simhei.ttf）。');
+  const pairs = [han.regular, han.bold, latinFaces.regular, latinFaces.bold];
+  const fontData = Object.fromEntries(await Promise.all(pairs.map(async (face) => {
+    const bytes = new Uint8Array(await selected.get(face.file).arrayBuffer());
+    validateFontFile(face.file, bytes);
+    return [face.file, { data: bytes }];
   })));
+  return { fontData, han };
 }
 
 function resetOutput() {
@@ -124,9 +138,18 @@ profileInput.addEventListener('change', () => { void changeFile(profileInput, 'p
 variantInput.addEventListener('change', () => { void changeFile(variantInput, 'variant'); });
 fontInput.addEventListener('change', () => {
   changeInputs();
-  const selected = new Set(Array.from(fontInput.files ?? [], ({ name }) => name.toLowerCase()));
-  const missing = fontFiles.filter((file) => !selected.has(file));
-  status.textContent = missing.length ? '请同时选择四个字体文件。缺少 ' + missing.join('、') + '。' : '已选齐四个字体文件。';
+  const selected = selectedFontNames();
+  const han = readyHanCandidate(selected);
+  const missingLatin = [latinFaces.regular.file, latinFaces.bold.file].filter((file) => !selected.has(file));
+  if (!han && missingLatin.length) {
+    status.textContent = '请选择一套中文字体（微软雅黑 msyh.ttc+msyhbd.ttc，或宋体 simsun.ttc+黑体 simhei.ttf），并选齐 times.ttf、timesbd.ttf。';
+  } else if (!han) {
+    status.textContent = '缺少中文字体：微软雅黑（msyh.ttc+msyhbd.ttc）或宋体+黑体（simsun.ttc+simhei.ttf）任选一套。';
+  } else if (missingLatin.length) {
+    status.textContent = '已选中 ' + han.label + '。缺少西文字体 ' + missingLatin.join('、') + '。';
+  } else {
+    status.textContent = '字体已就绪：' + han.label + ' + Times New Roman。';
+  }
   refreshButton();
 });
 
@@ -167,10 +190,10 @@ form.addEventListener('submit', async (event) => {
   status.textContent = '正在生成和校验 PDF。';
   try {
     const resume = parseResume(profile, variant);
-    const [, fontData] = await Promise.all([prepareResources(), readSelectedFonts()]);
+    const [, { fontData, han }] = await Promise.all([prepareResources(), readSelectedFonts()]);
     if (revision !== inputRevision) return;
     pdfMake.addVirtualFileSystem(fontData);
-    pdfMake.setFonts(fontDefinitions());
+    pdfMake.setFonts(fontDefinitions(undefined, han));
     const { bytes, compact } = await generateResumePdf(resume, { pdfMake, pdfjs });
     if (revision !== inputRevision) return;
     const filename = (resume.name + '-' + (resume.headline || '简历')).replace(/[<>:"/\\|?*\u0000-\u001f]/gu, '-').slice(0, 100) + '.pdf';

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
-import { readFile, writeFile } from 'node:fs/promises';
+import { readFile, writeFile, mkdir, copyFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseResume } from '../src/data.mjs';
@@ -40,7 +40,10 @@ async function assertEmbeddedDelivery(result) {
   );
   const postScriptNames = fontDescriptors.map((font) => /\/FontName \/\w+\+(\S+)/u.exec(font)?.[1]).sort();
   const expectedFonts = ['TimesNewRomanPS-BoldMT', 'TimesNewRomanPSMT'];
-  if (result.resume.language === 'zh-CN') expectedFonts.unshift('MicrosoftYaHei', 'MicrosoftYaHei-Bold');
+  if (result.resume.language === 'zh-CN') {
+    expectedFonts.unshift(...(result.hanFont === 'simsun'
+      ? ['SimHei', 'SimSun'] : ['MicrosoftYaHei', 'MicrosoftYaHei-Bold']));
+  }
   assert.deepEqual(postScriptNames, expectedFonts);
   await withPdf(result.bytes, async (pdf) => {
     const page = await pdf.getPage(1);
@@ -116,6 +119,36 @@ for (const language of ['zh-CN', 'en']) {
     pdfSha256: hash(result.bytes),
   });
   console.log('通过  ' + name + ' · 真实案例 · A4 · 一页 · HTML/PDF 一致');
+}
+
+// Font priority: with only SimSun + SimHei present, the Han face falls back to SimSun.
+const simsunDir = join(output, 'simsun-fonts');
+await mkdir(simsunDir, { recursive: true });
+const windowsFonts = join(process.env.WINDIR || 'C:\\Windows', 'Fonts');
+for (const file of ['simsun.ttc', 'simhei.ttf', 'times.ttf', 'timesbd.ttf']) {
+  await copyFile(join(windowsFonts, file), join(simsunDir, file));
+}
+const previousFontDir = process.env.RESUME_FONT_DIR;
+process.env.RESUME_FONT_DIR = simsunDir;
+try {
+  const simsunResult = await exportResume({
+    profile: profilePath,
+    variant: variantPath('data-analyst-zh-CN'),
+    out: join(output, 'simsun-fallback.pdf'),
+  });
+  assert.equal(simsunResult.hanFont, 'simsun');
+  const simsunFonts = await assertEmbeddedDelivery(simsunResult);
+  records.push({
+    name: 'simsun-fallback-zh-CN',
+    pages: 1, a4: true, textOrder: true, fontsEmbedded: true,
+    embeddedPostScriptNames: simsunFonts, blackInkOnly: true,
+    compact: simsunResult.compact, fonts: simsunResult.fonts,
+    pdfSha256: hash(simsunResult.bytes),
+  });
+  console.log('通过  simsun-fallback-zh-CN · 宋体+黑体回退 · A4 · 一页');
+} finally {
+  if (previousFontDir === undefined) delete process.env.RESUME_FONT_DIR;
+  else process.env.RESUME_FONT_DIR = previousFontDir;
 }
 
 const titles = (resume) => resume.sections.flatMap((section) => section.entries.map((entry) => entry.id));
@@ -230,6 +263,7 @@ const report = {
     longLink: true,
     overflow: true,
     realCaseConsentedPublicExample: true,
+    hanFontPriorityFallback: true,
   },
 };
 await writeFile(join(output, 'report.json'), JSON.stringify(report, null, 2) + '\n');

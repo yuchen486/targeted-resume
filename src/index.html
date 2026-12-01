@@ -28,7 +28,7 @@
             <input id="variant" name="variant" type="file" accept=".json,application/json">
             <label for="local-fonts">本机字体文件</label>
             <input id="local-fonts" type="file" accept=".ttc,.ttf" aria-describedby="font-help" multiple>
-            <p id="font-help" class="detail">同时选择 msyh.ttc、msyhbd.ttc、times.ttf 和 timesbd.ttf。Windows 字体目录通常为 C:\Windows\Fonts。</p>
+            <p id="font-help" class="detail">中文任选一套：微软雅黑 msyh.ttc + msyhbd.ttc（优先），或宋体 simsun.ttc + 黑体 simhei.ttf；西文选 times.ttf + timesbd.ttf。Windows 字体目录通常为 C:\Windows\Fonts。</p>
             <button type="submit" id="generate" class="button button-primary" disabled>生成 PDF</button>
           </form>
           <p id="status" class="status" role="status" aria-live="polite"></p>
@@ -58,7 +58,7 @@
           <div id="preview-paper" class="paper" aria-busy="false">
             <p id="preview-empty" class="paper-message">生成后在这里查看成品。</p>
           </div>
-          <p id="font-status" class="detail font-status" hidden>中文使用微软雅黑，西文及数字使用 Times New Roman。</p>
+          <p id="font-status" class="detail font-status" hidden>中文使用微软雅黑或宋体（按设备可用性优先雅黑），西文及数字使用 Times New Roman。</p>
         </section>
       </div>
     </main>

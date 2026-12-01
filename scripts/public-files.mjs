@@ -2,7 +2,7 @@ import { lstat, mkdir, readFile, readdir, writeFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 
 export const exampleFiles = [
-  'examples/profile.json', 'examples/REWRITE_EVIDENCE.md',
+  'examples/profile.json', 'examples/REWRITE_EVIDENCE.md', 'examples/growth-inbox.json',
   'examples/variants/data-analyst-zh-CN.json', 'examples/variants/data-analyst-en.json',
   'examples/variants/math-education-zh-CN.json', 'examples/variants/math-education-en.json',
 ];
@@ -17,6 +17,7 @@ export const staticInputs = new Map([
   ['import.html', 'src/index.html'], ['style.css', 'src/style.css'],
   ['pdf.worker.mjs', 'node_modules/pdfjs-dist/legacy/build/pdf.worker.min.mjs'],
   ['licenses/project.txt', 'LICENSE'],
+  ['licenses/project-notice.txt', 'NOTICE'],
   ['licenses/readable-resume-html.txt', 'third-party/readable-resume-html/LICENSE'],
   ['licenses/pdfmake.txt', 'node_modules/pdfmake/LICENSE'],
   ['licenses/pdfjs.txt', 'node_modules/pdfjs-dist/LICENSE'],
@@ -29,15 +30,17 @@ export const staticFiles = [...staticInputs.keys(), 'index.html', 'sample-resume
 
 const skill = 'skills/targeted-resume/';
 export const sourceFiles = [
-  '.gitignore', 'AGENTS.md', 'LICENSE', 'PROJECT_BRIEF.md', 'README.md', 'THIRD_PARTY.md', 'VERIFICATION.md',
+  '.gitignore', 'AGENTS.md', 'CONTRIBUTING.md', 'INSTALL_PROMPT.md', 'LICENSE', 'NOTICE',
+  'PROJECT_BRIEF.md', 'README.md', 'THIRD_PARTY.md', 'VERIFICATION.md',
   'environment.yml', 'package.json', 'package-lock.json',
   ...exampleFiles,
   ...realCaseFiles,
   ...['data.mjs', 'font-files.mjs', 'index.html', 'pdf.mjs', 'release-styles.mjs', 'style.css', 'web.mjs']
     .map((file) => 'src/' + file),
   ...['acceptance.mjs', 'build.mjs', 'delivery.mjs', 'desktop.mjs', 'export.mjs', 'inspect-pdf.mjs',
-    'pdf-input.mjs', 'public-files.mjs', 'release.mjs', 'serve.mjs'].map((file) => 'scripts/' + file),
-  ...['SKILL.md', 'delivery.json', 'references/zh-CN/workflow.md', 'references/en/workflow.md'].map((file) => skill + file),
+    'pdf-input.mjs', 'public-files.mjs', 'release.mjs', 'serve.mjs', 'setup-env.ps1', 'setup-env.sh'].map((file) => 'scripts/' + file),
+  ...['SKILL.md', 'delivery.json', 'references/zh-CN/workflow.md', 'references/en/workflow.md',
+    'references/zh-CN/growth.md', 'references/en/growth.md'].map((file) => skill + file),
   ...['LICENSE', 'index.html', 'style.css'].map((file) => 'third-party/readable-resume-html/' + file),
   ...['OFL-Inter.txt', 'OFL-Liberation.txt', 'OFL-NotoSansCJK.txt', 'OFL-NotoSerifSC.txt'].map((file) => 'assets/fonts/' + file),
 ];

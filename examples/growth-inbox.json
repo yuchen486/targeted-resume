@@ -1,0 +1,1 @@
+{"facts": [], "intakeLog": [], "kind": "growth-inbox", "notes": "跨会话自动收录箱：其他对话/任务中对简历构建有用的信息先记入 intakeLog（原始摘录+来源+日期），核实后合并进 facts 或 private/profile.json。仅存本机，Git 忽略，永不进入发布清单。撤销：删除对应条目即可，合并过的事实按 stableId 回滚。", "schemaVersion": 1}

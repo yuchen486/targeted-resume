@@ -5,7 +5,7 @@ import pdfMake from 'pdfmake';
 import * as pdfjs from 'pdfjs-dist/legacy/build/pdf.mjs';
 import { parseResume } from '../src/data.mjs';
 import { generateResumePdf } from '../src/pdf.mjs';
-import { fontDefinitions, fontFiles, fontNames, validateFontFile } from '../src/font-files.mjs';
+import { fontDefinitions, fontNames, selectHanFont, validateFontFile, latinFaces } from '../src/font-files.mjs';
 import { defaultStyleId } from '../src/release-styles.mjs';
 import { deliveryHtml } from './delivery.mjs';
 import { renderPdfPreview } from './pdf-input.mjs';
@@ -14,15 +14,20 @@ pdfMake.setUrlAccessPolicy(() => false);
 
 async function resolveDesktopFonts() {
   const folder = resolve(process.env.RESUME_FONT_DIR || join(process.env.WINDIR || 'C:\\Windows', 'Fonts'));
-  const allowedFiles = new Set(fontFiles.map((file) => join(folder, file)));
-  await Promise.all(fontFiles.map(async (file) => {
+  const readFont = async (file) => {
     const bytes = await readFile(join(folder, file)).catch((error) => {
       if (error.code !== 'ENOENT') throw error;
       throw new Error('找不到所需字体 ' + file + '。请在 Windows 安装字体，或通过 RESUME_FONT_DIR 指定已有字体目录。');
     });
-    validateFontFile(file, bytes);
-  }));
-  return { allowedFiles, definitions: fontDefinitions((file) => join(folder, file)) };
+    return new Uint8Array(bytes);
+  };
+  const han = await selectHanFont(readFont);
+  for (const face of [latinFaces.regular, latinFaces.bold]) {
+    validateFontFile(face.file, await readFont(face.file));
+  }
+  const usedFiles = [han.regular.file, han.bold.file, latinFaces.regular.file, latinFaces.bold.file];
+  const allowedFiles = new Set(usedFiles.map((file) => join(folder, file)));
+  return { allowedFiles, definitions: fontDefinitions((file) => join(folder, file), han), han };
 }
 
 export async function readJson(path) {
@@ -38,11 +43,11 @@ let pendingGeneration = Promise.resolve();
 
 export function renderDesktop(resume) {
   const next = pendingGeneration.then(async () => {
-    const { allowedFiles, definitions } = await resolveDesktopFonts();
+    const { allowedFiles, definitions, han } = await resolveDesktopFonts();
     pdfMake.setLocalAccessPolicy((path) => allowedFiles.has(path));
     pdfMake.setFonts(definitions);
     const result = await generateResumePdf(resume, { pdfMake, pdfjs });
-    return { ...result, fonts: fontNames };
+    return { ...result, fonts: { ...fontNames, han: han.label }, hanFont: han.id };
   });
   pendingGeneration = next.catch(() => {});
   return next;
