@@ -12,5 +12,6 @@
 | 检索回退 | 在迁移目录仅使用虚构 JD 和已核实底稿，生成无量化数字的紧凑稿，并记录 JD 来源。其他搜索平台的实际接入取决于接收方配置。 |
 | 公开文件 | 源码 ZIP 48 个文件、静态 ZIP 23 个文件，逐一核对展开字节；两份包均含 `examples/yuxuan-miao/` 四个公开文件，静态包另含两份真实案例 PDF；无任何 `private/` 或 `.env` 条目。加入清单外文件后打包拒绝的防护逻辑保留。 |
 | 发布预检 | 项目版本为 `v1.0.0`。已首发开源至 `yuchen486/targeted-resume`（public，main 分支，55 个文件，提交 `5eeff94`）；标签 `v1.0.0` 与 Release 附件（源码 ZIP、静态 ZIP、SHA-256 清单）已发布并经 GitHub API 核对。 |
+| GitHub Pages | 已启用，来源 `gh-pages` 分支根目录（24 个文件 = 静态清单 23 + `.nojekyll`），HTTPS 强制，API 状态 `built`。站点 <https://yuchen486.github.io/targeted-resume/>：curl 逐一比对 12 个线上文件与 `dist/` 字节（`import.html` 仅换行符 LF/CRLF 差异，内容一致）；Playwright Chromium 在线验证首页浮窗下载 blob 与 `sample-resume.pdf` SHA-256 一致，`/import.html` 组件就绪，真实案例中英文 PDF（220570 / 84184 字节）线上 SHA-256 与本地构建一致，证据与底稿链接 200；截图见 `out/acceptance/pages-import-real-case.png`。 |
 
 自动检查记录见 `out/acceptance/report.json`（含 `realCaseConsentedPublicExample`）。跨操作系统和手机真机按接收环境另行验证。
