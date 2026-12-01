@@ -11,6 +11,6 @@
 | Windows 同机迁移 | 把工作区 ZIP 解到带中文和空格的独立目录，创建独立 Conda 环境，完成 `npm ci`、样例验收、静态构建和重新打包。 |
 | 检索回退 | 在迁移目录仅使用虚构 JD 和已核实底稿，生成无量化数字的紧凑稿，并记录 JD 来源。其他搜索平台的实际接入取决于接收方配置。 |
 | 公开文件 | 源码 ZIP 48 个文件、静态 ZIP 23 个文件，逐一核对展开字节；两份包均含 `examples/yuxuan-miao/` 四个公开文件，静态包另含两份真实案例 PDF；无任何 `private/` 或 `.env` 条目。加入清单外文件后打包拒绝的防护逻辑保留。 |
-| 发布预检 | 项目版本为 `v1.0.0`。GitHub 目标为 `yuchen486/targeted-resume`。本机 GitHub CLI 已以 yuchen486 登录且为活动账号（repo 权限），仓库尚未创建；发布状态以最终交付报告为准。 |
+| 发布预检 | 项目版本为 `v1.0.0`。已首发开源至 `yuchen486/targeted-resume`（public，main 分支，55 个文件，提交 `5eeff94`）；标签 `v1.0.0` 与 Release 附件（源码 ZIP、静态 ZIP、SHA-256 清单）已发布并经 GitHub API 核对。 |
 
 自动检查记录见 `out/acceptance/report.json`（含 `realCaseConsentedPublicExample`）。跨操作系统和手机真机按接收环境另行验证。
