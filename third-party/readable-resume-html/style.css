@@ -1,0 +1,207 @@
+/*
+ * Plain, from ReadableResume (https://readableresume.com/templates/plain).
+ * The sizes come from the Google Docs original: Arial at 11 pt with 1.15 line
+ * spacing, a 20 pt name, 11.5 pt section headings and 0.6 in margins. They're
+ * in points so the printed page matches the original.
+ */
+
+:root {
+	--ink: #000;
+	--paper: #fff;
+	--desk: #e4e5e7;
+	--note: #3d4147;
+	/* Liberation Sans and Arimo have the same letter widths as Arial, so the
+	   lines break in the same places on systems that don't have Arial. */
+	--font: Arial, "Liberation Sans", Arimo, Helvetica, sans-serif;
+	--font-ui: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+	color-scheme: light;
+}
+
+/* No size here on purpose: the paper size you pick in the print dialog
+   (US Letter or A4) is the one that's used. The Docs file has 0.6 in margins
+   on Letter and 15 mm on A4; 0.6 in keeps the line breaks the same as the
+   Docs file on both. */
+@page {
+	margin: 0.6in;
+}
+
+* {
+	box-sizing: border-box;
+}
+
+html {
+	background: var(--desk);
+	-webkit-text-size-adjust: 100%;
+	text-size-adjust: 100%;
+}
+
+body {
+	margin: 0;
+	padding: 32px 16px 64px;
+	color: var(--ink);
+	/* 1.32 is what Google Docs uses for Arial at 1.15 line spacing */
+	font: 11pt/1.32 var(--font);
+}
+
+/* On screen the resume is drawn as a sheet of US Letter */
+.sheet {
+	max-width: 8.5in;
+	min-height: 11in;
+	margin: 0 auto;
+	padding: 0.6in;
+	background: var(--paper);
+	box-shadow: 0 1px 3px rgb(0 0 0 / 0.12), 0 12px 32px -16px rgb(0 0 0 / 0.3);
+	/* Long email addresses and links wrap instead of widening the page on phones */
+	overflow-wrap: break-word;
+}
+
+h1,
+h2,
+h3,
+p,
+ul {
+	margin: 0;
+	font-size: inherit;
+}
+
+h1 {
+	font-size: 20pt;
+	line-height: 1.15;
+	margin-bottom: 1pt;
+}
+
+h2 {
+	margin-top: 9pt;
+	margin-bottom: 3pt;
+	font-size: 11.5pt;
+	line-height: 1.15;
+	text-transform: uppercase;
+	break-after: avoid;
+}
+
+/* The space between jobs. The first entry under a heading sits closer. */
+.entry + .entry {
+	margin-top: 9pt;
+}
+
+/* Left part, then the right part pushed to the margin. The text stays in
+   reading order, so a parser reads "Company Location". When the left part is
+   too long, the right part drops to the next line, still right-aligned. */
+.row {
+	display: flex;
+	flex-wrap: wrap;
+	column-gap: 1em;
+	break-after: avoid;
+}
+
+/* Without min-width: 0 a long company name or location keeps its full width
+   and pushes the page sideways on a phone. */
+.row > * {
+	min-width: 0;
+}
+
+/* No nowrap here: when the left part is too long, flex-wrap moves the whole
+   right part to the next line first, so dates only break when they don't fit
+   on a line by themselves. */
+.right {
+	margin-left: auto;
+	text-align: right;
+}
+
+/* Same hang as the Docs file: dot at 0.1 in, text at 0.25 in. It's a hanging
+   indent rather than a positioned dot on purpose: Chrome draws positioned
+   elements last, which would move every bullet to the end of the PDF's text. */
+ul {
+	padding-left: 0.1in;
+	list-style: none;
+}
+
+li {
+	padding-left: 0.15in;
+	text-indent: -0.15in;
+	break-inside: avoid;
+}
+
+li::before {
+	content: "•";
+	display: inline-block;
+	width: 0.15in;
+	text-indent: 0;
+}
+
+a {
+	color: inherit;
+	text-underline-offset: 0.15em;
+	text-decoration-thickness: 0.5pt;
+}
+
+a:focus-visible {
+	outline: 2px solid currentColor;
+	outline-offset: 2px;
+}
+
+.note {
+	max-width: 8.5in;
+	margin: 0 auto 24px;
+	color: var(--note);
+	font: 15px/1.6 var(--font-ui);
+}
+
+.note p {
+	max-width: 72ch;
+}
+
+.note a {
+	color: var(--ink);
+	font-weight: 500;
+}
+
+/* Phones: no desk, the sheet fills the screen */
+@media screen and (max-width: 8.75in) {
+	html {
+		background: var(--paper);
+	}
+
+	body {
+		padding: 0;
+	}
+
+	.sheet {
+		min-height: 0;
+		padding: 24px 16px 40px;
+		box-shadow: none;
+	}
+
+	.note {
+		margin: 0;
+		padding: 16px;
+		border-bottom: 1px solid var(--desk);
+	}
+}
+
+@media print {
+	html,
+	body {
+		background: none;
+	}
+
+	body {
+		padding: 0;
+	}
+
+	.sheet {
+		max-width: none;
+		min-height: 0;
+		padding: 0;
+		box-shadow: none;
+	}
+
+	.note {
+		display: none;
+	}
+
+	/* Links still work in the PDF but look like the rest of the text */
+	a {
+		text-decoration: none;
+	}
+}

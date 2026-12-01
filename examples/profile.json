@@ -1,0 +1,252 @@
+{
+  "schemaVersion": 1,
+  "basics": {
+    "name": {
+      "zh-CN": "林予安",
+      "en": "Yuan Lin"
+    },
+    "location": {
+      "zh-CN": "上海",
+      "en": "Shanghai"
+    },
+    "contacts": [
+      {
+        "label": {
+          "zh-CN": "邮箱",
+          "en": "Email"
+        },
+        "value": "yuan.lin@example.com",
+        "url": "mailto:yuan.lin@example.com"
+      },
+      {
+        "label": {
+          "zh-CN": "作品集",
+          "en": "Portfolio"
+        },
+        "value": "example.org/yuan-lin",
+        "url": "https://example.org/yuan-lin"
+      }
+    ],
+    "byline": {
+      "zh-CN": "澄川大学 · 信息与计算科学",
+      "en": "Chengchuan University · Information and Computing Science"
+    }
+  },
+  "facts": [
+    {
+      "id": "edu",
+      "section": "education",
+      "title": {
+        "zh-CN": "澄川大学",
+        "en": "Chengchuan University"
+      },
+      "subtitle": {
+        "zh-CN": "信息与计算科学，本科",
+        "en": "BSc Information and Computing Science"
+      },
+      "date": "2023.09 - 2027.06",
+      "details": [
+        {
+          "id": "course",
+          "text": {
+            "zh-CN": "完成统计学、数据库与数学建模课程。",
+            "en": "Completed coursework in statistics, databases, and mathematical modeling."
+          }
+        }
+      ]
+    },
+    {
+      "id": "retail",
+      "section": "experience",
+      "title": {
+        "zh-CN": "桥屿零售实验室",
+        "en": "Qiaoyu Retail Lab"
+      },
+      "subtitle": {
+        "zh-CN": "数据分析实习生",
+        "en": "Data Analytics Intern"
+      },
+      "date": "2026.03 - 2026.06",
+      "details": [
+        {
+          "id": "clean",
+          "text": {
+            "zh-CN": "用 SQL 清洗并合并 8 家样例门店的交易记录，补充日期和品类校验。",
+            "en": "Cleaned and joined records from eight pilot stores in SQL and added date and category checks."
+          },
+          "metric": {
+            "value": {
+              "zh-CN": "8",
+              "en": "8"
+            },
+            "label": {
+              "zh-CN": "样例门店",
+              "en": "Pilot stores"
+            }
+          }
+        },
+        {
+          "id": "report",
+          "text": {
+            "zh-CN": "维护收入、客单价和复购指标看板。运营同事用看板核对每周活动表现。",
+            "en": "Maintained a dashboard for revenue, basket size, and repeat purchases. Operations used it to review weekly campaigns."
+          },
+          "metric": {
+            "value": {
+              "zh-CN": "3",
+              "en": "3"
+            },
+            "label": {
+              "zh-CN": "看板指标",
+              "en": "Dashboard metrics"
+            }
+          }
+        },
+        {
+          "id": "segment",
+          "text": {
+            "zh-CN": "对比新客和回访顾客的购买路径，将发现和数据限制写进复盘。",
+            "en": "Compared new and returning customer journeys and documented findings and data limitations for the review."
+          },
+          "metric": {
+            "value": {
+              "zh-CN": "2",
+              "en": "2"
+            },
+            "label": {
+              "zh-CN": "对比客群",
+              "en": "Customer groups"
+            }
+          }
+        }
+      ],
+      "link": {
+        "label": {
+          "zh-CN": "项目示意",
+          "en": "Project example"
+        },
+        "url": "https://example.org/yuan-lin/analytics"
+      }
+    },
+    {
+      "id": "tutor",
+      "section": "experience",
+      "title": {
+        "zh-CN": "栖山青少年学习中心",
+        "en": "Qishan Youth Learning Center"
+      },
+      "subtitle": {
+        "zh-CN": "数学课程助教",
+        "en": "Mathematics Teaching Assistant"
+      },
+      "date": "2025.09 - 2026.01",
+      "details": [
+        {
+          "id": "errors",
+          "text": {
+            "zh-CN": "整理学生分式练习的解题过程，归纳错误类型。教研老师用错误标签安排分组讲解。",
+            "en": "Grouped errors from students’ worked fraction exercises. Teachers used the tags to plan small-group explanations."
+          }
+        },
+        {
+          "id": "feedback",
+          "text": {
+            "zh-CN": "收集 12 名学生的课后反馈，和授课教师讨论题面歧义与提示顺序。",
+            "en": "Collected feedback from 12 students and reviewed ambiguous instructions and hint order with the teacher."
+          }
+        },
+        {
+          "id": "lesson",
+          "text": {
+            "zh-CN": "协助试讲分数应用题，记录学生卡住的步骤并补写提示。",
+            "en": "Supported a trial lesson on fraction word problems, recorded where learners got stuck, and drafted additional hints."
+          }
+        }
+      ]
+    },
+    {
+      "id": "model",
+      "section": "projects",
+      "title": {
+        "zh-CN": "校园食堂需求预测",
+        "en": "Campus Cafeteria Demand Forecast"
+      },
+      "subtitle": {
+        "zh-CN": "独立课程项目",
+        "en": "Independent Course Project"
+      },
+      "date": "2025.11",
+      "details": [
+        {
+          "id": "forecast",
+          "text": {
+            "zh-CN": "用 Python 按周划分训练和验证集，对比移动平均与回归基线，使用 MAE 报告误差。",
+            "en": "Used Python to split observations by week, compare moving-average and regression baselines, and report MAE."
+          }
+        },
+        {
+          "id": "artifact",
+          "text": {
+            "zh-CN": "输出可复现的笔记本和分时段误差图，标出节假日样本不足的限制。",
+            "en": "Published a reproducible notebook and error plots by time slot, identifying the limited holiday sample."
+          }
+        }
+      ]
+    },
+    {
+      "id": "prototype",
+      "section": "projects",
+      "title": {
+        "zh-CN": "分数闯关练习原型",
+        "en": "Fraction Practice Prototype"
+      },
+      "subtitle": {
+        "zh-CN": "小组项目，负责交互流程",
+        "en": "Team Project, Interaction Design"
+      },
+      "date": "2026.04",
+      "details": [
+        {
+          "id": "prototype",
+          "text": {
+            "zh-CN": "制作分层提示和错题重试原型，交付可点击流程和题目规则说明。",
+            "en": "Built a clickable prototype with tiered hints and retries and documented the question rules."
+          }
+        },
+        {
+          "id": "usability",
+          "text": {
+            "zh-CN": "观察 6 次试用，依据停顿点和口头反馈调整提示出现时机。",
+            "en": "Observed six sessions and adjusted hint timing based on pauses and verbal feedback."
+          }
+        }
+      ]
+    },
+    {
+      "id": "data-tools",
+      "section": "skills",
+      "title": {
+        "zh-CN": "SQL、Python、Excel",
+        "en": "SQL, Python, Excel"
+      },
+      "subtitle": {
+        "zh-CN": "数据清洗、指标设计、可视化",
+        "en": "Data cleaning, metric design, visualization"
+      },
+      "details": []
+    },
+    {
+      "id": "product-tools",
+      "section": "skills",
+      "title": {
+        "zh-CN": "Figma、Excel、GeoGebra",
+        "en": "Figma, Excel, GeoGebra"
+      },
+      "subtitle": {
+        "zh-CN": "交互原型、课堂观察、数学可视化",
+        "en": "Interaction prototyping, classroom observation, mathematical visualization"
+      },
+      "details": []
+    }
+  ]
+}

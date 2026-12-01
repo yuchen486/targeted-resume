@@ -1,0 +1,83 @@
+import { lstat, mkdir, readFile, readdir, writeFile } from 'node:fs/promises';
+import { dirname, join } from 'node:path';
+
+export const exampleFiles = [
+  'examples/profile.json', 'examples/REWRITE_EVIDENCE.md',
+  'examples/variants/data-analyst-zh-CN.json', 'examples/variants/data-analyst-en.json',
+  'examples/variants/math-education-zh-CN.json', 'examples/variants/math-education-en.json',
+];
+
+// Real case published with the subject's consent; keep private/ out of every manifest.
+export const realCaseFiles = [
+  'examples/yuxuan-miao/profile.json', 'examples/yuxuan-miao/EVIDENCE.md',
+  'examples/yuxuan-miao/variants/engineering-zh-CN.json', 'examples/yuxuan-miao/variants/engineering-en.json',
+];
+
+export const staticInputs = new Map([
+  ['import.html', 'src/index.html'], ['style.css', 'src/style.css'],
+  ['pdf.worker.mjs', 'node_modules/pdfjs-dist/legacy/build/pdf.worker.min.mjs'],
+  ['licenses/project.txt', 'LICENSE'],
+  ['licenses/readable-resume-html.txt', 'third-party/readable-resume-html/LICENSE'],
+  ['licenses/pdfmake.txt', 'node_modules/pdfmake/LICENSE'],
+  ['licenses/pdfjs.txt', 'node_modules/pdfjs-dist/LICENSE'],
+  ...exampleFiles.map((file) => [file, file]),
+  ...realCaseFiles.map((file) => [file, file]),
+]);
+
+export const staticFiles = [...staticInputs.keys(), 'index.html', 'sample-resume.pdf',
+  'yuxuan-miao-zh-CN.pdf', 'yuxuan-miao-en.pdf', 'web.mjs', 'web.mjs.LEGAL.txt'];
+
+const skill = 'skills/targeted-resume/';
+export const sourceFiles = [
+  '.gitignore', 'AGENTS.md', 'LICENSE', 'PROJECT_BRIEF.md', 'README.md', 'THIRD_PARTY.md', 'VERIFICATION.md',
+  'environment.yml', 'package.json', 'package-lock.json',
+  ...exampleFiles,
+  ...realCaseFiles,
+  ...['data.mjs', 'font-files.mjs', 'index.html', 'pdf.mjs', 'release-styles.mjs', 'style.css', 'web.mjs']
+    .map((file) => 'src/' + file),
+  ...['acceptance.mjs', 'build.mjs', 'delivery.mjs', 'desktop.mjs', 'export.mjs', 'inspect-pdf.mjs',
+    'pdf-input.mjs', 'public-files.mjs', 'release.mjs', 'serve.mjs'].map((file) => 'scripts/' + file),
+  ...['SKILL.md', 'delivery.json', 'references/zh-CN/workflow.md', 'references/en/workflow.md'].map((file) => skill + file),
+  ...['LICENSE', 'index.html', 'style.css'].map((file) => 'third-party/readable-resume-html/' + file),
+  ...['OFL-Inter.txt', 'OFL-Liberation.txt', 'OFL-NotoSansCJK.txt', 'OFL-NotoSerifSC.txt'].map((file) => 'assets/fonts/' + file),
+];
+
+// Public manifests use project-relative slash-separated paths, never linked files.
+export async function readPublicFile(root, file) {
+  const parts = file.split('/');
+  let path = root;
+  if (parts.some((part) => !part || part === '.' || part === '..' || /[\\:]/u.test(part))) {
+    throw new Error('Invalid public file path: ' + file);
+  }
+  for (const [index, part] of parts.entries()) {
+    path = join(path, part);
+    const stat = await lstat(path);
+    if (index === parts.length - 1 ? !stat.isFile() : !stat.isDirectory()) {
+      throw new Error('Unexpected public file type: ' + file);
+    }
+  }
+  return readFile(path);
+}
+
+export async function writePublicFile(root, file, bytes) {
+  const path = join(root, file);
+  await mkdir(dirname(path), { recursive: true });
+  await writeFile(path, bytes);
+}
+
+export async function assertPublicTree(root, manifest) {
+  const pending = new Set(manifest);
+  async function walk(dir, prefix = '') {
+    for (const entry of await readdir(dir, { withFileTypes: true })) {
+      const file = prefix + entry.name;
+      if (entry.isDirectory() && manifest.some((name) => name.startsWith(file + '/'))) {
+        await walk(join(dir, entry.name), file + '/');
+      } else if (!entry.isFile() || !pending.delete(file)) {
+        throw new Error('Unexpected release entry: ' + file);
+      }
+    }
+  }
+  if (!(await lstat(root)).isDirectory()) throw new Error('Invalid release root: ' + root);
+  await walk(root);
+  if (pending.size) throw new Error('Missing release files: ' + [...pending].join(', '));
+}

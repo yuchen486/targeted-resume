@@ -1,0 +1,74 @@
+{
+  "schemaVersion": 1,
+  "target": {
+    "company": "圆点学习（虚构）",
+    "role": "数学教育产品实习生"
+  },
+  "language": "zh-CN",
+  "headline": "数学教育产品实习生",
+  "sections": [
+    {
+      "type": "projects",
+      "entries": [
+        {
+          "factId": "prototype",
+          "bullets": [
+            {
+              "detailId": "prototype",
+              "text": "制作分层提示和错题重试原型，交付可点击流程和题目规则说明。"
+            },
+            {
+              "detailId": "usability",
+              "text": "观察 6 次试用，依据停顿点和口头反馈调整提示出现时机。"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "experience",
+      "entries": [
+        {
+          "factId": "tutor",
+          "bullets": [
+            {
+              "detailId": "errors",
+              "text": "按错误类型整理分式练习的解题过程，供教研老师安排分组讲解。"
+            },
+            {
+              "detailId": "feedback",
+              "text": "收集 12 名学生的课后反馈，和授课教师讨论题面歧义与提示顺序。"
+            },
+            {
+              "detailId": "lesson",
+              "text": "协助试讲分数应用题，记录学生卡住的步骤并补写提示。"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "education",
+      "entries": [
+        {
+          "factId": "edu",
+          "bullets": [
+            {
+              "detailId": "course",
+              "text": "完成统计学、数据库与数学建模课程。"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "skills",
+      "entries": [
+        {
+          "factId": "product-tools",
+          "bullets": []
+        }
+      ]
+    }
+  ]
+}

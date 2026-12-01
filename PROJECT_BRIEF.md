@@ -1,0 +1,8 @@
+# 岗位定制一页简历 · 项目接续
+
+本项目以独立工作区和可复用技能交付。Codex 负责读材料、整理事实、核对岗位、生成岗位版与证据记录。静态 HTML 与 PDF 在本地打开后可预览和下载。
+
+- 以 [README.md](README.md) 为安装和目录约定的入口。Conda 优先，Windows 本地原字体用于 PDF 子集嵌入。个人资料存放在 `private/`。
+- 岗位流程由 [技能](skills/targeted-resume/SKILL.md)维护。Codex 使用 `no-negative-echo`。博查为可选首选，其他已配置的搜索工具或用户提供的资料可接续。
+- 13 号版式固定单页 A4、纯黑白与本机字体。正文仅展开一项重点。岗位版可选择密度，事实与改写继续用 v1 ID 关联。
+- 先跑 `npm run acceptance`，再构建静态站并用 `npm run package:release` 生成两份公开 ZIP。代码清单和静态清单控制分发范围。验证情况见 [VERIFICATION.md](VERIFICATION.md)。

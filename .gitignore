@@ -1,0 +1,10 @@
+node_modules/
+.conda/
+/.agents/skills/targeted-resume/
+.cache/
+dist/
+out/
+private/
+.env
+.env.*
+*.log

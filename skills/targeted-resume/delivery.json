@@ -1,0 +1,36 @@
+{
+  "schema_version": 1,
+  "name": "targeted-resume",
+  "version": "1.0.0",
+  "files": [
+    "SKILL.md",
+    "references/zh-CN/workflow.md",
+    "references/en/workflow.md"
+  ],
+  "requirements": [
+    {
+      "id": "targeted-resume-workspace",
+      "kind": "input",
+      "handling": "Provide the project folder with package.json, scripts/export.mjs, and the sample data."
+    },
+    {
+      "id": "node",
+      "kind": "host",
+      "handling": "Desktop export uses Node.js 22.13 or newer. The static browser workflow uses a modern web browser.",
+      "probe": {
+        "type": "command",
+        "name": "node"
+      }
+    },
+    {
+      "id": "no-negative-echo",
+      "kind": "input",
+      "handling": "Required for the Codex workflow. Install or reuse the verified runtime from https://github.com/yuxuan6426/no-negative-echo."
+    },
+    {
+      "id": "bocha-web-search",
+      "kind": "input",
+      "handling": "Optional first choice with BOCHA_API_KEY. Fall back to a user-selected search skill or MCP, then Codex web search, then supplied or already verified evidence."
+    }
+  ]
+}
