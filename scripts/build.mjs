@@ -1,7 +1,6 @@
 import { lstat, mkdir, mkdtemp, realpath, rename, rm } from 'node:fs/promises';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { build } from 'esbuild';
 import { exportResume } from './desktop.mjs';
 import { assertPublicTree, readPublicFile, staticFiles, staticInputs, writePublicFile } from './public-files.mjs';
 
@@ -19,30 +18,21 @@ try {
   for (const [target, source] of staticInputs) {
     await writePublicFile(next, target, await readPublicFile(root, source));
   }
-  await build({
-    absWorkingDir: root,
-    entryPoints: ['src/web.mjs'],
-    outfile: join(next, 'web.mjs'),
-    bundle: true,
-    minify: true,
-    platform: 'browser',
-    format: 'esm',
-    target: ['safari18', 'firefox128', 'chrome125'],
-    legalComments: 'linked',
-  });
   await exportResume({
     profile: join(next, 'examples/profile.json'),
     variant: join(next, 'examples/variants/data-analyst-zh-CN.json'),
     out: join(next, 'sample-resume.pdf'),
     htmlOut: join(next, 'index.html'),
   });
-  for (const language of ['zh-CN', 'en']) {
-    await exportResume({
-      profile: join(next, 'examples/yuxuan-miao/profile.json'),
-      variant: join(next, 'examples/yuxuan-miao/variants/engineering-' + language + '.json'),
-      out: join(next, 'yuxuan-miao-' + language + '.pdf'),
-      htmlOut: join(stage, 'real-case-' + language + '.html'),
-    });
+  for (const [role, prefix] of [['engineering', 'yuxuan-miao-'], ['ai4s-simulation', 'yuxuan-miao-ai4s-']]) {
+    for (const language of ['zh-CN', 'en']) {
+      await exportResume({
+        profile: join(next, 'examples/yuxuan-miao/profile.json'),
+        variant: join(next, 'examples/yuxuan-miao/variants/' + role + '-' + language + '.json'),
+        out: join(next, prefix + language + '.pdf'),
+        htmlOut: join(next, prefix + language + '.html'),
+      });
+    }
   }
   await assertPublicTree(next, staticFiles);
 
@@ -61,7 +51,7 @@ try {
     }
     throw error;
   }
-  console.log('静态网页已构建至 dist/');
+  console.log('静态成品已构建至 dist/');
 } finally {
   if (!keepRecovery && await realpath(stage) === stage) await rm(stage, { recursive: true });
 }

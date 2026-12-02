@@ -11,11 +11,10 @@ export const exampleFiles = [
 export const realCaseFiles = [
   'examples/yuxuan-miao/profile.json', 'examples/yuxuan-miao/EVIDENCE.md',
   'examples/yuxuan-miao/variants/engineering-zh-CN.json', 'examples/yuxuan-miao/variants/engineering-en.json',
+  'examples/yuxuan-miao/variants/ai4s-simulation-zh-CN.json', 'examples/yuxuan-miao/variants/ai4s-simulation-en.json',
 ];
 
 export const staticInputs = new Map([
-  ['import.html', 'src/index.html'], ['style.css', 'src/style.css'],
-  ['pdf.worker.mjs', 'node_modules/pdfjs-dist/legacy/build/pdf.worker.min.mjs'],
   ['licenses/project.txt', 'LICENSE'],
   ['licenses/project-notice.txt', 'NOTICE'],
   ['licenses/readable-resume-html.txt', 'third-party/readable-resume-html/LICENSE'],
@@ -26,7 +25,10 @@ export const staticInputs = new Map([
 ]);
 
 export const staticFiles = [...staticInputs.keys(), 'index.html', 'sample-resume.pdf',
-  'yuxuan-miao-zh-CN.pdf', 'yuxuan-miao-en.pdf', 'web.mjs', 'web.mjs.LEGAL.txt'];
+  'yuxuan-miao-zh-CN.pdf', 'yuxuan-miao-zh-CN.html',
+  'yuxuan-miao-en.pdf', 'yuxuan-miao-en.html',
+  'yuxuan-miao-ai4s-zh-CN.pdf', 'yuxuan-miao-ai4s-zh-CN.html',
+  'yuxuan-miao-ai4s-en.pdf', 'yuxuan-miao-ai4s-en.html'];
 
 const skill = 'skills/targeted-resume/';
 export const sourceFiles = [
@@ -35,11 +37,13 @@ export const sourceFiles = [
   'environment.yml', 'package.json', 'package-lock.json',
   ...exampleFiles,
   ...realCaseFiles,
-  ...['data.mjs', 'font-files.mjs', 'index.html', 'pdf.mjs', 'release-styles.mjs', 'style.css', 'web.mjs']
+  ...['data.mjs', 'font-files.mjs', 'pdf.mjs', 'release-styles.mjs']
     .map((file) => 'src/' + file),
-  ...['acceptance.mjs', 'build.mjs', 'delivery.mjs', 'desktop.mjs', 'export.mjs', 'inspect-pdf.mjs',
+  ...['acceptance.mjs', 'audit-copy.mjs', 'build.mjs', 'delivery.mjs', 'desktop.mjs', 'export.mjs', 'inspect-pdf.mjs',
     'pdf-input.mjs', 'public-files.mjs', 'release.mjs', 'serve.mjs', 'setup-env.ps1', 'setup-env.sh'].map((file) => 'scripts/' + file),
-  ...['SKILL.md', 'delivery.json', 'references/zh-CN/workflow.md', 'references/en/workflow.md',
+  ...['SKILL.md', 'delivery.json',
+    'references/zh-CN/positioning.md', 'references/en/positioning.md',
+    'references/zh-CN/workflow.md', 'references/en/workflow.md',
     'references/zh-CN/growth.md', 'references/en/growth.md'].map((file) => skill + file),
   ...['LICENSE', 'index.html', 'style.css'].map((file) => 'third-party/readable-resume-html/' + file),
   ...['OFL-Inter.txt', 'OFL-Liberation.txt', 'OFL-NotoSansCJK.txt', 'OFL-NotoSerifSC.txt'].map((file) => 'assets/fonts/' + file),

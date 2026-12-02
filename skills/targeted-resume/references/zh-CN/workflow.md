@@ -1,11 +1,19 @@
-# 用 Codex 生成一页简历
+# 用 Codex 构建岗位定制一页简历
 
-1. **读材料并整理事实。** 读取用户贴文、Markdown、v1 JSON、DOCX、文本 PDF、PNG/JPEG 与手机照片。使用已连接的文档读取能力获取 DOCX 文本，保留段落、表格或章节定位。对 PDF 运行 `npm run inspect:pdf -- --input <本地路径>`。用户提供的是扫描件时加 `--scan`，混合 PDF 的可疑页用 `--image-page <页码>` 生成 300 DPI 图。用 Codex 查看原图或局部放大，核对姓名、日期、联系方式、技术名、数字和角色。模糊、冲突、无法读取的字段在私有证据中标为待核，继续处理清晰部分。
-2. **保存事实底稿。** 参照 `examples/profile.json` 写入 `private/profile.json`。新增或更新事实沿用稳定 ID，来源记录用材料文件名、页码、章节或截图区域。保留原文中的专名，缺少官方英文名时沿用已知拼写或原文。通用内容可忠实翻译，缺失的事实用省略字段表达。输出语言优先用用户要求，其次用主要材料的语言。底稿至少需要可核实的姓名和一项履历。
-3. **核对目标。** 优先使用已配置的博查技能。不可用时依次用用户指定且可用的检索技能或 MCP、Codex 内置搜索。搜索词只含公开公司、岗位或场景。指定公司时优先核对官方招聘页，再结合用户 JD。无公网来源时以用户 JD 或已核实材料继续，保存实际来源、查阅日期和证据状态。用户未给目标时交付通用求职版。
-4. **写岗位版本和对照。** 对照 `examples/variants/`，在 `private/<目标>/<语言>/` 写 `variant.json` 与 `evidence.md`。每个 bullet 引用所属 `factId`、`detailId`。证据记录目标职责和来源、对应条目、原事实定位。缺量化依据时用有原件支持的行动、交付物及使用情况表达，并附正规来源的公开写法、该写法为何适用与最后的改写。把待核字段单独列出来，PDF 使用已核对的内容。
-5. **导出并验证。** 运行 `npm run export -- --profile private/profile.json --variant <variant.json> --out <resume.pdf>`，输出同名 HTML、PDF 和字体。版面超页从诊断位置核对，缩短低相关表述，必要时删一项最低优先级内容，逐轮重新生成，底稿保留原事实。打开 Chrome 或 Edge 的成品页检查纸面与浮窗下载。交付两种文件与私有证据，说明使用了哪个来源及哪些信息待核。临时扫描图复核后清理。
+先读 [定位与防回潮规范](positioning.md)，再按以下五步完成事实沉淀、岗位拆解、竞争力改写与导出验证。
 
-13 号版式固定为 A4 单页、纯黑白、设备原版字体：中文优先微软雅黑，缺失时回退宋体+黑体（宋体无粗体面，标题用黑体）；西文 Times New Roman。通过 `highlight.factId` 选择唯一有已核事实的重点履历。用行动与交付展开，手头有已核数字时可选同一履历的 1–3 项指标与基线。其余条目各一条摘要和可选证据链接。缩短正文或设置 `layoutDensity` 为 `auto`、`standard`、`compact`。显式选档溢出时按诊断精简原选档，再复验。
+1. **读材料并原子化沉淀事实。** 读取用户贴文、Markdown、v1 JSON、DOCX、文本 PDF、PNG/JPEG 与手机照片。用文档读取工具提取 DOCX 段落、表格和标题；对 PDF 运行 `npm run inspect:pdf -- --input <本地路径>`（扫描件加 `--scan`，混合 PDF 的可疑页用 `--image-page <页码>` 输出 300 DPI 图）。核对姓名、日期、联系方式、技术栈、数字、奖项、链接与角色。模糊或冲突字段写入私有 `evidence.md` 的待核表，直接用已核清部分推进。
+2. **维护可复用的经历底稿。** 参照 `examples/profile.json` 和 `examples/yuxuan-miao/profile.json` 维护 `private/profile.json`，并吸纳 `private/growth-inbox.json` 中已核实的新增成果。新增或更新沿用稳定 ID，按业务痛点、技术机制、交付物、量化指标与外部背书拆成多个 `detailId`，记录原件出处（文件名、页码、章节或 URL）。**页首须保留至少一项可直接联系的联系方式（邮箱优先，按用户材料保留电话或主页链接）**，不得擅自移除。保留原文专名，通用内容忠实翻译；输出语言优先遵循用户要求，其次取主要材料语言。
+3. **拆解目标岗位的录用硬判据。** 优先调用已配置的博查技能（`bocha-web-search`）；不可用时依次使用用户指定的检索技能/MCP、Codex 内置联网搜索。检索词只含公开公司、岗位或业务场景，不夹带私人信息。指定公司时优先核对官方招聘页，再结合用户提供的 JD，提炼 3–5 条录用硬判据；无公网来源时直接基于用户 JD 或场景要求推进。用户未指定目标时生成通用高匹配求职版。
+4. **重构竞争力岗位版与证据对照。** 对照 `examples/yuxuan-miao/variants/`，在 `private/<目标>/<语言>/` 写 `variant.json` 与 `evidence.md`。按 [定位与防回潮规范](positioning.md) 执行：
+   - 选出最能证明第 1 号硬判据的唯一 `highlight.factId`，排在正文首位；有已核实数字时配 1–3 项 `highlight.detailIds` 与 `highlight.caption`，无数字时用五维硬证据展开。
+   - 每条 bullet 关联 `factId` 与 `detailId`，按岗位重构动词焦点与业务角度，不照抄底稿；支持按岗位在条目内覆写有底稿支撑的 `subtitle`、`badge` 与 `title`（例如不同岗位的技能栈与科研概览）。
+   - 私有 `evidence.md` 记录目标判据、来源与查阅日期、事实映射、增分补料清单及待核字段；PDF 仅使用已核对内容。
+5. **反防御审计、导出与单页核验。**
+   - 先跑 `npm run audit:copy -- --profile private/profile.json --variant <variant.json>`，清除任何自我拆台、免责套话或被动降级表述。
+   - 再跑 `npm run export -- --profile private/profile.json --variant <variant.json> --out <resume.pdf>`，输出同名独立 HTML 与 A4 单页 PDF。超页时按诊断位置精简低相关语句或调整 `layoutDensity`（`auto` / `standard` / `compact`），显式选档超页时保留选档并精简重跑，底稿保持完整。
+   - 在 Chrome 或 Edge 打开成品页检查纸面排版与悬浮下载；交付 PDF、离线 HTML 与私有证据（含来源、增分补料建议与待核字段），复核后清理 `private/.intake/` 临时扫描图。
 
-按 JD 写简历，而不是逼用户按 JD 提供信息：先检索岗位要求，再从已有事实（含 growth 收录）泛化与收敛选材；缺料时给可补全建议，无量化依据时用有原件支持的行动与交付表达，避免无内容可写。Agent 是用户的帮手，不是上司更不是敌人。
+## 13 号版式固定规格
+
+A4 单页、纯黑白、读取设备原版字体：中文优先微软雅黑，缺失时回退宋体+黑体（标题用黑体）；西文 Times New Roman。正文仅展开唯一重点履历，其余条目各保留一条高密度摘要与可选证据链接。

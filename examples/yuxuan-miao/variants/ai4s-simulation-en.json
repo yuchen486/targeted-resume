@@ -1,0 +1,88 @@
+{
+  "schemaVersion": 1,
+  "language": "en",
+  "target": {
+    "role": "AI4S Scientific Computing & Simulation Engineer"
+  },
+  "headline": "AI4S Scientific Computing / Physics-Constrained Simulation / CAE Tooling",
+  "edition": "Real Case · Yuxuan Miao",
+  "highlight": {
+    "factId": "thermal",
+    "detailIds": [
+      "turnaround",
+      "error",
+      "baselines"
+    ],
+    "caption": "Biren GPU quantum-circuit vs. classical baseline audit · InternLM Biren dual awards"
+  },
+  "sections": [
+    {
+      "type": "projects",
+      "title": "AI4S & Physics Simulation Projects",
+      "entries": [
+        {
+          "factId": "thermal",
+          "title": "Thermal PDE Audit | Quantum PDE Verification",
+          "bullets": [
+            {
+              "detailId": "summary",
+              "text": "Built a natural-language 1D heat-conduction audit Agent Skill running analytic, finite-difference, and UnitaryLab Schrödingerization quantum circuits (CPU/Biren GPU) via torch.supa and custom SUPA reduction kernels; won Outstanding Work and Community Co-Creation Awards (2026 InternLM Biren Track)."
+            }
+          ]
+        },
+        {
+          "factId": "physim",
+          "bullets": [
+            {
+              "detailId": "summary",
+              "text": "First-authored Physics Bulletin (2026, 45(8): 31–41) with an open-source zero-dependency Young's double-slit simulator; led a national innovation grant on 3D electromagnetic particle-dynamics virtual labs, plus 45 reproducible experiment notebooks and the 62-problem PhysDrill suite."
+            }
+          ]
+        },
+        {
+          "factId": "qits",
+          "bullets": [
+            {
+              "detailId": "summary",
+              "text": "Led a Python/Flask and Dify tutoring system integrating quantum-state visualization with knowledge-graph learning paths (2025 China Youth Open Challenge National Merit Award), achieving ~85% blind-review agreement with senior instructors and +13.6pp feedback satisfaction lift."
+            }
+          ]
+        },
+        {
+          "factId": "thermooptima",
+          "bullets": [
+            {
+              "detailId": "summary",
+              "text": "Built for Anhui Caikai Cloud Computing using OpenHands SDK agent orchestration backed by deterministic Python thermophysical solvers, pairing source-cited property datasets, multi-model comparison, valid-temperature bounds, and physical sanity checks."
+            }
+          ]
+        },
+        {
+          "factId": "pyaedt",
+          "bullets": [
+            {
+              "detailId": "cae",
+              "text": "Enabled AEDT Student launch and startup auto-connect in the official Ansys PyAEDT-MCP server with regression tests (merged upstream in PR #176 as co-author), streamlining natural-language control of industrial EM simulation."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "overview",
+      "title": "Publications & Scientific Stack",
+      "entries": [
+        {
+          "factId": "toolkit",
+          "title": "Computing Stack",
+          "subtitle": "Python, NumPy / SciPy, Wolfram, Ansys Maxwell / PyAEDT, UnitaryLab / torch.supa, FastAPI / React, OpenHands"
+        },
+        {
+          "factId": "research",
+          "title": "Journal Papers",
+          "subtitle": "1st author, Physics Bulletin 2026, 45(8): 31–41; 2nd author, Brazilian Journal of Physics 2026, 56: 236 (Ga-doped CrI3)"
+        }
+      ]
+    }
+  ]
+}

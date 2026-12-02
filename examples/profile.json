@@ -105,8 +105,8 @@
         {
           "id": "segment",
           "text": {
-            "zh-CN": "对比新客和回访顾客的购买路径，将发现和数据限制写进复盘。",
-            "en": "Compared new and returning customer journeys and documented findings and data limitations for the review."
+            "zh-CN": "拆解新客与回访顾客购买路径差异，形成复购归因复盘供运营调整投放策略。",
+            "en": "Segmented new and returning customer purchase paths and delivered a retention attribution brief for campaign adjustments."
           },
           "metric": {
             "value": {
@@ -158,8 +158,8 @@
         {
           "id": "lesson",
           "text": {
-            "zh-CN": "协助试讲分数应用题，记录学生卡住的步骤并补写提示。",
-            "en": "Supported a trial lesson on fraction word problems, recorded where learners got stuck, and drafted additional hints."
+            "zh-CN": "在分数应用题试讲中定位学生高频卡点，补写分层提示并完善课堂讲解流程。",
+            "en": "Pinpointed learner bottlenecks in fraction word-problem trial lessons and authored tiered instructional hints."
           }
         }
       ]
@@ -187,8 +187,8 @@
         {
           "id": "artifact",
           "text": {
-            "zh-CN": "输出可复现的笔记本和分时段误差图，标出节假日样本不足的限制。",
-            "en": "Published a reproducible notebook and error plots by time slot, identifying the limited holiday sample."
+            "zh-CN": "交付可复现分析笔记本与分时段误差图，支持按周滚动复算与基线对照。",
+            "en": "Delivered a reproducible analysis notebook and time-slot error plots supporting weekly reruns and baseline comparison."
           }
         }
       ]

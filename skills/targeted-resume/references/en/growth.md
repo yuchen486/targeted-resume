@@ -1,22 +1,18 @@
-# Self-growth & cross-session intake
+# Self-Growth & Cross-Session Career Maintenance
 
-After the user grants consent via the top-of-README install prompt, any agent with this skill installed should proactively capture résumé-relevant facts encountered in **other conversations or tasks** — no manual feeding required each time.
+Once authorized via [INSTALL_PROMPT.md](../../INSTALL_PROMPT.md), agents running this skill continuously build the user's career asset store across **other conversations and projects**, so every new milestone is ready for future applications.
 
-## Intake contract
+## Capture & Merge Contract
 
-1. **Trigger**: a verifiable new fact appears — project delivery, quantified result, award, role change, skill usage, publication, contact change.
-2. **Destination**: append to `private/growth-inbox.json` in the workspace (template: [examples/growth-inbox.json](../../examples/growth-inbox.json)). Create it from the template on first use; the file is Git-ignored.
-3. **Record shape** (`intakeLog` entries): stable `id` (reuse factId/detailId when updating), `capturedAt` (ISO date), `source` (conversation topic / file / URL — never invented), `excerpt` (verbatim or faithful paraphrase), `status`: `pending` → `merged` | `rejected`.
-4. **Merge**: after verification, fold the fact into `private/profile.json` keeping stable IDs and source records; mark the log entry `merged`. On conflict keep both versions flagged pending — never silently overwrite.
-5. **Audit & revocation**: every capture is traceable (source + date). "Delete that entry" removes it and rolls back any merged fact. Intake never changes the release manifest; `private/` is never published.
+1. **Capture high-signal facts**: Whenever a verifiable milestone surfaces—shipped systems, benchmark gains, merged upstream PRs, patent filings, accepted papers, awards, client sign-offs, role updates, or contact changes—record it as an atomic entry.
+2. **Destination**: Append to `private/growth-inbox.json` (template: [examples/growth-inbox.json](../../examples/growth-inbox.json)), created on first use and Git-ignored.
+3. **Record shape** (`intakeLog`): stable `id` (reuse existing `factId`/`detailId` when upgrading), ISO date `capturedAt`, verified `source` (topic / file / PR / URL), verbatim or faithful `excerpt`, and `status`: `pending` → `merged` | `rejected`.
+4. **Merge**: Fold verified records into `private/profile.json` as reusable atomic `details` with stable IDs and mark the log entry `merged`. Keep conflicting versions flagged `pending` rather than overwriting silently.
+5. **Audit & revocation**: Every entry keeps its source and date. "Delete that entry" removes the record and rolls back any merged fact. `private/` stays local and never enters release manifests.
 
-## Boundaries
+## Operating Boundaries
 
-- Capture only clearly résumé-relevant information; skip unrelated conversation content.
-- Uncertain facts stay `pending` and never enter the PDF; PDFs use verified content only.
-- Without install-prompt consent, fall back to explicit mode: capture only what the user actively provides.
-- Job searches still send only public company/role terms — never send captured private information into search queries.
-
-## The agent is a helper
-
-Write the résumé to the JD; never force the user to supply information to fit the JD. Search the role requirements first, then generalize and converge selection from existing facts (including growth intake). When evidence is missing, offer fill-in suggestions; without quantified proof, use actions and deliverables supported by source material — avoid leaving the page empty.
+- Capture only facts that strengthen career positioning or delivery proof; skip unrelated chatter.
+- Verify `pending` items before they enter a PDF, and run `npm run audit:copy` before export.
+- Without install-prompt consent, capture only materials the user explicitly supplies.
+- Send only public company, role, or domain keywords when researching job requirements.

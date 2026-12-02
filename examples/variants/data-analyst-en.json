@@ -23,7 +23,7 @@
             },
             {
               "detailId": "segment",
-              "text": "Compared new and returning customer journeys and documented findings and data limitations for the review."
+              "text": "Segmented new and returning customer purchase paths and delivered a retention attribution brief for campaign adjustments."
             }
           ]
         }
@@ -37,11 +37,11 @@
           "bullets": [
             {
               "detailId": "forecast",
-              "text": "Used Python to split observations by week, compare moving-average and regression baselines, and report MAE."
+              "text": "Built weekly train/validation splits in Python to benchmark moving-average and regression baselines by MAE."
             },
             {
               "detailId": "artifact",
-              "text": "Published a reproducible notebook and error plots by time slot, identifying the limited holiday sample."
+              "text": "Delivered a reproducible analysis notebook and time-slot error plots supporting weekly reruns and baseline comparison."
             }
           ]
         }

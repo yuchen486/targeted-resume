@@ -12,6 +12,14 @@
     "contacts": [
       {
         "label": {
+          "zh-CN": "邮箱",
+          "en": "Email"
+        },
+        "value": "yuxuan6426@foxmail.com",
+        "url": "mailto:yuxuan6426@foxmail.com"
+      },
+      {
+        "label": {
           "zh-CN": "GitHub",
           "en": "GitHub"
         },
@@ -20,8 +28,8 @@
       },
       {
         "label": {
-          "zh-CN": "个人主页",
-          "en": "Website"
+          "zh-CN": "主页",
+          "en": "Web"
         },
         "value": "yuxuan.wiki",
         "url": "https://www.yuxuan.wiki/"
@@ -31,7 +39,7 @@
           "zh-CN": "作品集",
           "en": "Portfolio"
         },
-        "value": "hnnu.team/portfolio.html",
+        "value": "hnnu.team",
         "url": "https://www.hnnu.team/portfolio.html"
       }
     ]
@@ -46,14 +54,14 @@
       },
       "badge": {
         "zh-CN": "第一申报人 · 省级一等奖",
-        "en": "Lead applicant · Provincial first prize"
+        "en": "Lead applicant · Provincial 1st Prize"
       },
       "details": [
         {
           "id": "summary",
           "text": {
-            "zh-CN": "主导端侧异构推理与基准评测工作台，将混合精度量化、结构化剪枝和 ONNX Runtime / DirectML 调度纳入同一流程。获 2025 年安徽青年科技创新“揭榜挂帅”擂台赛省级一等奖。",
-            "en": "Led an on-device heterogeneous inference and benchmarking workbench integrating mixed-precision quantization, structured pruning, and ONNX Runtime / DirectML scheduling. Won provincial first prize at the 2025 Anhui Youth Science and Technology Innovation open-challenge competition."
+            "zh-CN": "主导端侧异构推理与基准评测工作台，贯通混合精度量化、结构化剪枝与 ONNX Runtime / DirectML 跨后端调度，面向本地 CPU / 集成 GPU 实时推理落地；获 2025 安徽青年科技创新“揭榜挂帅”省级一等奖。",
+            "en": "Architected an on-device heterogeneous inference and benchmarking workbench integrating mixed-precision quantization, structured pruning, and ONNX Runtime / DirectML scheduling for local CPU/iGPU deployment; won Provincial 1st Prize at the 2025 Anhui Youth Science & Tech Innovation Open Challenge."
           }
         },
         {
@@ -69,7 +77,7 @@
             },
             "label": {
               "zh-CN": "平均推理延迟降幅",
-              "en": "Mean inference latency reduction"
+              "en": "Mean latency reduction"
             }
           }
         },
@@ -113,17 +121,17 @@
       "id": "pyaedt",
       "section": "projects",
       "title": {
-        "zh-CN": "Ansys PyAEDT-MCP｜学生版支持",
-        "en": "Ansys PyAEDT-MCP | Student Edition support"
+        "zh-CN": "Ansys PyAEDT-MCP｜AEDT Student 支持",
+        "en": "Ansys PyAEDT-MCP | Student Edition Support"
       },
       "badge": {
-        "zh-CN": "开源贡献者 · 已合入上游",
-        "en": "Open-source contributor · Merged upstream"
+        "zh-CN": "上游共同作者 · PR #176 合入",
+        "en": "Upstream co-author · Merged PR #176"
       },
       "link": {
         "label": {
           "zh-CN": "原始贡献 PR #155",
-          "en": "Original contribution PR #155"
+          "en": "Original PR #155"
         },
         "url": "https://github.com/ansys/pyaedt-mcp/pull/155"
       },
@@ -131,64 +139,36 @@
         {
           "id": "summary",
           "text": {
-            "zh-CN": "贯通 AEDT Student 的实例启动、显式连接和启动时自动连接，并补齐测试和文档。改动由 PR #155 提交，随 PR #176 合入官方主分支。",
-            "en": "Implemented AEDT Student instance launch, explicit connection, and auto-connect on startup, with tests and documentation. Submitted via PR #155 and merged into the official main branch through PR #176."
+            "zh-CN": "为 Ansys 官方电磁仿真 MCP 贯通 student_version 与 --student-version 的实例启动、显式连接及启动时自动连接，补齐自动化测试与文档；PR #155 随 PR #176 合入官方 main 分支并列共同作者。",
+            "en": "Wired student_version and --student-version across AEDT Student launch, explicit session attach, and startup auto-connect with tests and docs; submitted in PR #155 and merged into Ansys upstream main via PR #176 as co-author."
+          }
+        },
+        {
+          "id": "cae",
+          "text": {
+            "zh-CN": "打通 Ansys 官方电磁仿真 MCP 对 AEDT Student 的实例拉起与自动连接并补齐回归测试（上游 PR #176 合入），支撑自然语言直接驱动工业电磁仿真环境。",
+            "en": "Enabled AEDT Student launch and startup auto-connect in the official Ansys PyAEDT-MCP server with regression tests (merged upstream in PR #176), streamlining natural-language control of industrial EM simulation."
           }
         }
       ]
     },
     {
-      "id": "thermal",
+      "id": "huiji",
       "section": "projects",
       "title": {
-        "zh-CN": "热鉴｜Thermal PDE Audit",
-        "en": "Thermal PDE Audit"
+        "zh-CN": "徽迹｜Huiji GeoArchive 传统村落 GIS 标引",
+        "en": "Huiji GeoArchive | Traditional-Village GIS Workbench"
       },
       "badge": {
-        "zh-CN": "优秀作品奖 · 社区共创奖",
-        "en": "Outstanding work award · Community co-creation award"
-      },
-      "link": {
-        "label": {
-          "zh-CN": "开源仓库",
-          "en": "Open-source repository"
-        },
-        "url": "https://github.com/yuxuan6426/thermal-pde-audit"
+        "zh-CN": "省三等奖 · 发明专利受理",
+        "en": "Provincial 3rd Prize · Patent Filed"
       },
       "details": [
         {
           "id": "summary",
           "text": {
-            "zh-CN": "将自然语言描述的一维热传导问题转成可复现实验，同时运行解析解、经典有限差分和壁仞 GPU 量子线路仿真，输出误差与物理守恒核查。",
-            "en": "Turns natural-language 1D heat-conduction problems into reproducible experiments running analytic solutions, classical finite differences, and Biren GPU quantum-circuit simulation side by side, reporting error and physical-conservation checks."
-          }
-        }
-      ]
-    },
-    {
-      "id": "litz",
-      "section": "projects",
-      "title": {
-        "zh-CN": "Litz 线高频损耗｜可复现电磁建模",
-        "en": "Litz-wire high-frequency loss | Reproducible EM modeling"
-      },
-      "badge": {
-        "zh-CN": "开源研究项目",
-        "en": "Open-source research project"
-      },
-      "link": {
-        "label": {
-          "zh-CN": "模型与复现",
-          "en": "Model & reproduction"
-        },
-        "url": "https://github.com/yuxuan6426/litz-wire-research"
-      },
-      "details": [
-        {
-          "id": "summary",
-          "text": {
-            "zh-CN": "用 Wolfram 与 Ansys Maxwell 对照校准交流损耗，将求解参数、模型适用边界和验证证据纳入 Agent 工作流，支持复跑与对照。",
-            "en": "Cross-calibrates AC loss between Wolfram and Ansys Maxwell, embedding solver parameters, model validity bounds, and verification evidence in an agent workflow for reruns and comparison."
+            "zh-CN": "承接安徽文化发展研究院榜题，交付 React + FastAPI 全栈标引系统，集成批量入库、Tesseract OCR 线索提取、人工 GCP 配准与“图像—文献—空间”三证据复核导出；核心方法发明专利已受理（202611449883.3）。",
+            "en": "Delivered a React + FastAPI GIS workbench for the Anhui Institute of Cultural Development featuring batch ingest, Tesseract OCR extraction, manual GCP georeferencing, and image-text-spatial tri-evidence audit; core invention patent accepted (No. 202611449883.3)."
           }
         }
       ]
@@ -197,12 +177,12 @@
       "id": "clipsignal",
       "section": "projects",
       "title": {
-        "zh-CN": "ClipSignal｜汽配展会获客工作流",
-        "en": "ClipSignal | Auto-parts expo lead workflow"
+        "zh-CN": "ClipSignal｜冠英汽配展会获客工作流",
+        "en": "ClipSignal | Auto-Parts Expo Lead Workflow"
       },
       "badge": {
         "zh-CN": "湖州场现场交付",
-        "en": "Delivered on site in Huzhou"
+        "en": "Shipped on site in Huzhou"
       },
       "link": {
         "label": {
@@ -215,8 +195,226 @@
         {
           "id": "summary",
           "text": {
-            "zh-CN": "在 INTERCITY HACK 湖州场交付中英双语可编辑剪映草稿，并从公开评论梳理带原始出处的潜在买家线索，供外贸销售复核及跟进。",
-            "en": "Delivered bilingual editable CapCut drafts at INTERCITY HACK Huzhou and compiled potential-buyer leads from public comments with original sources for export-sales review and follow-up."
+            "zh-CN": "面向浙江冠英汽配出征上海法兰克福汽配展痛点，在 INTERCITY HACK 湖州场用 Codex Skills 自动编排 22 秒中英双语可编辑剪映草稿，并从视频号公开内容与评论提炼带原始出处的潜在买家线索供销售直接跟进。",
+            "en": "Built for Guanying Auto Parts ahead of Automechanika Shanghai at INTERCITY HACK Huzhou: used Codex Skills to assemble 22-second bilingual editable CapCut drafts and extract source-linked buyer leads from public WeChat Channels posts and comments."
+          }
+        }
+      ]
+    },
+    {
+      "id": "thermal",
+      "section": "projects",
+      "title": {
+        "zh-CN": "热鉴｜Thermal PDE Audit 物理约束量子仿真验证",
+        "en": "Thermal PDE Audit | Physics-Constrained Quantum Simulation"
+      },
+      "badge": {
+        "zh-CN": "壁仞飞翔杯双奖",
+        "en": "InternLM Biren Dual Awards"
+      },
+      "link": {
+        "label": {
+          "zh-CN": "开源仓库",
+          "en": "GitHub repository"
+        },
+        "url": "https://github.com/yuxuan6426/thermal-pde-audit"
+      },
+      "details": [
+        {
+          "id": "summary",
+          "text": {
+            "zh-CN": "构建自然语言驱动的一维热传导物理审计 Agent Skill，并行运行解析解、经典有限差分与 UnitaryLab Schrödingerization 量子线路（CPU 与壁仞国产 GPU），通过 torch.supa 与自定义 SUPA 归约核完成误差拆解与物理守恒核查；获 2026 书生国智科探挑战赛·壁仞飞翔杯优秀作品奖与社区共创奖。",
+            "en": "Built a natural-language 1D heat-conduction audit Agent Skill running analytic solutions, finite differences, and UnitaryLab Schrödingerization quantum circuits (CPU and Biren GPU) in parallel via torch.supa and custom SUPA reduction kernels; won Outstanding Work and Community Co-Creation Awards at the 2026 InternLM Biren Quantum Track."
+          }
+        },
+        {
+          "id": "agent",
+          "text": {
+            "zh-CN": "将自然语言物理问题转为受控可复现实验，同轮并行解析解、有限差分与壁仞国产 GPU 量子线路做双基线校验，约 30 秒输出误差与物理守恒审计报告（相对 L2 误差 1e-4 量级），获壁仞飞翔杯双奖。",
+            "en": "Compiles natural-language physics prompts into reproducible experiments cross-checked across analytic, finite-difference, and Biren GPU quantum-circuit solvers, generating conservation audit reports in ~30s at 1e-4 relative L2 error."
+          }
+        },
+        {
+          "id": "turnaround",
+          "text": {
+            "zh-CN": "约 30 秒输出完整误差拆解与物理守恒实验报告",
+            "en": "~30s end-to-end simulation and conservation audit report"
+          },
+          "metric": {
+            "value": {
+              "zh-CN": "~30s",
+              "en": "~30s"
+            },
+            "label": {
+              "zh-CN": "端到端实验与审计耗时",
+              "en": "End-to-end audit runtime"
+            }
+          }
+        },
+        {
+          "id": "error",
+          "text": {
+            "zh-CN": "国产壁仞 GPU 量子仿真相对经典基线 L2 误差达 1e-4 量级",
+            "en": "1e-4 relative L2 error between Biren GPU quantum and classical baseline"
+          },
+          "metric": {
+            "value": {
+              "zh-CN": "1e-4",
+              "en": "1e-4"
+            },
+            "label": {
+              "zh-CN": "相对 L2 误差量级",
+              "en": "Relative L2 error order"
+            }
+          }
+        },
+        {
+          "id": "baselines",
+          "text": {
+            "zh-CN": "解析解、经典有限差分与量子线路 3 路同轮物理对照",
+            "en": "3-way parallel check: analytic, finite difference, and quantum circuit"
+          },
+          "metric": {
+            "value": {
+              "zh-CN": "3",
+              "en": "3"
+            },
+            "label": {
+              "zh-CN": "同轮校验物理基线（解析/FDM/量子）",
+              "en": "Parallel baselines (Analytic/FDM/Quantum)"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "qits",
+      "section": "projects",
+      "title": {
+        "zh-CN": "Q-ITS｜量子增强智能导学系统",
+        "en": "Q-ITS | Quantum-Enhanced Intelligent Tutoring"
+      },
+      "badge": {
+        "zh-CN": "第一申报人 · 国家级优胜奖",
+        "en": "Lead applicant · National Merit Award"
+      },
+      "details": [
+        {
+          "id": "summary",
+          "text": {
+            "zh-CN": "主导 Python/Flask 服务、Dify 工作流与量子态可视化及知识图谱路径规划，获 2025 中国青年科技创新“揭榜挂帅”国家级优胜奖；物理学班级课堂对照中与资深教师盲评一致率近 85%，反馈满意度提升约 13.6 个百分点。",
+            "en": "Led a Python/Flask and Dify tutoring system integrating quantum-state visualization with knowledge-graph learning paths (2025 China Youth Innovation Open Challenge National Merit Award), achieving ~85% blind-review agreement with senior physics instructors and +13.6pp feedback satisfaction over static templates."
+          }
+        },
+        {
+          "id": "agreement",
+          "text": {
+            "zh-CN": "课堂对照学情判断与资深教师盲评一致率近 85%",
+            "en": "~85% learning-state agreement with senior instructors in blind review"
+          },
+          "metric": {
+            "value": {
+              "zh-CN": "~85%",
+              "en": "~85%"
+            },
+            "label": {
+              "zh-CN": "教师盲评一致率",
+              "en": "Instructor blind agreement"
+            }
+          }
+        },
+        {
+          "id": "satisfaction",
+          "text": {
+            "zh-CN": "自然语言导学反馈满意度较传统固定模板提升约 13.6 个百分点",
+            "en": "+13.6pp student satisfaction lift over static templates"
+          },
+          "metric": {
+            "value": {
+              "zh-CN": "+13.6pp",
+              "en": "+13.6pp"
+            },
+            "label": {
+              "zh-CN": "导学反馈满意度提升",
+              "en": "Feedback satisfaction lift"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "physim",
+      "section": "projects",
+      "title": {
+        "zh-CN": "大学物理可视化仿真平台与交互训练套件",
+        "en": "Interactive University Physics Simulation & Drill Suite"
+      },
+      "badge": {
+        "zh-CN": "《物理通报》一作 · 国家级大创",
+        "en": "First Author · National Grant"
+      },
+      "link": {
+        "label": {
+          "zh-CN": "杨氏双缝在线仿真",
+          "en": "Live simulation"
+        },
+        "url": "https://yslit.yuxuan.wiki/"
+      },
+      "details": [
+        {
+          "id": "summary",
+          "text": {
+            "zh-CN": "以第一作者在《物理通报》（2026, 45(8): 31–41）发表论文并开源零依赖杨氏双缝干涉交互实验台；同时主持电磁粒子动力学虚拟实验国家级大创，沉淀 45 项普物实验数字档案与 PhysDrill 62 题计算物理训练库。",
+            "en": "First-authored Physics Bulletin (2026, 45(8): 31–41) with an open-source zero-dependency Young's double-slit simulator; led a national innovation grant on 3D electromagnetic particle-dynamics virtual labs, plus 45 reproducible physics experiment notebooks and the 62-problem PhysDrill suite."
+          }
+        }
+      ]
+    },
+    {
+      "id": "thermooptima",
+      "section": "projects",
+      "title": {
+        "zh-CN": "热衡｜ThermoOptima 材料热物性受控计算工作台",
+        "en": "ThermoOptima | Auditable Thermophysical Workbench"
+      },
+      "badge": {
+        "zh-CN": "第一申报人 · 省级三等奖",
+        "en": "Lead applicant · Provincial 3rd Prize"
+      },
+      "details": [
+        {
+          "id": "summary",
+          "text": {
+            "zh-CN": "承接安徽省材开云计算企业榜题，基于 OpenHands SDK 受控编排智能体并由确定性 Python 科学计算引擎求解导热系数、比热容与热膨胀系数，提供原始数据溯源、多模型对比、有效温区标注与物理合理性审查。",
+            "en": "Built for Anhui Caikai Cloud Computing using OpenHands SDK agent orchestration backed by deterministic Python thermophysical solvers, pairing source-cited property datasets, multi-model comparison, valid-temperature bounds, and physical sanity checks."
+          }
+        }
+      ]
+    },
+    {
+      "id": "litz",
+      "section": "projects",
+      "title": {
+        "zh-CN": "Litz 线高频损耗｜可复现电磁建模",
+        "en": "Litz-Wire High-Frequency Loss | Reproducible EM Modeling"
+      },
+      "badge": {
+        "zh-CN": "开源研究项目",
+        "en": "Open-source research"
+      },
+      "link": {
+        "label": {
+          "zh-CN": "模型与复现",
+          "en": "Model & code"
+        },
+        "url": "https://github.com/yuxuan6426/litz-wire-research"
+      },
+      "details": [
+        {
+          "id": "summary",
+          "text": {
+            "zh-CN": "用 Wolfram 与 Ansys Maxwell 交叉校准高频绕组交流损耗，将求解参数、适用域边界与验证证据封装进可复跑 Agent 科研工作流。",
+            "en": "Cross-calibrated high-frequency AC winding loss between Wolfram and Ansys Maxwell, packaging solver parameters, validity bounds, and verification evidence into a rerunnable agent research workflow."
           }
         }
       ]
@@ -226,12 +424,28 @@
       "section": "skills",
       "title": {
         "zh-CN": "技术栈",
-        "en": "Technical stack"
+        "en": "Technical Stack"
       },
       "subtitle": {
-        "zh-CN": "Python、NumPy / SciPy、FastAPI、React、ONNX Runtime / DirectML、MCP、Codex Skills",
-        "en": "Python, NumPy / SciPy, FastAPI, React, ONNX Runtime / DirectML, MCP, Codex Skills"
-      }
+        "zh-CN": "Python、TypeScript / React、FastAPI / Flask、ONNX Runtime / DirectML、MCP、Codex Skills、OpenHands、NumPy / SciPy",
+        "en": "Python, TypeScript / React, FastAPI / Flask, ONNX Runtime / DirectML, MCP, Codex Skills, OpenHands, NumPy / SciPy"
+      },
+      "details": [
+        {
+          "id": "fde",
+          "text": {
+            "zh-CN": "Python、TypeScript / React、FastAPI / Node.js、ONNX Runtime / DirectML、MCP、Codex Skills、OpenHands、自动化测试与离线交付",
+            "en": "Python, TypeScript / React, FastAPI / Node.js, ONNX Runtime / DirectML, MCP, Codex Skills, OpenHands, automated testing & offline deployment"
+          }
+        },
+        {
+          "id": "ai4s",
+          "text": {
+            "zh-CN": "Python、NumPy / SciPy、Wolfram、Ansys Maxwell / PyAEDT、UnitaryLab / torch.supa、FastAPI / React、Dify / OpenHands 受控工作流",
+            "en": "Python, NumPy / SciPy, Wolfram, Ansys Maxwell / PyAEDT, UnitaryLab / torch.supa, FastAPI / React, Dify / OpenHands controlled workflows"
+          }
+        }
+      ]
     },
     {
       "id": "internship",
@@ -241,21 +455,30 @@
         "en": "Internship"
       },
       "subtitle": {
-        "zh-CN": "西东智能科技（苏州）｜助理产品经理，参与需求分析、跨团队协作与功能验收",
-        "en": "Xidong Intelligent Technology (Suzhou) | Assistant product manager; requirements analysis, cross-team collaboration, and feature acceptance"
+        "zh-CN": "西东智能科技（苏州）｜助理产品经理，推动需求拆解、跨团队研发协同与核心功能上线验收",
+        "en": "Xidong Intelligent Technology (Suzhou) | Assistant Product Manager; drove requirements breakdown, cross-team engineering alignment, and feature sign-off"
       }
     },
     {
       "id": "research",
       "section": "publications",
       "title": {
-        "zh-CN": "科研",
-        "en": "Research"
+        "zh-CN": "论文与成果",
+        "en": "Publications & Track Record"
       },
       "subtitle": {
-        "zh-CN": "电磁粒子动力学虚拟实验国家级大创第一申报人，《物理通报》物理仿真论文第一作者",
-        "en": "Lead applicant of a national-level innovation project on electromagnetic particle-dynamics virtual experiments; first author of a physics-simulation paper in Physics Bulletin"
-      }
+        "zh-CN": "2 篇期刊论文（《物理通报》2026 第一作者 + Brazilian Journal of Physics 56:236 第二作者）；2026 安徽揭榜挂帅四课题连交均获奖；国家级大创第一申报人",
+        "en": "2 journal papers (1st author, Physics Bulletin 2026; 2nd author, Brazilian Journal of Physics 56:236); 4/4 award-winning 2026 Anhui Open-Challenge deliveries; National Innovation Grant lead"
+      },
+      "details": [
+        {
+          "id": "papers",
+          "text": {
+            "zh-CN": "《物理通报》2026, 45(8): 31–41 第一作者；Brazilian Journal of Physics 2026, 56: 236 第二作者（Ga 掺杂 CrI3 临界行为）；国家级大创第一申报人",
+            "en": "1st author, Physics Bulletin 2026, 45(8): 31–41; 2nd author, Brazilian Journal of Physics 2026, 56: 236 (Ga-doped CrI3); National Innovation Grant lead"
+          }
+        }
+      ]
     }
   ]
 }

@@ -9,6 +9,7 @@ import { OPS } from 'pdfjs-dist/legacy/build/pdf.mjs';
 import { exportResume, readJson, renderDesktop } from './desktop.mjs';
 import { inspectPdfPages, withPdf } from './pdf-input.mjs';
 import { realCaseFiles } from './public-files.mjs';
+import { auditRoleDifferentiation, auditVariantCopy } from './audit-copy.mjs';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 const fixtures = join(root, 'examples');
@@ -84,42 +85,52 @@ for (const role of ['data-analyst', 'math-education']) {
   }
 }
 
-// Real case: consented public example shipped with the repository.
+// Real case: consented public multi-role examples shipped with the repository.
 const realProfilePath = join(fixtures, 'yuxuan-miao', 'profile.json');
 const realProfile = await readJson(realProfilePath);
 assert.ok(realCaseFiles.every((file) => !file.startsWith('private/')), '真实案例清单不得包含私有目录。');
-for (const language of ['zh-CN', 'en']) {
-  const name = 'yuxuan-miao-' + language;
-  const result = await exportResume({
-    profile: realProfilePath,
-    variant: join(fixtures, 'yuxuan-miao', 'variants', 'engineering-' + language + '.json'),
-    out: join(output, name + '.pdf'),
-  });
-  const postScriptNames = await assertEmbeddedDelivery(result);
-  assert.equal(result.resume.highlight.factId, 'edgeinfer');
-  assert.equal(result.resume.highlight.metrics.length, 3);
-  const text = (await inspectPdfPages(result.bytes, () => assert.fail('Unexpected image fallback')))[0].text;
-  assert.match(text, language === 'zh-CN' ? /缪雨轩/u : /Yuxuan Miao/u);
-  assert.match(text, /EdgeInfer-Optimizer/u);
-  assert.match(text, /37\.8%\+/u);
-  assert.match(text, /3\.02/u);
-  assert.match(text, /74\.9%/u);
-  assert.doesNotMatch(JSON.stringify(realProfile), /@|\+86|1[3-9]\d{9}/u, '公开底稿不应含邮箱或电话。');
-  records.push({
-    name,
-    realCase: true,
-    pages: 1,
-    a4: true,
-    textOrder: true,
-    fontsEmbedded: true,
-    embeddedPostScriptNames: postScriptNames,
-    blackInkOnly: true,
-    compact: result.compact,
-    fonts: result.fonts,
-    pdfSha256: hash(result.bytes),
-  });
-  console.log('通过  ' + name + ' · 真实案例 · A4 · 一页 · HTML/PDF 一致');
+assert.ok(realProfile.basics.contacts.some(({ url }) => url?.startsWith('mailto:')), '公开真实简历应包含直接联系邮箱。');
+const realVariants = [];
+const realSpecs = [
+  { role: 'engineering', prefix: 'yuxuan-miao-', highlight: 'edgeinfer', metrics: 3, checks: [/yuxuan6426@foxmail\.com/u, /EdgeInfer-Optimizer/u, /37\.8%\+/u, /3\.02/u, /74\.9%/u] },
+  { role: 'ai4s-simulation', prefix: 'yuxuan-miao-ai4s-', highlight: 'thermal', metrics: 3, checks: [/yuxuan6426@foxmail\.com/u, /Thermal PDE Audit/u, /30/u, /1e-4/u] },
+];
+for (const spec of realSpecs) {
+  for (const language of ['zh-CN', 'en']) {
+    const name = spec.prefix + language;
+    const realVariantPath = join(fixtures, 'yuxuan-miao', 'variants', spec.role + '-' + language + '.json');
+    const realVariant = await readJson(realVariantPath);
+    assert.deepEqual(auditVariantCopy(realVariant, realProfile), [], `${name} 不应含防御性弱化表述。`);
+    realVariants.push({ name, variant: realVariant });
+    const result = await exportResume({
+      profile: realProfilePath,
+      variant: realVariantPath,
+      out: join(output, name + '.pdf'),
+    });
+    const postScriptNames = await assertEmbeddedDelivery(result);
+    assert.equal(result.resume.highlight.factId, spec.highlight);
+    assert.equal(result.resume.highlight.metrics.length, spec.metrics);
+    const text = (await inspectPdfPages(result.bytes, () => assert.fail('Unexpected image fallback')))[0].text;
+    assert.match(text, language === 'zh-CN' ? /缪雨轩/u : /Yuxuan Miao/u);
+    for (const pattern of spec.checks) assert.match(text, pattern);
+    records.push({
+      name,
+      realCase: true,
+      role: spec.role,
+      pages: 1,
+      a4: true,
+      textOrder: true,
+      fontsEmbedded: true,
+      embeddedPostScriptNames: postScriptNames,
+      blackInkOnly: true,
+      compact: result.compact,
+      fonts: result.fonts,
+      pdfSha256: hash(result.bytes),
+    });
+    console.log('通过  ' + name + ' · 真实案例 · A4 · 一页 · HTML/PDF 一致' + (result.compact ? ' · 紧凑档' : ''));
+  }
 }
+assert.deepEqual(auditRoleDifferentiation(realVariants), [], '真实案例不同岗位应具备清晰选材与改写差异。');
 
 // Font priority: with only SimSun + SimHei present, the Han face falls back to SimSun.
 const simsunDir = join(output, 'simsun-fonts');
@@ -189,6 +200,17 @@ const bareFact = titleOnly.facts.find(({ id }) => id === 'data-tools');
 delete bareFact.subtitle;
 delete bareFact.details;
 assert.throws(() => parseResume(titleOnly, unsupported), /variant\.sections/u);
+assert.throws(() => parseResume(titleOnly, {
+  ...unsupported,
+  sections: [{ type: 'skills', entries: [{ factId: 'data-tools', subtitle: '未经底稿支持的技能描述' }] }],
+}), /subtitle/u);
+const tailoredSkills = structuredClone(variant);
+tailoredSkills.sections.find(({ type }) => type === 'skills').entries[0].subtitle = 'SQL 建模、Python 指标分析、自动化看板';
+assert.equal(parseResume(profile, tailoredSkills).sections.find(({ type }) => type === 'skills').entries[0].subtitle, 'SQL 建模、Python 指标分析、自动化看板');
+assert.deepEqual(auditVariantCopy(variant, profile), []);
+const defensiveSample = structuredClone(variant);
+defensiveSample.sections[0].entries[0].bullets[0].text = '参与过一些清洗工作，受限于数据限制仅为原型。';
+assert.ok(auditVariantCopy(defensiveSample, profile).length >= 2, '反防御审计应捕获自我拆台与被动弱化表达。');
 const minimum = structuredClone(profile);
 delete minimum.basics.location;
 delete minimum.basics.contacts;
@@ -263,6 +285,9 @@ const report = {
     longLink: true,
     overflow: true,
     realCaseConsentedPublicExample: true,
+    realCaseMultiRoleDifferentiation: true,
+    antiDefensiveCopyAudit: true,
+    factGroundedEntryOverrides: true,
     hanFontPriorityFallback: true,
   },
 };

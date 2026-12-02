@@ -1,9 +1,11 @@
 {
   "schema_version": 1,
   "name": "targeted-resume",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "files": [
     "SKILL.md",
+    "references/zh-CN/positioning.md",
+    "references/en/positioning.md",
     "references/zh-CN/workflow.md",
     "references/en/workflow.md",
     "references/zh-CN/growth.md",
@@ -13,12 +15,12 @@
     {
       "id": "targeted-resume-workspace",
       "kind": "input",
-      "handling": "Provide the project folder with package.json, scripts/export.mjs, and the sample data."
+      "handling": "Provide the project folder with package.json, scripts/export.mjs, scripts/audit-copy.mjs, and sample data."
     },
     {
       "id": "node",
       "kind": "host",
-      "handling": "Desktop export uses Node.js 22.13 or newer. The static browser workflow uses a modern web browser.",
+      "handling": "CLI audit, PDF export, and standalone HTML delivery use Node.js 22.13 or newer. Exported HTML files open offline in any modern web browser.",
       "probe": {
         "type": "command",
         "name": "node"

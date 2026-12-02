@@ -1,19 +1,17 @@
 # 验收记录
 
-2026-12-01，Windows。托管 Node.js 24.15.0。发布版式为 13「重点项目与成果」。项目版本 v1.1.0（Apache-2.0）。
+2026-12-02，Windows。Node.js `v24.16.0`（工作区本地缓存 `.cache/npm` 安装依赖）。发布版式为 13「重点项目与成果」。项目版本 `v1.2.0`（Apache-2.0）。
 
 | 检查 | 实测结果 |
 | --- | --- |
-| 中英文四份虚构样例 | 两个岗位各生成中英文版。均为 A4 单页，阅读顺序、纯黑绘制、实际嵌入字体和 HTML 内嵌 PDF 字节通过。 |
-| 真实案例（缪雨轩） | 经本人同意公开的中英文两版随首发开源。均为 A4 单页、标准档，重点为 EdgeInfer-Optimizer，三项实测指标（37.8%+ / 3.02× / 74.9%）在 PDF 文本中核对；姓名、字体嵌入、纯黑绘制与 HTML/PDF 字节一致通过；公开底稿不含邮箱或电话。 |
-| 字体优先级与回退 | 中文优先微软雅黑；RESUME_FONT_DIR 仅含 simsun.ttc + simhei.ttf + Times 时自动回退宋体（标题黑体），验收新增 simsun-fallback-zh-CN 用例通过（嵌入 SimSun / SimHei / TimesNewRomanPSMT / TimesNewRomanPS-BoldMT）。fsType 许可判断按 OS/2 规范修正：Editable(8)/Preview-Print(0x100) 允许，Restricted(2) 拒绝。浏览器端实测：/import.html 选宋体+黑体+Times 四文件，状态提示「字体已就绪：SimSun + Times New Roman」，生成 83613 字节 PDF 通过 A4 单页校验，嵌入字体与桌面回退一致。 |
-| 唯一重点与密度 | 验证显式重点移至正文第一项、旧 v1 自动选取、无指标重点、配角摘要收敛、无正文诊断。标准和紧凑显式选档可用，超页返回诊断。 |
-| 浏览器 | Playwright Chromium 验证 /import.html：PDF 组件就绪、真实案例中英文 PDF 与 growth 模板、Apache NOTICE 均 200；宋体路径浏览器内生成成功（见上）。此前 Chrome/Edge 158 的迁移与窄窗验证见历史记录。 |
-| Windows 同机迁移 | 把工作区 ZIP 解到带中文和空格的独立目录，创建独立 Conda 环境，完成 `npm ci`、样例验收、静态构建和重新打包。 |
-| 检索回退 | 在迁移目录仅使用虚构 JD 和已核实底稿，生成无量化数字的紧凑稿，并记录 JD 来源。其他搜索平台的实际接入取决于接收方配置。 |
-| 公开文件 | v1.1.0 源码 ZIP 56 个文件、静态 ZIP 25 个文件，逐一核对展开字节；新增 INSTALL_PROMPT.md、NOTICE、CONTRIBUTING.md、growth 契约（中英）、growth-inbox 模板、setup-env.ps1/sh；无任何 `private/`、`.env` 或测试残留条目。 |
-| 环境脚本 | setup-env.sh 通过 bash -n；setup-env.ps1 通过 PSParser 语法检查。两脚本只写工作区 .conda/.cache，优先 Conda、回退已有 Node 22.13+。未在干净机器实测完整安装流程。 |
-| 许可 | LICENSE 换为 Apache-2.0 官方文本（202 行），新增 NOTICE；package.json license=Apache-2.0；README/AGENTS/CONTRIBUTING/THIRD_PARTY 同步声明 v1.0.0 及更早按 MIT 继续有效。 |
-| 发布 | v1.1.0 已推送 main（f4d4a78）并打标签；Release 附源码 ZIP、静态 ZIP、SHA-256 清单（API 核对齐全）；GitHub 识别许可为 Apache-2.0；gh-pages 已更新（c357966），Pages 状态 built，线上 NOTICE / growth 模板 200，import.html 含宋体选项。 |
+| 反防御文案审计（`npm run audit:copy`） | 全部 8 份公开岗位版 JSON（4 份虚构样例 + 4 份缪雨轩双岗位真实样例）零告警通过，无自我拆台、免责套话或被动降级表述；验收脚本同时验证审计器可捕获注入的防御性弱化句式，并校验同底稿跨岗位的选材与改写差异。 |
+| 中英文四份虚构样例 | `data-analyst`、`math-education` 各生成中英文版，全部通过 A4 单页标准档、阅读顺序、纯黑绘制（`#000000`）、字体子集嵌入及 HTML 内嵌 PDF 字节一致校验。 |
+| 真实多岗位案例（缪雨轩） | 基于 `yuxuan.wiki` 公开档案扩充原子化 `profile.json`（含公开联系邮箱 `yuxuan6426@foxmail.com` 及 GitHub / 主页 / 作品集），同一份底稿生成两类定位截然不同的中英文简历共 4 份（`yuxuan-miao-{zh-CN,en}.pdf` 聚焦前沿部署 / AI Agent，重点为 EdgeInfer-Optimizer；`yuxuan-miao-ai4s-{zh-CN,en}.pdf` 聚焦 AI4S 科学计算与交互仿真，重点为热鉴 Thermal PDE Audit）。4 份全部通过标准档 A4 单页、纯黑绘制、字体嵌入、联系邮箱可抽取、HTML/PDF 字节一致及 300 DPI 视觉排版核查，临时扫描图已清理。 |
+| 有底稿支撑的条目覆写 | 验收通过 `variant.sections[].entries[]` 可选 `title` / `subtitle` / `badge` 覆写（按岗位重排技能栈、论文行与标题），同时拒绝缺少底稿支撑的空事实覆写。 |
+| 字体优先级与回退 | 中文优先微软雅黑（`MicrosoftYaHei` / `MicrosoftYaHei-Bold`）；`RESUME_FONT_DIR` 仅含 `simsun.ttc` + `simhei.ttf` + Times 时自动回退宋体+黑体，`simsun-fallback-zh-CN` 实测通过（嵌入 `SimHei` / `SimSun` / `TimesNewRomanPSMT` / `TimesNewRomanPS-BoldMT`）。 |
+| 唯一重点、密度与混合 PDF | 显式重点置顶、旧 v1 自动选取、无指标重点、配角摘要收敛、`standard`/`compact` 显式选档、超页诊断（`PDF_OVERFLOW`）、长标题/长链接与文本/扫描混合 PDF 抽取全部通过。 |
+| 公开检索与岗位判据 | 本机 `BOCHA_API_KEY` 实测可用，仅发送公开岗位词完成 FDE / AI Agent 与 AI4S 科学计算公开 JD 核对，来源登记在 `examples/yuxuan-miao/EVIDENCE.md`。 |
+| 静态构建与发布包 | 已移除浏览器端导入页（`src/index.html`、`src/web.mjs`、`src/style.css` 及 `esbuild`），所有生成与审计收敛至 CLI/脚本；`npm run build -- --release` 生成 `dist/`（仅含默认成品页与四份缪雨轩独立预览 HTML + PDF）；`npm run package:release` 生成 `v1.2.0` 源码工作区 ZIP（58 个文件）、静态 ZIP（28 个文件）及 `SHA256SUMS.txt`，逐字节核对通过，无 `private/` 或 `.env` 残留。 |
+| 许可 | 自 v1.1.0 起采用 Apache-2.0（含明示专利授权，见 `LICENSE` 与 `NOTICE`）；v1.0.0 及更早按 MIT 继续有效。 |
 
-自动检查记录见 `out/acceptance/report.json`（含 `realCaseConsentedPublicExample`、`hanFontPriorityFallback`）。跨操作系统和手机真机按接收环境另行验证。
+自动检查明细见 `out/acceptance/report.json`（17 项核心检查全部为 `true`，含 `realCaseMultiRoleDifferentiation`、`antiDefensiveCopyAudit`、`factGroundedEntryOverrides`、`hanFontPriorityFallback`）。跨操作系统环境按目标机器另行验证。

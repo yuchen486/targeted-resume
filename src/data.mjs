@@ -176,8 +176,28 @@ export function parseResume(profile, variant) {
           return line(bullet.text, `${bulletPath}.text`);
         });
 
-      const { id, title, subtitle, date, location, badge, link } = fact;
-      return { id, title, subtitle, date, location, badge, link, bullets };
+      const hasFactEvidence = fact.details.size > 0 || Boolean(fact.subtitle);
+      const entryTitle = optionalLine(entry.title, `${entryPath}.title`);
+      const entrySubtitle = optionalLine(entry.subtitle, `${entryPath}.subtitle`);
+      const entryBadge = optionalLine(entry.badge, `${entryPath}.badge`);
+      if (entrySubtitle !== undefined && !hasFactEvidence) {
+        invalid(`${entryPath}.subtitle`, `事实「${factId}」缺少底稿要点或副标题，不能仅在岗位版补充描述`);
+      }
+      if (entryBadge !== undefined && !hasFactEvidence && !fact.badge) {
+        invalid(`${entryPath}.badge`, `事实「${factId}」缺少底稿支撑，不能仅在岗位版补充标签`);
+      }
+
+      const { id, date, location, link } = fact;
+      return {
+        id,
+        title: entryTitle ?? fact.title,
+        subtitle: entrySubtitle ?? fact.subtitle,
+        date,
+        location,
+        badge: entryBadge ?? fact.badge,
+        link,
+        bullets,
+      };
     });
     return { type, title: optionalLine(item.title, sectionPath + ".title") ?? sectionTitles[type][language], entries };
   });

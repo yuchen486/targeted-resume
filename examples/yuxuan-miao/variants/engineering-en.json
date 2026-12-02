@@ -1,1 +1,88 @@
-{"schemaVersion": 1, "language": "en", "target": {"role": "Edge AI / Agent tooling"}, "headline": "Edge AI / Agent Tooling / Engineering Verification", "edition": "Real case · Yuxuan Miao", "highlight": {"factId": "edgeinfer", "detailIds": ["latency", "throughput", "size"], "caption": "Measured mixed-precision results vs. native FP32 baseline"}, "sections": [{"type": "projects", "title": "Selected projects & open-source contributions", "entries": [{"factId": "edgeinfer", "bullets": [{"detailId": "summary", "text": "Led an on-device heterogeneous inference and benchmarking workbench integrating mixed-precision quantization, structured pruning, and ONNX Runtime / DirectML scheduling. Won provincial first prize at the 2025 Anhui Youth Science and Technology Innovation open-challenge competition."}]}, {"factId": "pyaedt", "bullets": [{"detailId": "summary", "text": "Implemented AEDT Student instance launch, explicit connection, and auto-connect on startup, with tests and documentation. Submitted via PR #155 and merged into the official main branch through PR #176."}]}, {"factId": "thermal", "bullets": [{"detailId": "summary", "text": "Turns natural-language 1D heat-conduction problems into reproducible experiments running analytic solutions, classical finite differences, and Biren GPU quantum-circuit simulation side by side, reporting error and physical-conservation checks."}]}, {"factId": "litz", "bullets": [{"detailId": "summary", "text": "Cross-calibrates AC loss between Wolfram and Ansys Maxwell, embedding solver parameters, model validity bounds, and verification evidence in an agent workflow for reruns and comparison."}]}, {"factId": "clipsignal", "bullets": [{"detailId": "summary", "text": "Delivered bilingual editable CapCut drafts at INTERCITY HACK Huzhou and compiled potential-buyer leads from public comments with original sources for export-sales review and follow-up."}]}]}, {"type": "overview", "title": "Skills & collaboration", "entries": [{"factId": "toolkit"}, {"factId": "internship"}, {"factId": "research"}]}]}
+{
+  "schemaVersion": 1,
+  "language": "en",
+  "target": {
+    "role": "Forward Deployed & AI Agent Engineering Intern"
+  },
+  "headline": "Forward Deployed Engineering / AI Agent Tooling / On-Device Inference",
+  "edition": "Real Case · Yuxuan Miao",
+  "highlight": {
+    "factId": "edgeinfer",
+    "detailIds": [
+      "latency",
+      "throughput",
+      "size"
+    ],
+    "caption": "Measured mixed-precision benchmarks vs. native FP32 baseline"
+  },
+  "sections": [
+    {
+      "type": "projects",
+      "title": "Selected Deliveries & Open Source",
+      "entries": [
+        {
+          "factId": "edgeinfer",
+          "bullets": [
+            {
+              "detailId": "summary",
+              "text": "Architected an on-device heterogeneous inference and benchmarking workbench integrating mixed-precision quantization, structured pruning, and ONNX Runtime / DirectML scheduling for local CPU/iGPU execution; won Provincial 1st Prize (2025 Anhui Open Challenge)."
+            }
+          ]
+        },
+        {
+          "factId": "pyaedt",
+          "bullets": [
+            {
+              "detailId": "summary",
+              "text": "Wired student_version and --student-version across AEDT Student launch, explicit session attach, and startup auto-connect with tests and docs; submitted via PR #155 and merged into Ansys upstream main in PR #176 as co-author."
+            }
+          ]
+        },
+        {
+          "factId": "huiji",
+          "bullets": [
+            {
+              "detailId": "summary",
+              "text": "Delivered a React + FastAPI GIS workbench for Anhui Institute of Cultural Development with batch ingest, Tesseract OCR, GCP georeferencing, and tri-evidence audit; invention patent accepted (No. 202611449883.3)."
+            }
+          ]
+        },
+        {
+          "factId": "clipsignal",
+          "bullets": [
+            {
+              "detailId": "summary",
+              "text": "Built for Guanying Auto Parts ahead of Automechanika Shanghai at INTERCITY HACK Huzhou: automated 22-second bilingual editable CapCut drafts via Codex Skills and extracted source-linked buyer leads from public comments."
+            }
+          ]
+        },
+        {
+          "factId": "thermal",
+          "title": "Thermal PDE Audit | Quantum PDE Verification",
+          "bullets": [
+            {
+              "detailId": "agent",
+              "text": "Built a controlled Agent Skill compiling 1D heat-conduction prompts into parallel analytic, finite-difference, and Biren GPU quantum-circuit runs, generating conservation audits in ~30s at 1e-4 relative L2 error (InternLM Biren dual awards)."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "overview",
+      "title": "Engineering Stack & Track Record",
+      "entries": [
+        {
+          "factId": "toolkit",
+          "subtitle": "Python, TypeScript / React, FastAPI / Node.js, ONNX Runtime / DirectML, MCP, Codex Skills, OpenHands"
+        },
+        {
+          "factId": "internship"
+        },
+        {
+          "factId": "research"
+        }
+      ]
+    }
+  ]
+}

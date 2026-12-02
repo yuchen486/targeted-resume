@@ -1,13 +1,11 @@
 # 岗位定制一页简历｜执行入口
 
-先读 [PROJECT_BRIEF.md](PROJECT_BRIEF.md) 和 [README.md](README.md)。针对用户求职材料运行项目时，再读 [Agent 技能](skills/targeted-resume/SKILL.md)。
+先读 [PROJECT_BRIEF.md](PROJECT_BRIEF.md) 和 [README.md](README.md)。针对求职、实习、业务合作或科研申报运行项目时，先读 [Agent 技能](skills/targeted-resume/SKILL.md) 及其 [定位与防回潮规范](skills/targeted-resume/references/zh-CN/positioning.md)。
 
-- 保持静态 HTML、CSS 和 JavaScript 应用。静态首页和独立成品页展示一页简历及悬浮下载。桌面与手机共用 A4 生成器和检验逻辑，手机可在 /import.html 从 JSON 生成和下载 PDF。
-- Codex 调用已安装的 no-negative-echo 与本项目技能。先整理事实，再按技能规定的顺序检索目标。事实与岗位版本分别保存在 JSON 中，每条改写回溯底稿事实。非量化描述结合实际可核实的范例。
-- 一人一个独立工作区。所有依赖装进工作区虚拟环境（优先 Conda，`scripts/setup-env.ps1` / `setup-env.sh`），可重建缓存留在本地，不污染系统环境；个人档案与生成件留在 private/。
-- 用户经 README 置顶安装 prompt（INSTALL_PROMPT.md）授权后，遵循 growth 契约在其他对话中自动收录简历相关事实到 private/growth-inbox.json（可审计、可撤销、永不公开），并可为用户配置工作区虚拟环境。
-- 使用 13 号版式。展开唯一重点履历，支持标准或紧凑档。纸面为 A4 单页、纯黑白，中文字体优先设备微软雅黑、回退宋体+黑体，西文 Times New Roman。
-- 按 JD 写简历，不逼用户按 JD 提供信息：先检索岗位要求，再从已有事实泛化收敛选材，缺料给可补全建议，避免无内容可写。Agent 是帮手不是上司更不是敌人。
-- 检查 PDF 的实际页数、纸张尺寸、阅读顺序和文字嵌入。溢出时定位条目、精简并重试。对两个虚构岗位分别验证中英文四份样例。
-- 保留上游许可和字体署名。项目自 v1.1.0 起采用 Apache-2.0（含专利授权，见 LICENSE 与 NOTICE；v1.0.0 及更早按 MIT 继续有效）。对外静态包携带虚构样例与经本人同意公开的真实案例（`examples/yuxuan-miao/`），其余真实留档放入 Git 忽略的私有目录。
-- 在已授权范围内连续完成实现、测试和交付。发生可恢复问题时继续诊断。交付时说明已观察到的结果和仍缺少的验证条件。
+- **以争取资格为目标，清除防御性表达**：事实准确是底线，岗位竞争力是目标。简历正文、岗位版 JSON 与对外说明禁用自曝短板（如“数据限制/样本不足/仅为原型”）、被动降级动词（如“参与过一些/在指导下尝试/有所涉猎”）和姿态性免责垫话；页首必须保留用户提供的有效直接联系方式（至少含邮箱），不得擅自移除。所有岗位版导出前必须通过 `npm run audit:copy`。
+- **拆解目标硬判据，重构多视角履历**：先检索公开岗位要求或业务痛点（博查优先，其次用户指定检索工具、内置搜索或提供的 JD），提炼 3–5 条硬判据，再从 `private/profile.json` 与 `private/growth-inbox.json` 泛化选材。同一底稿面向不同岗位须重构 `headline`、`highlight.factId`、条目顺序、动词焦点以及技能/概览行的 `subtitle`，严禁照抄底稿；缺指标时用五维硬证据（现场约束、技术机制、可核实交付物、外部背书、交接复用）支撑，并在私有证据中给出增分补料清单。
+- **持续维护原子化经历库**：每条改写回溯 `factId` / `detailId`。经 [INSTALL_PROMPT.md](INSTALL_PROMPT.md) 授权后，遵循 growth 契约跨会话收录新成果（PR 合入、专利、论文、奖项、上线交付、实测指标）到 `private/growth-inbox.json`，核实后合并进 `private/profile.json`（保留稳定 ID、可审计、可撤销）。
+- **纯 Agent / CLI 驱动与独立成品交付**：解析、反防御审计与 A4 PDF/HTML 导出全部由终端和脚本（`npm run audit:copy` / `npm run export` / `scripts/desktop.mjs`）提供，不外显浏览器端导入页。静态输出仅包含独立单页成品预览 HTML（带右下角悬浮下载按钮）与对应 PDF。
+- **13 号版式固定规格**：A4 单页、纯黑白、展开唯一重点履历，支持 `auto` / `standard` / `compact` 密度档。中文字体优先设备微软雅黑、回退宋体+黑体，西文 Times New Roman。
+- **工作区隔离与公开边界**：一人一独立工作区，依赖与缓存装进 `.conda/`、`.cache/`（`scripts/setup-env.ps1` / `setup-env.sh`），个人档案与产物留在 Git 忽略的 `private/`。对外静态包携带虚构样例与经本人同意公开的真实案例（`examples/yuxuan-miao/`）。自 v1.1.0 起采用 Apache-2.0（含专利授权，见 LICENSE 与 NOTICE；v1.0.0 及更早按 MIT 继续有效），保留上游许可和字体署名。
+- **完整验收与交付**：Codex 须同时加载 `no-negative-echo`。检查 `npm run audit:copy`、PDF 实际页数、A4 尺寸、阅读顺序、纯黑绘制、字体嵌入及溢出精简重试；验证虚构岗位与真实案例的中英文多岗位样例。在已授权范围内连续完成实现、测试和交付，汇报已观察结果与剩余验证条件。
