@@ -39,7 +39,7 @@ export const sourceFiles = [
   ...realCaseFiles,
   ...['data.mjs', 'font-files.mjs', 'pdf.mjs', 'release-styles.mjs']
     .map((file) => 'src/' + file),
-  ...['acceptance.mjs', 'audit-copy.mjs', 'build.mjs', 'delivery.mjs', 'desktop.mjs', 'export.mjs', 'inspect-pdf.mjs',
+  ...['acceptance.mjs', 'audit-copy.mjs', 'build.mjs', 'delivery.mjs', 'desktop.mjs', 'export.mjs', 'growth.mjs', 'inspect-pdf.mjs',
     'pdf-input.mjs', 'public-files.mjs', 'release.mjs', 'serve.mjs', 'setup-env.ps1', 'setup-env.sh'].map((file) => 'scripts/' + file),
   ...['SKILL.md', 'delivery.json',
     'references/zh-CN/positioning.md', 'references/en/positioning.md',

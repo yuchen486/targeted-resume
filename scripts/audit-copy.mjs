@@ -25,6 +25,17 @@ const defensiveRules = [
   },
 ];
 
+function normalizeCompare(value) {
+  return String(value ?? '').normalize('NFKC').replace(/[\s\p{P}]/gu, '').toLowerCase();
+}
+
+function hasDirectContact(profile) {
+  const contacts = profile?.basics?.contacts ?? [];
+  return contacts.some(({ url, value }) =>
+    /^(mailto|tel):/iu.test(String(url ?? ''))
+    || /@|\+?\d[\d\s-]{6,}/u.test(String(value ?? '')));
+}
+
 export function auditVariantCopy(variant, profile) {
   if (profile) parseResume(profile, variant);
   const findings = [];
@@ -44,9 +55,25 @@ export function auditVariantCopy(variant, profile) {
     }
   };
 
+  if (profile && !hasDirectContact(profile)) {
+    findings.push({
+      path: 'profile.basics.contacts',
+      rule: 'missing-contact',
+      label: '缺少直接联系方式',
+      matched: '(空或仅含主页链接)',
+      hint: '简历页首须至少保留一项直接联系方式（邮箱或电话），确保招聘方拿到 PDF 即可联系。',
+    });
+  }
+
   inspect('variant.headline', variant.headline);
   inspect('variant.edition', variant.edition);
   inspect('variant.highlight.caption', variant.highlight?.caption);
+
+  const factMap = new Map((profile?.facts ?? []).map((fact) => [fact.id, fact]));
+  const language = variant.language;
+  let totalBullets = 0;
+  let verbatimBullets = 0;
+
   for (const [sectionIndex, section] of (variant.sections ?? []).entries()) {
     inspect(`variant.sections[${sectionIndex}].title`, section.title);
     for (const [entryIndex, entry] of (section.entries ?? []).entries()) {
@@ -54,11 +81,31 @@ export function auditVariantCopy(variant, profile) {
       inspect(`${base}.title`, entry.title);
       inspect(`${base}.subtitle`, entry.subtitle);
       inspect(`${base}.badge`, entry.badge);
+      const fact = factMap.get(entry.factId);
       for (const [bulletIndex, bullet] of (entry.bullets ?? []).entries()) {
         inspect(`${base}.bullets[${bulletIndex}].text`, bullet.text);
+        if (fact) {
+          totalBullets += 1;
+          const rawDetail = (fact.details ?? []).find((detail) => detail.id === bullet.detailId);
+          const sourceText = rawDetail?.text?.[language];
+          if (sourceText && normalizeCompare(sourceText) === normalizeCompare(bullet.text)) {
+            verbatimBullets += 1;
+          }
+        }
       }
     }
   }
+
+  if (profile && totalBullets >= 3 && verbatimBullets / totalBullets >= 0.8) {
+    findings.push({
+      path: 'variant.sections',
+      rule: 'verbatim-copy',
+      label: '底稿照抄率过高',
+      matched: `${verbatimBullets}/${totalBullets} 条 bullet 与底稿字面完全一致`,
+      hint: '按目标岗位硬判据重构动词焦点与业务角度，不要将底稿原文整段照搬进岗位版。',
+    });
+  }
+
   return findings;
 }
 
@@ -144,7 +191,7 @@ if (isMain) {
           console.error(`失败  ${name} · ${item.path} · [${item.label}] 命中「${item.matched}」— ${item.hint}`);
         }
       } else {
-        console.log(`通过  ${name} · 无防御性弱化表述`);
+        console.log(`通过  ${name} · 联系方式完备 · 无防御性表述与整段照抄`);
       }
     }
     const diffIssues = auditRoleDifferentiation(loaded);

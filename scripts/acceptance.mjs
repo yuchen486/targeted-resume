@@ -10,6 +10,16 @@ import { exportResume, readJson, renderDesktop } from './desktop.mjs';
 import { inspectPdfPages, withPdf } from './pdf-input.mjs';
 import { realCaseFiles } from './public-files.mjs';
 import { auditRoleDifferentiation, auditVariantCopy } from './audit-copy.mjs';
+import {
+  addGrowthEntry,
+  initGrowthInbox,
+  linkWorkspace,
+  listGrowthEntries,
+  mergeGrowthEntry,
+  rejectGrowthEntry,
+  resolveWorkspaceRoot,
+  revertGrowthEntry,
+} from './growth.mjs';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 const fixtures = join(root, 'examples');
@@ -40,11 +50,18 @@ async function assertEmbeddedDelivery(result) {
     'PDF 中存在未嵌入的字体。',
   );
   const postScriptNames = fontDescriptors.map((font) => /\/FontName \/\w+\+(\S+)/u.exec(font)?.[1]).sort();
-  const expectedFonts = ['TimesNewRomanPS-BoldMT', 'TimesNewRomanPSMT'];
+  const expectedFonts = result.latinFont === 'liberation-serif'
+    ? ['LiberationSerif', 'LiberationSerif-Bold']
+    : ['TimesNewRomanPS-BoldMT', 'TimesNewRomanPSMT'];
   if (result.resume.language === 'zh-CN') {
-    expectedFonts.unshift(...(result.hanFont === 'simsun'
-      ? ['SimHei', 'SimSun'] : ['MicrosoftYaHei', 'MicrosoftYaHei-Bold']));
+    const hanFonts = result.hanFont === 'simsun'
+      ? ['SimHei', 'SimSun']
+      : result.hanFont === 'noto-sans-cjk'
+        ? ['NotoSansCJKsc-Bold', 'NotoSansCJKsc-Regular']
+        : ['MicrosoftYaHei', 'MicrosoftYaHei-Bold'];
+    expectedFonts.push(...hanFonts);
   }
+  expectedFonts.sort();
   assert.deepEqual(postScriptNames, expectedFonts);
   await withPdf(result.bytes, async (pdf) => {
     const page = await pdf.getPage(1);
@@ -162,6 +179,30 @@ try {
   else process.env.RESUME_FONT_DIR = previousFontDir;
 }
 
+// Open-source font fallback (macOS / Linux / cloud sandbox without Windows fonts).
+process.env.RESUME_FONT_DIR = join(root, 'assets', 'fonts');
+try {
+  const openSourceResult = await exportResume({
+    profile: profilePath,
+    variant: variantPath('data-analyst-zh-CN'),
+    out: join(output, 'opensource-fallback.pdf'),
+  });
+  assert.equal(openSourceResult.hanFont, 'noto-sans-cjk');
+  assert.equal(openSourceResult.latinFont, 'liberation-serif');
+  const openSourceFonts = await assertEmbeddedDelivery(openSourceResult);
+  records.push({
+    name: 'opensource-fallback-zh-CN',
+    pages: 1, a4: true, textOrder: true, fontsEmbedded: true,
+    embeddedPostScriptNames: openSourceFonts, blackInkOnly: true,
+    compact: openSourceResult.compact, fonts: openSourceResult.fonts,
+    pdfSha256: hash(openSourceResult.bytes),
+  });
+  console.log('通过  opensource-fallback-zh-CN · 开源字体兜底（Noto + Liberation）· A4 · 一页');
+} finally {
+  if (previousFontDir === undefined) delete process.env.RESUME_FONT_DIR;
+  else process.env.RESUME_FONT_DIR = previousFontDir;
+}
+
 const titles = (resume) => resume.sections.flatMap((section) => section.entries.map((entry) => entry.id));
 assert.notDeepEqual(titles(cases[0]), titles(cases[2]), '两个岗位应使用不同的选材或排序。');
 const variant = await readJson(variantPath('data-analyst-zh-CN'));
@@ -211,6 +252,57 @@ assert.deepEqual(auditVariantCopy(variant, profile), []);
 const defensiveSample = structuredClone(variant);
 defensiveSample.sections[0].entries[0].bullets[0].text = '参与过一些清洗工作，受限于数据限制仅为原型。';
 assert.ok(auditVariantCopy(defensiveSample, profile).length >= 2, '反防御审计应捕获自我拆台与被动弱化表达。');
+const noContactProfile = structuredClone(profile);
+noContactProfile.basics.contacts = [{ label: { 'zh-CN': '作品集', en: 'Portfolio' }, value: 'example.org/yuan-lin', url: 'https://example.org/yuan-lin' }];
+assert.ok(auditVariantCopy(variant, noContactProfile).some(({ rule }) => rule === 'missing-contact'), '审计应拦截缺少直接联系方式的底稿。');
+const verbatimVariant = structuredClone(variant);
+for (const section of verbatimVariant.sections) {
+  for (const entry of section.entries) {
+    const srcFact = profile.facts.find(({ id }) => id === entry.factId);
+    for (const bullet of entry.bullets ?? []) {
+      bullet.text = srcFact.details.find(({ id }) => id === bullet.detailId).text['zh-CN'];
+    }
+  }
+}
+assert.ok(auditVariantCopy(verbatimVariant, profile).some(({ rule }) => rule === 'verbatim-copy'), '审计应拦截高比例逐字照抄底稿。');
+
+// Growth CLI lifecycle: init, workspace pointer, add, merge, conflict guard, revert, reject.
+const growthDir = join(output, 'growth-test');
+const growthInboxPath = join(growthDir, 'growth-inbox.json');
+const growthProfilePath = join(growthDir, 'profile.json');
+const growthPointerPath = join(growthDir, '.workspace-pointer');
+await mkdir(growthDir, { recursive: true });
+await writeFile(growthProfilePath, JSON.stringify(profile, null, 2) + '\n');
+await initGrowthInbox({ inboxPath: growthInboxPath });
+await linkWorkspace({ workspace: growthDir, pointerFile: growthPointerPath });
+assert.equal(await resolveWorkspaceRoot({ pointerFile: growthPointerPath }), growthDir);
+const newFactPatch = {
+  id: 'oss-release',
+  section: 'projects',
+  title: { 'zh-CN': '自动化指标库', en: 'Automated Metrics Library' },
+  details: [{ id: 'summary', text: { 'zh-CN': '开源指标校验包并上线文档。', en: 'Open-sourced metrics validation package and docs.' } }],
+};
+await addGrowthEntry({
+  inboxPath: growthInboxPath,
+  id: 'oss-release',
+  source: 'PR #42',
+  excerpt: '开源指标校验包并上线文档。',
+  factPatch: newFactPatch,
+});
+assert.equal((await listGrowthEntries({ inboxPath: growthInboxPath, status: 'pending' })).length, 1);
+await mergeGrowthEntry({ inboxPath: growthInboxPath, profilePath: growthProfilePath, id: 'oss-release' });
+assert.ok((await readJson(growthProfilePath)).facts.some(({ id }) => id === 'oss-release'));
+await addGrowthEntry({
+  inboxPath: growthInboxPath,
+  id: 'oss-release-conflict',
+  source: 'PR #43',
+  excerpt: '重复 summary',
+  factPatch: newFactPatch,
+});
+await assert.rejects(() => mergeGrowthEntry({ inboxPath: growthInboxPath, profilePath: growthProfilePath, id: 'oss-release-conflict' }), /已存在/u);
+await rejectGrowthEntry({ inboxPath: growthInboxPath, id: 'oss-release-conflict' });
+await revertGrowthEntry({ inboxPath: growthInboxPath, profilePath: growthProfilePath, id: 'oss-release' });
+assert.ok(!(await readJson(growthProfilePath)).facts.some(({ id }) => id === 'oss-release'));
 const minimum = structuredClone(profile);
 delete minimum.basics.location;
 delete minimum.basics.contacts;
@@ -287,8 +379,11 @@ const report = {
     realCaseConsentedPublicExample: true,
     realCaseMultiRoleDifferentiation: true,
     antiDefensiveCopyAudit: true,
+    contactAndVerbatimAudit: true,
     factGroundedEntryOverrides: true,
+    growthCliLifecycle: true,
     hanFontPriorityFallback: true,
+    openSourceFontFallback: true,
   },
 };
 await writeFile(join(output, 'report.json'), JSON.stringify(report, null, 2) + '\n');

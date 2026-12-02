@@ -1,6 +1,6 @@
-// Han font priority: Microsoft YaHei -> SimSun (bold headings fall back to SimHei,
-// the standard Windows sans companion, because SimSun ships no bold face).
-// Latin: Times New Roman. Every font is read from the user's device; nothing is bundled.
+// Han font priority: Microsoft YaHei -> SimSun (+ SimHei bold) -> Noto Sans CJK SC (SIL OFL fallback).
+// Latin font priority: Times New Roman -> Liberation Serif (SIL OFL metric-compatible fallback).
+// Windows device fonts always take precedence when present; open-source fallback keeps macOS/Linux/cloud Agent runs working.
 const hanCandidates = [
   {
     id: 'yahei', label: 'Microsoft YaHei',
@@ -12,33 +12,49 @@ const hanCandidates = [
     regular: { file: 'simsun.ttc', postScript: 'SimSun' },
     bold: { file: 'simhei.ttf', postScript: 'SimHei' },
   },
+  {
+    id: 'noto-sans-cjk', label: 'Noto Sans CJK SC',
+    regular: { file: 'NotoSansCJKsc-Regular.otf', postScript: 'NotoSansCJKsc-Regular' },
+    bold: { file: 'NotoSansCJKsc-Bold.otf', postScript: 'NotoSansCJKsc-Bold' },
+  },
 ];
-const latinFaces = {
-  regular: { file: 'times.ttf', postScript: 'TimesNewRomanPSMT' },
-  bold: { file: 'timesbd.ttf', postScript: 'TimesNewRomanPS-BoldMT' },
-};
+
+const latinCandidates = [
+  {
+    id: 'times', label: 'Times New Roman',
+    regular: { file: 'times.ttf', postScript: 'TimesNewRomanPSMT' },
+    bold: { file: 'timesbd.ttf', postScript: 'TimesNewRomanPS-BoldMT' },
+  },
+  {
+    id: 'liberation-serif', label: 'Liberation Serif',
+    regular: { file: 'LiberationSerif-Regular.ttf', postScript: 'LiberationSerif' },
+    bold: { file: 'LiberationSerif-Bold.ttf', postScript: 'LiberationSerif-Bold' },
+  },
+];
+
+const latinFaces = latinCandidates[0];
 
 export const fontFiles = [...new Set([
   ...hanCandidates.flatMap(({ regular, bold }) => [regular.file, bold.file]),
-  latinFaces.regular.file, latinFaces.bold.file,
+  ...latinCandidates.flatMap(({ regular, bold }) => [regular.file, bold.file]),
 ])];
-export const fontNames = { han: 'Microsoft YaHei / SimSun', latin: 'Times New Roman' };
+export const fontNames = { han: 'Microsoft YaHei / SimSun / Noto Sans CJK SC', latin: 'Times New Roman / Liberation Serif' };
 
 // TTC collections need pdfmake's [path, postScriptName] face-selection syntax;
-// plain TTF files take a bare path.
+// plain TTF/OTF files take a bare path.
 function faceRef(resolve, face) {
   return face.file.endsWith('.ttc') ? [resolve(face.file), face.postScript] : resolve(face.file);
 }
 
-export function fontDefinitions(resolve = (file) => file, han = hanCandidates[0]) {
+export function fontDefinitions(resolve = (file) => file, han = hanCandidates[0], latin = latinCandidates[0]) {
   return {
     ResumeHan: {
       normal: faceRef(resolve, han.regular), bold: faceRef(resolve, han.bold),
       italics: faceRef(resolve, han.regular), bolditalics: faceRef(resolve, han.bold),
     },
     ResumeLatin: {
-      normal: resolve(latinFaces.regular.file), bold: resolve(latinFaces.bold.file),
-      italics: resolve(latinFaces.regular.file), bolditalics: resolve(latinFaces.bold.file),
+      normal: faceRef(resolve, latin.regular), bold: faceRef(resolve, latin.bold),
+      italics: faceRef(resolve, latin.regular), bolditalics: faceRef(resolve, latin.bold),
     },
   };
 }
@@ -71,7 +87,6 @@ export function postScriptName(file, bytes) {
 
 // fsType per OS/2 spec: 0 installable; bit 1 (2) restricted; bit 3 (8) editable;
 // bit 8 (0x100) preview-print; bit 9 (0x200) no-subset; bit 10 (0x400) bitmap-only.
-// Editable and preview-print embedding permit the subsets this project produces.
 export function embeddingAllowed(fsType) {
   if (fsType === 0) return true;
   if (fsType & 2) return false;
@@ -80,8 +95,7 @@ export function embeddingAllowed(fsType) {
 
 const expectedPostScript = new Map([
   ...hanCandidates.flatMap(({ regular, bold }) => [[regular.file, regular.postScript], [bold.file, bold.postScript]]),
-  [latinFaces.regular.file, latinFaces.regular.postScript],
-  [latinFaces.bold.file, latinFaces.bold.postScript],
+  ...latinCandidates.flatMap(({ regular, bold }) => [[regular.file, regular.postScript], [bold.file, bold.postScript]]),
 ]);
 
 // Windows lists the standard YaHei face first, before YaHei UI in each TTC.
@@ -90,17 +104,15 @@ export function validateFontFile(file, bytes) {
   try {
     info = postScriptName(file, bytes);
   } catch {
-    throw new Error('请选择系统原版字体 ' + file + '。');
+    throw new Error('请选择受支持的原版字体 ' + file + '。');
   }
-  if (info.postScript !== expectedPostScript.get(file)) throw new Error('请选择系统原版字体 ' + file + '。');
+  if (info.postScript !== expectedPostScript.get(file)) throw new Error('请选择受支持的原版字体 ' + file + '。');
   if (!embeddingAllowed(info.fsType)) throw new Error(file + ' 的嵌入许可不支持生成此 PDF。');
 }
 
-// Pick the first Han candidate whose regular+bold pair exists, matches and embeds.
-// readFile(file) resolves to Uint8Array/Buffer or rejects when the file is absent.
-export async function selectHanFont(readFile) {
+async function selectCandidate(candidates, readFile, missingMessage) {
   const problems = [];
-  for (const candidate of hanCandidates) {
+  for (const candidate of candidates) {
     try {
       for (const face of [candidate.regular, candidate.bold]) {
         validateFontFile(face.file, await readFile(face.file));
@@ -110,7 +122,23 @@ export async function selectHanFont(readFile) {
       problems.push(candidate.label + '（' + error.message + '）');
     }
   }
-  throw new Error('找不到可用的中文字体。请安装微软雅黑或宋体+黑体，或用 RESUME_FONT_DIR 指向已合法取得的字体目录。已尝试：' + problems.join('；'));
+  throw new Error(missingMessage + '已尝试：' + problems.join('；'));
 }
 
-export { hanCandidates, latinFaces };
+export function selectHanFont(readFile) {
+  return selectCandidate(
+    hanCandidates,
+    readFile,
+    '找不到可用的中文字体。请安装微软雅黑或宋体+黑体，或提供开源字体 NotoSansCJKsc-Regular.otf / Bold.otf，或用 RESUME_FONT_DIR 指定字体目录。',
+  );
+}
+
+export function selectLatinFont(readFile) {
+  return selectCandidate(
+    latinCandidates,
+    readFile,
+    '找不到可用的西文字体。请安装 Times New Roman（times.ttf / timesbd.ttf），或提供开源字体 LiberationSerif-Regular.ttf / Bold.ttf，或用 RESUME_FONT_DIR 指定字体目录。',
+  );
+}
+
+export { hanCandidates, latinCandidates, latinFaces };

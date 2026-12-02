@@ -3,7 +3,7 @@
 - Readable Resume HTML 的单栏结构、信息顺序与排版作为实现的参考。上游固定在 [5b0fecdf97e051228be3ed9c6db6211a89833af5](https://github.com/supertj/readable-resume-html/tree/5b0fecdf97e051228be3ed9c6db6211a89833af5)，保留 Super Lede 的 [MIT 许可](third-party/readable-resume-html/LICENSE) 和源码。
 - pdfmake（MIT）生成 PDF，PDF.js（Apache-2.0）用于 PDF 校验、文本抽取与预览图渲染。静态包包含两套许可。
 - fflate（MIT）用于生成和复核本地发布 ZIP，其许可随 npm 依赖提供。
-- 最终版式读取使用者本机的字体：中文优先微软雅黑（Regular/Bold），缺失时回退宋体 SimSun（Regular）+ 黑体 SimHei（标题粗体，宋体无粗体面）；西文 Times New Roman（Regular/Bold）。构建检查字体的名称与嵌入许可（OS/2 fsType：Editable/Preview-Print 允许子集嵌入，Restricted 拒绝），成品 PDF 携带许可允许的字体子集，发布应用不包含原始 Windows 字体文件。[Windows 字体分发与文档嵌入 FAQ](https://learn.microsoft.com/en-us/typography/fonts/font-faq)
+- 最终版式按平台优先级读取字体：中文优先使用者本机微软雅黑（Regular/Bold），其次宋体 SimSun（Regular）+ 黑体 SimHei（标题粗体），在无 Windows 字体的 macOS / Linux / 云端环境中自动回退 SIL OFL 开源字体 Noto Sans CJK SC（Regular/Bold）；西文优先 Times New Roman（Regular/Bold），跨平台回退 SIL OFL 开源字体 Liberation Serif（Regular/Bold）。构建检查字体的名称与嵌入许可（OS/2 fsType：Editable/Preview-Print/Installable 允许子集嵌入，Restricted 拒绝），成品 PDF 携带许可允许的字体子集，发布包不包含原始 Windows 字体文件。[Windows 字体分发与文档嵌入 FAQ](https://learn.microsoft.com/en-us/typography/fonts/font-faq)
 - 项目自身许可：v1.1.0 起 Apache-2.0（LICENSE + NOTICE，含明示专利授权）；v1.0.0 及更早版本按 MIT 发布并继续有效。
 
 ## 版式评审阶段使用过的开源字体

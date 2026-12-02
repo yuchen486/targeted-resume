@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "name": "targeted-resume",
-  "version": "1.2.0",
+  "version": "1.2.1",
   "files": [
     "SKILL.md",
     "references/zh-CN/positioning.md",
@@ -15,7 +15,7 @@
     {
       "id": "targeted-resume-workspace",
       "kind": "input",
-      "handling": "Provide the project folder with package.json, scripts/export.mjs, scripts/audit-copy.mjs, and sample data."
+      "handling": "Provide the project folder with package.json, scripts/export.mjs, scripts/audit-copy.mjs, scripts/growth.mjs, and sample data. Register its absolute path with npm run growth -- link-workspace for cross-session intake."
     },
     {
       "id": "node",

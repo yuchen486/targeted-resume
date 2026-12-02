@@ -15,11 +15,11 @@
           "bullets": [
             {
               "detailId": "prototype",
-              "text": "Built a clickable prototype with tiered hints and retries and documented the question rules."
+              "text": "Designed tiered hints and retry flows for fraction practice, delivering an interactive clickable prototype and item-rule spec."
             },
             {
               "detailId": "usability",
-              "text": "Observed six sessions and adjusted hint timing based on pauses and verbal feedback."
+              "text": "Ran six student usability sessions and refined hint trigger timing from learner pauses and think-aloud feedback."
             }
           ]
         }
@@ -33,15 +33,15 @@
           "bullets": [
             {
               "detailId": "errors",
-              "text": "Categorized errors in worked fraction exercises to help teachers plan small-group explanations."
+              "text": "Built an error-taxonomy tag set from students' worked fraction exercises to guide targeted small-group instruction."
             },
             {
               "detailId": "feedback",
-              "text": "Collected feedback from 12 students and reviewed ambiguous instructions and hint order with the teacher."
+              "text": "Synthesized post-class feedback from 12 learners and partnered with instructors to clarify item wording and hint sequencing."
             },
             {
               "detailId": "lesson",
-              "text": "Pinpointed learner bottlenecks in fraction word-problem trial lessons and authored tiered instructional hints."
+              "text": "Diagnosed learner bottlenecks during fraction word-problem trial lessons and authored scaffolded hints."
             }
           ]
         }
@@ -55,7 +55,7 @@
           "bullets": [
             {
               "detailId": "course",
-              "text": "Completed coursework in statistics, databases, and mathematical modeling."
+              "text": "Completed statistics, database, and mathematical modeling coursework supporting data-informed product design."
             }
           ]
         }

@@ -5,10 +5,13 @@ description: Build and maintain a verified career fact store and generate compet
 
 # 岗位定制一页简历 / Targeted Résumé
 
-打开专属工作区，确认同目录有 `package.json`、`examples/profile.json`、`scripts/export.mjs` 与 `scripts/audit-copy.mjs`。运行和导出命令均在项目根目录执行。
+确认专属工作区位置（优先级：当前目录 -> `TARGETED_RESUME_WORKSPACE` -> `~/.targeted-resume-workspace`），核对同目录有 `package.json`、`scripts/export.mjs`、`scripts/audit-copy.mjs` 与 `scripts/growth.mjs`。所有运行、收录与导出命令均在工作区根目录执行（或通过 `--workspace` 指定）。
 
 Codex 必须同时加载 `no-negative-echo`，并按用户语言读取以下三份规范后再动笔：
 - 中文：[定位与防回潮规范](references/zh-CN/positioning.md) · [执行流程](references/zh-CN/workflow.md) · [自增长契约](references/zh-CN/growth.md)
 - English: [Positioning & anti-defensive rules](references/en/positioning.md) · [Workflow](references/en/workflow.md) · [Growth contract](references/en/growth.md)
 
-核心目标：结合目标岗位、业务场景或评审标准，持续维护原子化事实底稿（`private/profile.json` + `private/growth-inbox.json`），产出高竞争力、强匹配、零防御性弱化的单页 A4 简历。所有改写回溯 `factId` / `detailId`，导出前执行 `npm run audit:copy` 与 `npm run export`。
+核心闭环：
+1. 跨会话持续维护原子化经历库：用 `npm run growth -- add|list|merge|revert` 管理 `private/growth-inbox.json` 与 `private/profile.json`。
+2. 结合目标岗位、业务场景或评审标准拆解 3–5 条硬判据，重构多视角竞争力文案，保留有效直接联系方式（至少含邮箱），不照抄底稿原文。
+3. 导出前执行 `npm run audit:copy`（反防御、联系方式与照抄率门禁）与 `npm run export`（13 号单页 A4 PDF 与离线 HTML）。
