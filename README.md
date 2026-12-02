@@ -90,8 +90,8 @@ conda run --no-capture-output -n targeted-resume npm.cmd run build -- --release
 ## 共同作者与维护者
 
 - **[yuchen486](https://github.com/yuchen486)**：项目发起者，负责 v1.0.0–v1.1.0 整体架构、13 号单页 A4 排版与字体回退引擎、AI-native 安装入口及自增长契约。
-- **[缪雨轩 · Yuxuan Miao (`yuxuan6426`)](https://github.com/yuxuan6426)**：共同维护者与真实多岗位案例作者，负责 v1.2.x 反防御改造、可执行文案审计（`audit:copy`）、跨会话经历 CLI（`growth`）、多岗位精准覆写契约、跨平台字体兜底及纯 Agent / CLI 交付演进。
-- **AI 协作代理**：OpenAI Codex（v1.0.0–v1.1.0 初始实现）与 Antigravity / Google DeepMind（v1.2.x 接手维护、防回潮规范、工具链升级与多岗位验收）。
+- **[yuxuan6426（缪雨轩 · Yuxuan Miao）](https://github.com/yuxuan6426)**：共同维护者与真实多岗位案例作者，负责 v1.2.x 反防御文案审计（`audit:copy`）、跨会话经历 CLI（`growth`）、多岗位精准覆写、跨平台开源字体兜底及纯 Agent / CLI 交付演进（[个人主页](https://www.yuxuan.wiki/)）。
+- **AI 协作代理**：OpenAI Codex（v1.0.0–v1.1.0 实现）与 Antigravity / Google DeepMind（v1.2.x 维护迭代与多岗位验收）。
 
 ## 许可
 
