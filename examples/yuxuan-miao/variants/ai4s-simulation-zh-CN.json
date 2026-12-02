@@ -1,0 +1,87 @@
+{
+  "schemaVersion": 1,
+  "language": "zh-CN",
+  "target": {
+    "role": "AI4S 科学计算与交互仿真工程师"
+  },
+  "headline": "AI4S 科学计算 / 物理约束仿真 / 交互式教学与 CAE 工具",
+  "edition": "真实案例 · 缪雨轩",
+  "highlight": {
+    "factId": "thermal",
+    "detailIds": [
+      "turnaround",
+      "error",
+      "baselines"
+    ],
+    "caption": "壁仞国产 GPU 量子线路与经典基线实测校验 · 2026 壁仞飞翔杯双奖"
+  },
+  "sections": [
+    {
+      "type": "projects",
+      "title": "科学计算、物理仿真与 AI4S 工具",
+      "entries": [
+        {
+          "factId": "thermal",
+          "bullets": [
+            {
+              "detailId": "summary",
+              "text": "独立构建一维热传导物理审计 Agent Skill，并行运行解析解、有限差分与 UnitaryLab Schrödingerization 量子线路（CPU / 壁仞国产 GPU），经 torch.supa 与自定义 SUPA 归约核输出误差与物理守恒核查；获 2026 壁仞飞翔杯优秀作品奖与社区共创奖。"
+            }
+          ]
+        },
+        {
+          "factId": "physim",
+          "bullets": [
+            {
+              "detailId": "summary",
+              "text": "以第一作者在《物理通报》（2026, 45(8): 31–41）发表论文并开源零依赖杨氏双缝干涉在线实验台；主持电磁粒子动力学虚拟实验国家级大创，沉淀 45 项普物实验数字档案与 PhysDrill 62 题计算物理训练库。"
+            }
+          ]
+        },
+        {
+          "factId": "qits",
+          "bullets": [
+            {
+              "detailId": "summary",
+              "text": "主导 Python/Flask 服务、Dify 工作流与量子态可视化路径规划，获 2025 中国青年科技创新“揭榜挂帅”国家级优胜奖；物理学班级对照实践中与资深教师盲评一致率近 85%，反馈满意度提升约 13.6 个百分点。"
+            }
+          ]
+        },
+        {
+          "factId": "thermooptima",
+          "bullets": [
+            {
+              "detailId": "summary",
+              "text": "承接安徽省材开云计算企业榜题，用 OpenHands SDK 编排受控智能体并交由确定性 Python 引擎求解导热系数、比热容与热膨胀系数，提供原始出处溯源、多模型对比、有效温区标注与物理合理性审查。"
+            }
+          ]
+        },
+        {
+          "factId": "pyaedt",
+          "bullets": [
+            {
+              "detailId": "cae",
+              "text": "打通 Ansys 官方电磁仿真 MCP 对 AEDT Student 的实例拉起与自动连接并补齐回归测试（上游 PR #176 合入共同作者），降低自然语言驱动工业电磁仿真的工程门槛。"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "overview",
+      "title": "学术发表与计算工具链",
+      "entries": [
+        {
+          "factId": "toolkit",
+          "title": "科学计算栈",
+          "subtitle": "Python、NumPy / SciPy、Wolfram、Ansys Maxwell / PyAEDT、UnitaryLab / torch.supa、FastAPI / React、OpenHands"
+        },
+        {
+          "factId": "research",
+          "title": "期刊论文",
+          "subtitle": "《物理通报》2026, 45(8): 31–41 第一作者；Brazilian Journal of Physics 2026, 56: 236 第二作者（Ga 掺杂 CrI3 临界行为）"
+        }
+      ]
+    }
+  ]
+}
