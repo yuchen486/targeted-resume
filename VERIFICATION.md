@@ -1,6 +1,6 @@
 # 验收记录
 
-2026-12-02，Windows。Node.js `v24.16.0`（工作区本地缓存 `.cache/npm` 安装依赖）。发布版式为 13「重点项目与成果」。项目版本 `v1.2.1`（Apache-2.0）。
+2026-12-02，Windows。Node.js `v24.16.0`（工作区本地缓存 `.cache/npm` 安装依赖）。发布版式为 13「重点项目与成果」。项目版本 `v1.2.2`（Apache-2.0）。
 
 | 检查 | 实测结果 |
 | --- | --- |
@@ -12,7 +12,7 @@
 | 字体优先级与跨平台开源兜底 | 中文优先微软雅黑（`MicrosoftYaHei` / `MicrosoftYaHei-Bold`）；`RESUME_FONT_DIR` 仅含 `simsun.ttc` + `simhei.ttf` + Times 时自动回退宋体+黑体（`simsun-fallback-zh-CN` 通过）；指向 `assets/fonts` 时自动回退 SIL OFL 开源字体 `NotoSansCJKsc-Regular/Bold` + `LiberationSerif/Bold`（`opensource-fallback-zh-CN` 通过，A4 单页纯黑嵌入）。 |
 | 唯一重点、密度与混合 PDF | 显式重点置顶、旧 v1 自动选取、无指标重点、配角摘要收敛、`standard`/`compact` 显式选档、超页诊断（`PDF_OVERFLOW`）、长标题/长链接与文本/扫描混合 PDF 抽取全部通过。 |
 | 公开检索与岗位判据 | 本机 `BOCHA_API_KEY` 实测可用，仅发送公开岗位词完成 FDE / AI Agent 与 AI4S 科学计算公开 JD 核对，来源登记在 `examples/yuxuan-miao/EVIDENCE.md`。 |
-| 静态构建与发布包 | 已移除浏览器端导入页，所有生成与审计收敛至 CLI/脚本；`npm run build -- --release` 生成 `dist/`（仅含默认成品页与四份缪雨轩独立预览 HTML + PDF）；`npm run package:release` 生成 `v1.2.1` 源码工作区 ZIP（59 个文件）、静态 ZIP（28 个文件）及 `SHA256SUMS.txt`，逐字节核对通过，无 `private/` 或 `.env` 残留。 |
+| 静态构建与发布包 | 已移除浏览器端导入页，所有生成与审计收敛至 CLI/脚本，并补齐 `CLAUDE.md` 与中英双语自包含安装提示词；`npm run build -- --release` 生成 `dist/`（仅含默认成品页与四份缪雨轩独立预览 HTML + PDF）；`npm run package:release` 生成 `v1.2.2` 源码工作区 ZIP（60 个文件）、静态 ZIP（28 个文件）及 `SHA256SUMS.txt`，逐字节核对通过，无 `private/` 或 `.env` 残留。 |
 | 许可 | 自 v1.1.0 起采用 Apache-2.0（含明示专利授权，见 `LICENSE` 与 `NOTICE`）；v1.0.0 及更早按 MIT 继续有效。 |
 
 自动检查明细见 `out/acceptance/report.json`（20 项核心检查全部为 `true`，含 `contactAndVerbatimAudit`、`growthCliLifecycle`、`openSourceFontFallback`、`realCaseMultiRoleDifferentiation`、`antiDefensiveCopyAudit`、`factGroundedEntryOverrides`、`hanFontPriorityFallback`）。真实 macOS / Linux 宿主按目标机器另行验证。

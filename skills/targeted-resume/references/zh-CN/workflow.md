@@ -1,6 +1,6 @@
-# 用 Codex 构建岗位定制一页简历
+# 用 Agent 构建岗位定制一页简历
 
-先读 [定位与防回潮规范](positioning.md)，再按以下五步完成事实沉淀、岗位拆解、竞争力改写与导出验证。
+先读 [定位与防回潮规范](positioning.md)，再按以下五步完成事实沉淀、岗位拆解、竞争力改写与导出验证（适用于 Codex、Claude Code、Cursor、Antigravity 等 Agent）。
 
 1. **读材料并原子化沉淀事实。** 读取用户贴文、Markdown、v1 JSON、DOCX、文本 PDF、PNG/JPEG 与手机照片。用文档读取工具提取 DOCX 段落、表格和标题；对 PDF 运行 `npm run inspect:pdf -- --input <本地路径>`（扫描件加 `--scan`，混合 PDF 的可疑页用 `--image-page <页码>` 输出 300 DPI 图）。核对姓名、日期、联系方式、技术栈、数字、奖项、链接与角色。模糊或冲突字段写入私有 `evidence.md` 的待核表，直接用已核清部分推进。
 2. **维护可复用的经历底稿。** 参照 `examples/profile.json` 和 `examples/yuxuan-miao/profile.json` 维护 `private/profile.json`，并吸纳 `private/growth-inbox.json` 中已核实的新增成果。新增或更新沿用稳定 ID，按业务痛点、技术机制、交付物、量化指标与外部背书拆成多个 `detailId`，记录原件出处（文件名、页码、章节或 URL）。**页首须保留至少一项可直接联系的联系方式（邮箱优先，按用户材料保留电话或主页链接）**，不得擅自移除。保留原文专名，通用内容忠实翻译；输出语言优先遵循用户要求，其次取主要材料语言。
@@ -16,4 +16,4 @@
 
 ## 13 号版式固定规格
 
-A4 单页、纯黑白、读取设备原版字体：中文优先微软雅黑，缺失时回退宋体+黑体（标题用黑体）；西文 Times New Roman。正文仅展开唯一重点履历，其余条目各保留一条高密度摘要与可选证据链接。
+A4 单页、纯黑白、按平台优先级自动选字体：中文优先设备微软雅黑，其次宋体+黑体（标题黑体），跨平台或无 Windows 字体环境自动回退仓库 SIL OFL 开源字体 Noto Sans CJK SC；西文优先 Times New Roman，回退 Liberation Serif。正文仅展开唯一重点履历，其余条目各保留一条高密度摘要与可选证据链接。

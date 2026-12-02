@@ -1,6 +1,6 @@
-# Build a Targeted One-Page Résumé with Codex
+# Build a Targeted One-Page Résumé with Coding Agents
 
-Read [Positioning & anti-defensive rules](positioning.md) first, then run these five steps to maintain career facts, decode role criteria, write a competitive variant, and verify output.
+Read [Positioning & anti-defensive rules](positioning.md) first, then run these five steps to maintain career facts, decode role criteria, write a competitive variant, and verify output (compatible with Codex, Claude Code, Cursor, Antigravity, and other CLI-capable agents).
 
 1. **Ingest materials and capture atomic facts.** Read pasted notes, Markdown, v1 JSON, DOCX, text PDFs, PNG/JPEG images, and phone photos. Extract DOCX paragraphs, tables, and headings; run `npm run inspect:pdf -- --input <path>` for PDFs (`--scan` for scans, `--image-page <number>` for 300 DPI page checks). Verify names, dates, contacts, technical stacks, metrics, awards, links, and roles. Log unclear or conflicting fields in private `evidence.md` and proceed with verified facts.
 2. **Maintain a reusable fact store.** Update `private/profile.json` following `examples/profile.json` and `examples/yuxuan-miao/profile.json`, folding in verified upgrades from `private/growth-inbox.json`. Keep stable IDs, split key experiences into reusable `detailId` facets (problem, architecture, deliverable, metrics, external validation), and record source locations. **Always keep at least one direct contact method in the header (email first, plus phone or portfolio links as provided)** so every exported résumé is immediately actionable. Preserve proper names and translate supported content faithfully. Match the user's requested language or the primary source language.
@@ -16,4 +16,4 @@ Read [Positioning & anti-defensive rules](positioning.md) first, then run these 
 
 ## Style 13 Specification
 
-Single portrait A4 page, pure black ink (`#000000`), using device fonts: Microsoft YaHei first for Chinese, falling back to SimSun with SimHei bold headings; Times New Roman for Latin text and numerals. Expand one featured experience and keep one high-density summary plus an optional proof link per supporting entry.
+Single portrait A4 page, pure black ink (`#000000`), selecting fonts automatically by platform priority: Microsoft YaHei first for Chinese, falling back to SimSun with SimHei bold headings, and then to bundled SIL OFL Noto Sans CJK SC on non-Windows hosts; Times New Roman first for Latin text and numerals, falling back to bundled SIL OFL Liberation Serif. Expand one featured experience and keep one high-density summary plus an optional proof link per supporting entry.

@@ -32,7 +32,7 @@ export const staticFiles = [...staticInputs.keys(), 'index.html', 'sample-resume
 
 const skill = 'skills/targeted-resume/';
 export const sourceFiles = [
-  '.gitignore', 'AGENTS.md', 'CONTRIBUTING.md', 'INSTALL_PROMPT.md', 'LICENSE', 'NOTICE',
+  '.gitignore', 'AGENTS.md', 'CLAUDE.md', 'CONTRIBUTING.md', 'INSTALL_PROMPT.md', 'LICENSE', 'NOTICE',
   'PROJECT_BRIEF.md', 'README.md', 'THIRD_PARTY.md', 'VERIFICATION.md',
   'environment.yml', 'package.json', 'package-lock.json',
   ...exampleFiles,
