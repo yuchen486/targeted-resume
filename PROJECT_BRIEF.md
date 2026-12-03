@@ -1,6 +1,8 @@
-# 岗位定制一页简历 · 项目接续
+# 职业经历库｜从对话建档、按岗出简历、跨会话收录 · 项目接续
 
-本项目以独立工作区、可执行反防御审计和可复用技能交付，服务于持续维护个人经历资产并按目标岗位/业务场景产出高竞争力单页 A4 简历。静态 HTML 与 PDF 本地打开即可预览和下载。
+一句话启动职业建档。Agent 从宿主经授权可访问的历史对话和项目材料中抽取、核对职业事实，也可接收补充文件或定向读取工作区。给出岗位方向后，Agent 通过已配置的博查检索公开岗位，核对招聘原帖，把录用硬判据映射到经历证据，再交付一页 A4 PDF 和离线 HTML。
+
+宿主 Agent 可在日常对话中按授权调用 Skill 的 `growth` 收录入口，将可核实的新成果存入待核箱，核实后并入底稿。建档、岗位匹配和后续收录共用同一份可追溯的经历库。[兼职数学教师真实案例](docs/cases/codex-math-tutor/README.md)
 
 - **入口与环境**：以 [README.md](README.md) 顶部一键复制安装提示词（同步保留 [INSTALL_PROMPT.md](INSTALL_PROMPT.md)）完成全局技能同步、工作区路径锚点（`~/.targeted-resume-workspace`）、跨会话经历 CLI（`npm run growth`）与工作区虚拟环境配置（优先 Conda，`scripts/setup-env.*`）。个人档案存放在 Git 忽略的 `private/`。
 - **技能与防回潮体系**：流程由 [SKILL.md](skills/targeted-resume/SKILL.md) 与 [positioning.md](skills/targeted-resume/references/zh-CN/positioning.md) 维护。Codex 须同时加载 `no-negative-echo`，优先用博查核对公开岗位要求（其余搜索工具或用户 JD 可接续），按岗位硬判据重构叙事并运行 `npm run audit:copy` 阻断防御性弱化、缺失直接联系方式与整段照抄底稿。

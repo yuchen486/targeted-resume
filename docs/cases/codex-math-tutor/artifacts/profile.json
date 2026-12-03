@@ -1,0 +1,495 @@
+{
+  "schemaVersion": 1,
+  "basics": {
+    "name": {
+      "zh-CN": "郭雨辰",
+      "en": "Yuchen Guo"
+    },
+    "byline": {
+      "zh-CN": "数学与应用数学",
+      "en": "Mathematics and Applied Mathematics"
+    },
+    "contacts": [
+      {
+        "label": {
+          "zh-CN": "邮箱",
+          "en": "Email"
+        },
+        "value": "yuchen486@foxmail.com",
+        "url": "mailto:yuchen486@foxmail.com"
+      },
+      {
+        "label": {
+          "zh-CN": "电话",
+          "en": "Phone"
+        },
+        "value": "[手机号已隐去]"
+      },
+      {
+        "label": {
+          "zh-CN": "作品集",
+          "en": "Portfolio"
+        },
+        "value": "gitee.com/yuchen486",
+        "url": "https://gitee.com/yuchen486"
+      }
+    ]
+  },
+  "facts": [
+    {
+      "id": "math-education-background",
+      "section": "education",
+      "title": {
+        "zh-CN": "数学与应用数学",
+        "en": "Mathematics and Applied Mathematics"
+      },
+      "details": []
+    },
+    {
+      "id": "targeted-resume",
+      "section": "projects",
+      "title": {
+        "zh-CN": "岗位定制一页简历",
+        "en": "Targeted Résumé"
+      },
+      "subtitle": {
+        "zh-CN": "项目发起者（v1.0.0–v1.1.0）",
+        "en": "Project Originator (v1.0.0–v1.1.0)"
+      },
+      "details": [
+        {
+          "id": "architecture",
+          "text": {
+            "zh-CN": "发起面向 Coding Agent 的经历库与一页 A4 简历工具，负责早期版本的整体架构与固定排版方案。",
+            "en": "Originated a career evidence and one-page A4 résumé tool for coding agents and led the overall architecture and layout specification for the early releases."
+          }
+        },
+        {
+          "id": "delivery",
+          "text": {
+            "zh-CN": "确定跨平台字体回退与可离线下载的交付方式，并设计面向 Agent 的安装入口及经历自增长契约。",
+            "en": "Defined cross-platform font fallback and offline-downloadable delivery, and designed the agent installation entry point and career evidence growth contract."
+          }
+        }
+      ],
+      "link": {
+        "label": {
+          "zh-CN": "项目仓库",
+          "en": "Repository"
+        },
+        "url": "https://github.com/yuchen486/targeted-resume"
+      }
+    },
+    {
+      "id": "thermal-pde-audit",
+      "section": "projects",
+      "title": {
+        "zh-CN": "热鉴 · 热传导仿真验证",
+        "en": "Thermal PDE Audit"
+      },
+      "subtitle": {
+        "zh-CN": "协作开发 · 复现与验证",
+        "en": "Collaborative Development · Reproducibility and Validation"
+      },
+      "details": [
+        {
+          "id": "cpu-boundaries",
+          "text": {
+            "zh-CN": "运行 CPU 示例并检查参数边界，复核不同运行结果文件的一致性。",
+            "en": "Ran CPU examples, tested parameter boundaries, and checked the consistency of result files."
+          }
+        },
+        {
+          "id": "reproduction",
+          "text": {
+            "zh-CN": "维护复现说明并修复协作过程中发现的问题。",
+            "en": "Maintained reproduction instructions and resolved issues found during collaboration."
+          }
+        }
+      ],
+      "link": {
+        "label": {
+          "zh-CN": "项目仓库",
+          "en": "Repository"
+        },
+        "url": "https://gitee.com/hnnuxuan/thermal-pde-audit"
+      }
+    },
+    {
+      "id": "general-physics-lab",
+      "section": "projects",
+      "title": {
+        "zh-CN": "普通物理实验",
+        "en": "General Physics Lab"
+      },
+      "subtitle": {
+        "zh-CN": "协作开发 · 实验复现与交互验收",
+        "en": "Collaborative Development · Lab Reproduction and Interaction Testing"
+      },
+      "details": [
+        {
+          "id": "notebook",
+          "text": {
+            "zh-CN": "检查 Python Notebook 能否复现实验流程，整理实验运行说明。",
+            "en": "Checked whether Python notebooks reproduced experiment workflows and organized run instructions."
+          }
+        },
+        {
+          "id": "interaction",
+          "text": {
+            "zh-CN": "测试虚拟实验交互并修复发现的问题。",
+            "en": "Tested virtual lab interactions and fixed identified issues."
+          }
+        }
+      ],
+      "link": {
+        "label": {
+          "zh-CN": "项目仓库",
+          "en": "Repository"
+        },
+        "url": "https://gitee.com/hnnuxuan/general-physics-lab"
+      }
+    },
+    {
+      "id": "labor-edu-forge",
+      "section": "projects",
+      "title": {
+        "zh-CN": "劳育备课工坊",
+        "en": "Labor Edu Forge"
+      },
+      "subtitle": {
+        "zh-CN": "协作开发 · 备课流程与导出验证",
+        "en": "Collaborative Development · Lesson Workflows and Export Testing"
+      },
+      "details": [
+        {
+          "id": "workflow",
+          "text": {
+            "zh-CN": "测试备课工作流，核查斜面、杠杆与滑轮三类动画交互。",
+            "en": "Tested lesson-planning workflows and checked interactions for inclined plane, lever, and pulley animations."
+          }
+        },
+        {
+          "id": "word-export",
+          "text": {
+            "zh-CN": "对 Word 导出执行回归验证，维护界面与使用文档。",
+            "en": "Performed regression checks on Word export and maintained the interface and user documentation."
+          }
+        }
+      ],
+      "link": {
+        "label": {
+          "zh-CN": "项目仓库",
+          "en": "Repository"
+        },
+        "url": "https://gitee.com/hnnuxuan/labor-edu-forge"
+      }
+    },
+    {
+      "id": "phy-sim-llm",
+      "section": "projects",
+      "title": {
+        "zh-CN": "PhySim-LLM · 物理可视化仿真",
+        "en": "PhySim-LLM · Interactive Physics Simulation"
+      },
+      "subtitle": {
+        "zh-CN": "协作开发 · 兼容性与课堂复现",
+        "en": "Collaborative Development · Compatibility and Classroom Reproduction"
+      },
+      "details": [
+        {
+          "id": "compatibility",
+          "text": {
+            "zh-CN": "测试浏览器兼容性与仿真参数交互，修复界面问题。",
+            "en": "Tested browser compatibility and simulation parameter interactions and fixed interface issues."
+          }
+        },
+        {
+          "id": "classroom-reproduction",
+          "text": {
+            "zh-CN": "整理课堂场景的复现步骤并维护说明文档。",
+            "en": "Documented steps for reproducing classroom scenarios and maintained the supporting documentation."
+          }
+        }
+      ],
+      "link": {
+        "label": {
+          "zh-CN": "项目仓库",
+          "en": "Repository"
+        },
+        "url": "https://gitee.com/hnnuxuan/phy-sim-llm"
+      }
+    },
+    {
+      "id": "shouzhou-kiln-interactive",
+      "section": "projects",
+      "title": {
+        "zh-CN": "寿州窑文物数字展台",
+        "en": "Shouzhou Kiln Interactive Exhibit"
+      },
+      "subtitle": {
+        "zh-CN": "协作开发 · 数字展陈验证",
+        "en": "Collaborative Development · Digital Exhibit Validation"
+      },
+      "details": [
+        {
+          "id": "search-browse",
+          "text": {
+            "zh-CN": "测试文物检索与浏览交互，核对中英文展品介绍。",
+            "en": "Tested artifact search and browsing interactions and reviewed bilingual exhibit descriptions."
+          }
+        },
+        {
+          "id": "frontend-deployment",
+          "text": {
+            "zh-CN": "修复前端问题并维护部署说明。",
+            "en": "Fixed frontend issues and maintained deployment instructions."
+          }
+        }
+      ],
+      "link": {
+        "label": {
+          "zh-CN": "项目仓库",
+          "en": "Repository"
+        },
+        "url": "https://gitee.com/hnnuxuan/shouzhou-kiln-interactive"
+      }
+    },
+    {
+      "id": "internlm-math-agent",
+      "section": "projects",
+      "title": {
+        "zh-CN": "书生大模型数学解题智能体",
+        "en": "InternLM Math-Solving Agent"
+      },
+      "subtitle": {
+        "zh-CN": "揭榜挂帅项目实践",
+        "en": "Collaborative Challenge Project"
+      },
+      "details": [
+        {
+          "id": "math-solver",
+          "text": {
+            "zh-CN": "与队友用书生大模型搭建面向读题与解题的数学智能体。",
+            "en": "Worked with teammates to build an InternLM-based agent for reading and solving math problems."
+          }
+        }
+      ]
+    },
+    {
+      "id": "chns-older-adult-health",
+      "section": "projects",
+      "title": {
+        "zh-CN": "数字技术使用与老年人健康自评",
+        "en": "Digital Technology Use and Self-Rated Health in Older Adults"
+      },
+      "subtitle": {
+        "zh-CN": "统计建模竞赛研究 · CHNS",
+        "en": "Statistical Modeling Competition Research · CHNS"
+      },
+      "details": [
+        {
+          "id": "research-design",
+          "text": {
+            "zh-CN": "围绕 CHNS 数据开展老年人健康自评研究，明确数字或信息接触变量的测量口径，并关注 Ordered Logit 与稳健性检验。",
+            "en": "Worked on a CHNS-based study of older adults’ self-rated health, focusing on measurement of digital or information exposure, ordered logistic regression, and robustness checks."
+          }
+        },
+        {
+          "id": "interpretation",
+          "text": {
+            "zh-CN": "在论文修订中检查正文与图表口径，并区分观察数据的条件关联与因果证据。",
+            "en": "Reviewed consistency between the manuscript and figures and distinguished conditional associations in observational data from evidence of causation."
+          }
+        },
+        {
+          "id": "competition-stage",
+          "text": {
+            "zh-CN": "在校赛入围后推进省赛版本，梳理数据出处、复算材料和分章节交接。",
+            "en": "Advanced the paper to a provincial-round version after qualifying at the campus stage, organizing data provenance, reproducibility materials, and chapter handoffs."
+          }
+        }
+      ],
+      "date": "2026"
+    },
+    {
+      "id": "math-micro-lessons",
+      "section": "projects",
+      "title": {
+        "zh-CN": "数学微课制作",
+        "en": "Mathematics Micro-Lessons"
+      },
+      "subtitle": {
+        "zh-CN": "师范生课程作品",
+        "en": "Teacher Education Coursework"
+      },
+      "details": [
+        {
+          "id": "quadratic",
+          "text": {
+            "zh-CN": "围绕二次函数图象与性质组织 12 页微课课件和逐页讲稿，核对页面、公式与分段旁白的对应关系。",
+            "en": "Organized a 12-slide micro-lesson on quadratic graphs and properties, aligning each slide and its formulas with the script and segmented narration."
+          }
+        },
+        {
+          "id": "bayes",
+          "text": {
+            "zh-CN": "围绕贝叶斯公式及其应用规划教学设计、课件与配音字幕，按页安排语音节奏。",
+            "en": "Designed a learning sequence on Bayes’ theorem and coordinated the slides, narration, captions, and slide timing."
+          }
+        },
+        {
+          "id": "quadratic-teaching-design",
+          "text": {
+            "zh-CN": "从桥洞、喷泉和投篮轨迹引入抛物线，通过图象对照与平移讲解开口、顶点、对称轴和最值。",
+            "en": "Introduced parabolas through bridge arches, fountains and basketball trajectories and used graph comparisons and translations to teach direction, vertices, axes of symmetry and extrema."
+          },
+          "metric": {
+            "value": {
+              "zh-CN": "12 页",
+              "en": "12 slides"
+            },
+            "label": {
+              "zh-CN": "二次函数课件",
+              "en": "Quadratic lesson slides"
+            }
+          }
+        },
+        {
+          "id": "quadratic-applied-example",
+          "text": {
+            "zh-CN": "以桥洞轮廓为应用例题，根据顶点式分析开口、顶点与桥洞最大高度，收束到图象性质。",
+            "en": "Used a bridge arch as the applied example and determined direction, the vertex and maximum height from vertex form."
+          }
+        },
+        {
+          "id": "quadratic-complete-audio",
+          "text": {
+            "zh-CN": "为二次函数微课整理逐页旁白，合并 12 段配音，生成完整讲解音频。",
+            "en": "Organized slide-by-slide narration for the quadratic functions micro-lesson and assembled twelve segments into a complete audio track."
+          },
+          "metric": {
+            "value": {
+              "zh-CN": "约 5 分 46 秒",
+              "en": "About 5 min 46 sec"
+            },
+            "label": {
+              "zh-CN": "完整讲解音频",
+              "en": "Complete narration"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "high-school-biology-tutoring",
+      "section": "experience",
+      "title": {
+        "zh-CN": "高中生物辅导",
+        "en": "High School Biology Tutoring"
+      },
+      "subtitle": {
+        "zh-CN": "大学生家教",
+        "en": "University Student Tutor"
+      },
+      "details": [
+        {
+          "id": "foundation",
+          "text": {
+            "zh-CN": "面向转学生物的高中生制定基础补习计划，围绕高中生物必修一安排摸底、分章练习和讲评材料。",
+            "en": "Planned catch-up instruction for a high-school learner who had switched to biology, preparing diagnostics, chapter exercises, and review materials for the first required biology course."
+          }
+        }
+      ]
+    },
+    {
+      "id": "offline-hackathons-2026",
+      "section": "activities",
+      "title": {
+        "zh-CN": "线下黑客松",
+        "en": "In-Person Hackathons"
+      },
+      "details": [
+        {
+          "id": "nanjing",
+          "text": {
+            "zh-CN": "参加南京线下数学建模黑客松。",
+            "en": "Participated in an in-person mathematical modeling hackathon in Nanjing."
+          }
+        },
+        {
+          "id": "wuhan-qixia",
+          "text": {
+            "zh-CN": "参加武汉黑客松和栖霞山黑客松。",
+            "en": "Participated in hackathons in Wuhan and Qixia Mountain."
+          }
+        }
+      ],
+      "date": "2026"
+    },
+    {
+      "id": "huzhou-hackathon-award",
+      "section": "awards",
+      "title": {
+        "zh-CN": "湖州黑客松「游园会之星」",
+        "en": "Huzhou Hackathon Team Recognition"
+      },
+      "subtitle": {
+        "zh-CN": "INTERCITY HACK 三城联动黑客松 · 湖州场",
+        "en": "INTERCITY HACK · Huzhou"
+      },
+      "details": [
+        {
+          "id": "team-recognition",
+          "text": {
+            "zh-CN": "参加湖州场，与队友获得「游园会之星」。",
+            "en": "Participated in the Huzhou event and received the team recognition known as “游园会之星”."
+          }
+        }
+      ],
+      "date": "2026.11"
+    },
+    {
+      "id": "dynamic-geometry-coursework",
+      "section": "projects",
+      "title": {
+        "zh-CN": "动态几何课件与实验报告",
+        "en": "Dynamic Geometry Coursework"
+      },
+      "subtitle": {
+        "zh-CN": "几何画板与 GeoGebra 课程实践",
+        "en": "Geometer’s Sketchpad and GeoGebra Coursework"
+      },
+      "details": [
+        {
+          "id": "lesson-sequence",
+          "text": {
+            "zh-CN": "围绕动态几何实验确定分步展示和滑块交互要求，组织 GSP 阶段课件、操作截图和实验报告。",
+            "en": "Specified staged demonstrations and slider interactions for dynamic geometry exercises and organized the GSP lesson files, screenshots, and lab reports."
+          }
+        }
+      ]
+    },
+    {
+      "id": "common-factor-lesson",
+      "section": "projects",
+      "title": {
+        "zh-CN": "提公因式法试讲设计",
+        "en": "Factoring by a Common Factor: Trial Lesson Design"
+      },
+      "subtitle": {
+        "zh-CN": "数学教学设计与试讲准备",
+        "en": "Mathematics Teaching Design and Rehearsal"
+      },
+      "details": [
+        {
+          "id": "teaching-rehearsal",
+          "text": {
+            "zh-CN": "围绕提公因式法准备 10 分钟试讲，将矩形图与乘法分配律、互动、板书、课堂检测及 PPT 翻页提示编入逐页讲稿。",
+            "en": "Prepared a ten-minute trial lesson on factoring by a common factor, coordinating area diagrams and the distributive law with interactions, board work, an in-class check and slide cues."
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -1,7 +1,12 @@
-# 岗位定制一页简历
+# 职业经历库｜从对话建档、按岗出简历、跨会话收录
 
-**面向 Coding Agent（Codex / Claude Code / Antigravity）的个人经历资产库与岗位定制一页 A4 简历引擎。**  
-跨会话自动沉淀项目成果（`growth` CLI） · 按 JD 硬判据多视角重构 · 反防御/反照抄可执行门禁（`audit:copy`） · 13 号纯黑白单页 A4 PDF 与离线成品页。
+在 Codex、Claude Code 或 Antigravity 里，一句话就能开始。「根据已有的对话和项目，帮我建立一份有来源的职业档案。」
+
+- **用已有记录启动建档。** Agent 从宿主经授权可访问的本地和云端对话、项目材料中提取并交叉核对职业事实。可以从一句短指令开始，也可以上传材料或指定工作区，聚焦某段经历。
+- **让真实岗位决定简历写什么。** 配置博查后，Agent 按公开岗位关键词检索，核对招聘原帖，再用可核实的经历回应试讲、技术能力或交付要求。通过 `audit:copy` 后导出一页 A4 PDF 与离线预览。[博查 Web Search](https://open.bochaai.com/)
+- **平时做出的成果能进入下一份简历。** 经用户授权，宿主 Agent 在日常对话里发现上线、实测、合入、获奖等新成果时，可通过 Skill 的收录入口调用 `growth add`。核实后合并进经历库，支持暂停和按条回滚。
+
+**真实案例｜从零建档到兼职数学教师简历。** 候选人用两条短指令分别启动建档和岗位定制。首次建档从 161 个历史对话的可访问文本等材料中整理出 **14 条经历、23 个事实要点**。岗位版围绕真实试讲要求，把 12 页数学微课和约 5 分 46 秒的讲解音频放在首位。[在 Git 工作区查看案例、聊天记录和成品](docs/cases/codex-math-tutor/README.md)
 
 **在线样张（同一份底稿生成两类截然不同的岗位简历）**：[前沿部署 / AI Agent · 中文页](https://yuchen486.github.io/targeted-resume/yuxuan-miao-zh-CN.html)（[PDF](https://yuchen486.github.io/targeted-resume/yuxuan-miao-zh-CN.pdf)） · [English](https://yuchen486.github.io/targeted-resume/yuxuan-miao-en.html)（[PDF](https://yuchen486.github.io/targeted-resume/yuxuan-miao-en.pdf)） ｜ [AI4S 科学计算仿真 · 中文页](https://yuchen486.github.io/targeted-resume/yuxuan-miao-ai4s-zh-CN.html)（[PDF](https://yuchen486.github.io/targeted-resume/yuxuan-miao-ai4s-zh-CN.pdf)） · [English](https://yuchen486.github.io/targeted-resume/yuxuan-miao-ai4s-en.html)（[PDF](https://yuchen486.github.io/targeted-resume/yuxuan-miao-ai4s-en.pdf)） ｜ [默认虚构样例](https://yuchen486.github.io/targeted-resume/)
 
