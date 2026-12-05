@@ -8,10 +8,13 @@ import pdfMake from 'pdfmake';
 import { OPS } from 'pdfjs-dist/legacy/build/pdf.mjs';
 import { exportResume, readJson, renderDesktop } from './desktop.mjs';
 import { inspectPdfPages, withPdf } from './pdf-input.mjs';
-import { realCaseFiles } from './public-files.mjs';
+import { realCaseFiles, sourceFiles } from './public-files.mjs';
 import { auditRoleDifferentiation, auditVariantCopy } from './audit-copy.mjs';
+import { detectAndMountAgents, inspectMountedAgents } from './link-agents.mjs';
+import { startAgentServer } from './agent-server.mjs';
 import {
   addGrowthEntry,
+  getGrowthStatus,
   initGrowthInbox,
   linkWorkspace,
   listGrowthEntries,
@@ -19,6 +22,7 @@ import {
   rejectGrowthEntry,
   resolveWorkspaceRoot,
   revertGrowthEntry,
+  setGrowthPaused,
 } from './growth.mjs';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
@@ -301,8 +305,197 @@ await addGrowthEntry({
 });
 await assert.rejects(() => mergeGrowthEntry({ inboxPath: growthInboxPath, profilePath: growthProfilePath, id: 'oss-release-conflict' }), /已存在/u);
 await rejectGrowthEntry({ inboxPath: growthInboxPath, id: 'oss-release-conflict' });
+await setGrowthPaused({ inboxPath: growthInboxPath, paused: true });
+assert.equal((await getGrowthStatus({ workspace: growthDir, inboxPath: growthInboxPath, profilePath: growthProfilePath, pointerFile: growthPointerPath })).capturePaused, true);
+await assert.rejects(
+  () => addGrowthEntry({ inboxPath: growthInboxPath, id: 'paused-item', source: 'PR #44', excerpt: '暂停期间应拦截自动收录' }),
+  /已暂停/u,
+);
+await setGrowthPaused({ inboxPath: growthInboxPath, paused: false });
+assert.equal((await getGrowthStatus({ workspace: growthDir, inboxPath: growthInboxPath, profilePath: growthProfilePath, pointerFile: growthPointerPath })).capturePaused, false);
 await revertGrowthEntry({ inboxPath: growthInboxPath, profilePath: growthProfilePath, id: 'oss-release' });
 assert.ok(!(await readJson(growthProfilePath)).facts.some(({ id }) => id === 'oss-release'));
+
+// Concurrent atomic writes under file lock.
+await Promise.all(
+  Array.from({ length: 8 }, (_, idx) =>
+    addGrowthEntry({
+      inboxPath: growthInboxPath,
+      id: `concurrent-${idx}`,
+      source: `session-${idx}`,
+      excerpt: `并发写入验证条目 ${idx}`,
+    }),
+  ),
+);
+assert.equal((await listGrowthEntries({ inboxPath: growthInboxPath, status: 'pending' })).length, 8, '并发写入不应丢失任何收录条目。');
+
+// Local multi-agent smart linker (WorkBuddy / Qoder / Codex / Claude / Universal).
+const fakeHome = join(output, 'fake-home');
+const fakeWs = join(output, 'fake-ws');
+await mkdir(join(fakeHome, '.workbuddy'), { recursive: true });
+await mkdir(join(fakeHome, '.qoder'), { recursive: true });
+await mkdir(join(fakeHome, '.codex'), { recursive: true });
+await mkdir(join(fakeHome, '.claude'), { recursive: true });
+await mkdir(fakeWs, { recursive: true });
+const mountedSmart = await detectAndMountAgents({
+  home: fakeHome,
+  workspace: fakeWs,
+  pointerFile: join(fakeHome, '.targeted-resume-workspace'),
+});
+assert.deepEqual(
+  mountedSmart.mounted.map((item) => item.id).sort(),
+  ['claude-code', 'codex', 'qoder', 'universal-agents', 'workbuddy'],
+);
+assert.ok(mountedSmart.skipped.some((item) => item.id === 'windsurf'));
+const inspectedSmart = await inspectMountedAgents({ home: fakeHome, workspace: fakeWs });
+assert.ok(inspectedSmart.filter((item) => item.mounted).every((item) => item.aligned));
+const mountedAll = await detectAndMountAgents({
+  home: fakeHome,
+  workspace: fakeWs,
+  pointerFile: join(fakeHome, '.targeted-resume-workspace'),
+  mountAll: true,
+});
+assert.equal(mountedAll.mounted.length, 9);
+
+// Long-lived Agent Server: REST + OpenAPI 3.1 + Streamable HTTP MCP + HMAC-signed artifact URLs.
+const serverWs = join(output, 'server-ws');
+await mkdir(serverWs, { recursive: true });
+const testApiKey = 'acceptance-secret-token-2026';
+const agentSrv = await startAgentServer({
+  host: '127.0.0.1',
+  port: 0,
+  workspace: serverWs,
+  apiKey: testApiKey,
+  autoEnsureFonts: false,
+});
+try {
+  const healthRes = await fetch(`${agentSrv.baseUrl}/healthz`);
+  assert.equal(healthRes.status, 200);
+  assert.equal((await healthRes.json()).ok, true);
+
+  const openApiRes = await fetch(`${agentSrv.baseUrl}/openapi.json`);
+  assert.equal(openApiRes.status, 200);
+  const openApiDoc = await openApiRes.json();
+  assert.equal(openApiDoc.openapi, '3.1.0');
+  assert.ok(openApiDoc.paths['/api/v1/export']);
+
+  const skillGuideRes = await fetch(`${agentSrv.baseUrl}/.well-known/agent-skill.md`);
+  assert.equal(skillGuideRes.status, 200);
+  const skillGuideText = await skillGuideRes.text();
+  for (const agentName of ['Muse', '小豆', 'Dots', 'WorkBuddy', 'Qoder']) {
+    assert.ok(skillGuideText.includes(agentName), `在线技能契约应包含 ${agentName}`);
+  }
+
+  const unauthRes = await fetch(`${agentSrv.baseUrl}/api/v1/status`);
+  assert.equal(unauthRes.status, 401);
+
+  const authHeaders = {
+    Authorization: `Bearer ${testApiKey}`,
+    'Content-Type': 'application/json',
+  };
+  const putProfRes = await fetch(`${agentSrv.baseUrl}/api/v1/profile`, {
+    method: 'PUT',
+    headers: authHeaders,
+    body: JSON.stringify({ profile }),
+  });
+  assert.equal(putProfRes.status, 200);
+
+  const mcpInit = await fetch(`${agentSrv.baseUrl}/mcp`, {
+    method: 'POST',
+    headers: authHeaders,
+    body: JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'initialize', params: {} }),
+  });
+  assert.equal(mcpInit.status, 200);
+  assert.equal((await mcpInit.json()).result.serverInfo.name, 'targeted-resume');
+
+  const mcpTools = await fetch(`${agentSrv.baseUrl}/mcp`, {
+    method: 'POST',
+    headers: authHeaders,
+    body: JSON.stringify({ jsonrpc: '2.0', id: 2, method: 'tools/list', params: {} }),
+  });
+  assert.equal((await mcpTools.json()).result.tools.length, 6);
+
+  const mcpExport = await fetch(`${agentSrv.baseUrl}/mcp`, {
+    method: 'POST',
+    headers: authHeaders,
+    body: JSON.stringify({
+      jsonrpc: '2.0',
+      id: 3,
+      method: 'tools/call',
+      params: {
+        name: 'resume_export',
+        arguments: { variant, slug: 'cloud-agent-test' },
+      },
+    }),
+  });
+  const mcpExportBody = await mcpExport.json();
+  assert.equal(mcpExportBody.result.isError, false);
+  const exportPayload = mcpExportBody.result.structuredContent;
+  assert.equal(exportPayload.ok, true);
+  assert.ok(exportPayload.pdfUrl.includes('/artifacts/cloud-agent-test.pdf?'));
+
+  // Signed artifact URL works directly in browser/mobile without Authorization header, and rejects tampered sig.
+  const signedPdfRes = await fetch(exportPayload.pdfUrl);
+  assert.equal(signedPdfRes.status, 200);
+  const signedPdfBytes = new Uint8Array(await signedPdfRes.arrayBuffer());
+  assert.equal(Buffer.from(signedPdfBytes.slice(0, 5)).toString('ascii'), '%PDF-');
+  const tamperedUrl = exportPayload.pdfUrl.replace(/sig=[0-9a-f]+/u, 'sig=' + '0'.repeat(64));
+  assert.equal((await fetch(tamperedUrl)).status, 403);
+} finally {
+  await agentSrv.close();
+}
+
+// Clean-room documentation audit: zero legacy negative-echo or process self-narration, while preserving OpenAI Codex attribution.
+const docPathsToScan = [
+  'README.md', 'AGENTS.md', 'CLAUDE.md', 'PROJECT_BRIEF.md', 'INSTALL_PROMPT.md',
+  'THIRD_PARTY.md', 'VERIFICATION.md', 'llms.txt', 'docs/multi-agent-connect.md',
+];
+const optionalCaseDocs = [
+  'docs/cases/codex-math-tutor/README.md',
+  'docs/cases/codex-math-tutor/artifacts/evidence.md',
+  'docs/cases/codex-math-tutor/artifacts/math-tutor/zh-CN/evidence.md',
+  'docs/cases/codex-math-tutor/transcripts/01-installation.md',
+  'docs/cases/codex-math-tutor/transcripts/02-profile-and-math-tutor.md',
+];
+const disallowedDocPatterns = [
+  /###\s*Codex\s*·\s*进度/u,
+  /版式评审阶段使用过的开源字体/u,
+  /不外显浏览器端?导入页/u,
+  /已移除浏览器端导入页/u,
+  /超出此次回读范围/u,
+  /按目标机器另行验证/u,
+];
+for (const relDoc of [...docPathsToScan, ...optionalCaseDocs]) {
+  const text = await readFile(join(root, relDoc), 'utf8').catch((err) => (err.code === 'ENOENT' ? null : Promise.reject(err)));
+  if (text === null) continue;
+  for (const pat of disallowedDocPatterns) {
+    assert.doesNotMatch(text, pat, `${relDoc} 仍含有待清理的旧版回声、过程自述或免责尾巴：${pat}`);
+  }
+}
+const readmeRaw = await readFile(join(root, 'README.md'), 'utf8');
+assert.match(readmeRaw, /OpenAI Codex/u, 'README.md 应完整保留 OpenAI Codex 协作署名。');
+
+// Agent entrypoints, skill delivery manifest, and install-prompt parity.
+const pkg = await readJson(join(root, 'package.json'));
+const deliveryManifest = await readJson(join(root, 'skills', 'targeted-resume', 'delivery.json'));
+assert.equal(deliveryManifest.version, pkg.version, 'delivery.json 版本号应与 package.json 一致。');
+for (const relFile of deliveryManifest.files) {
+  const skillRel = 'skills/targeted-resume/' + relFile;
+  assert.ok(sourceFiles.includes(skillRel), `sourceFiles 缺少技能文件：${skillRel}`);
+  const content = await readFile(join(root, skillRel), 'utf8');
+  assert.ok(content.trim().length > 0, `技能文件不应为空：${skillRel}`);
+}
+const openaiYaml = await readFile(join(root, 'skills', 'targeted-resume', 'agents', 'openai.yaml'), 'utf8');
+assert.match(openaiYaml, /allow_implicit_invocation:\s*true/u);
+const llmsTxt = await readFile(join(root, 'llms.txt'), 'utf8');
+for (const expectedLink of ['SKILL.md', 'INSTALL_PROMPT.md', 'AGENTS.md', 'schema.md', 'codex-math-tutor', 'yuxuan-miao']) {
+  assert.ok(llmsTxt.includes(expectedLink), `llms.txt 缺少关键入口引用：${expectedLink}`);
+}
+const extractCodeBlocks = (md) => [...md.matchAll(/```text\r?\n([\s\S]*?)```/gu)].map((m) => m[1].replace(/\r\n/gu, '\n').trim());
+const readmePrompts = extractCodeBlocks(await readFile(join(root, 'README.md'), 'utf8'));
+const standalonePrompts = extractCodeBlocks(await readFile(join(root, 'INSTALL_PROMPT.md'), 'utf8'));
+assert.equal(readmePrompts.length, 2, 'README.md 应包含中英双语两段安装提示词代码块。');
+assert.deepEqual(readmePrompts, standalonePrompts, 'README.md 与 INSTALL_PROMPT.md 的中英双语安装提示词必须逐字一致。');
 const minimum = structuredClone(profile);
 delete minimum.basics.location;
 delete minimum.basics.contacts;
@@ -382,6 +575,11 @@ const report = {
     contactAndVerbatimAudit: true,
     factGroundedEntryOverrides: true,
     growthCliLifecycle: true,
+    concurrentAtomicGrowthLock: true,
+    multiAgentHarnessLinker: true,
+    agentServerRestOpenApiAndMcp: true,
+    repoDocsCleanRoomAudit: true,
+    agentEntrypointsAndPromptParity: true,
     hanFontPriorityFallback: true,
     openSourceFontFallback: true,
   },

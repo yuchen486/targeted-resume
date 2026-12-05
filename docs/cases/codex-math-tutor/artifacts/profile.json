@@ -53,15 +53,15 @@
         "en": "Targeted Résumé"
       },
       "subtitle": {
-        "zh-CN": "项目发起者（v1.0.0–v1.1.0）",
-        "en": "Project Originator (v1.0.0–v1.1.0)"
+        "zh-CN": "项目发起者与共同维护者",
+        "en": "Project Originator and Co-Maintainer"
       },
       "details": [
         {
           "id": "architecture",
           "text": {
-            "zh-CN": "发起面向 Coding Agent 的经历库与一页 A4 简历工具，负责早期版本的整体架构与固定排版方案。",
-            "en": "Originated a career evidence and one-page A4 résumé tool for coding agents and led the overall architecture and layout specification for the early releases."
+            "zh-CN": "发起面向 Coding Agent 的职业经历库与单页 A4 简历引擎，主导整体架构设计与 13 号固定版式规范。",
+            "en": "Originated the career fact store and single-page A4 résumé engine for coding agents, leading overall architecture and the Style 13 layout specification."
           }
         },
         {
@@ -291,8 +291,8 @@
         {
           "id": "research-design",
           "text": {
-            "zh-CN": "围绕 CHNS 数据开展老年人健康自评研究，明确数字或信息接触变量的测量口径，并关注 Ordered Logit 与稳健性检验。",
-            "en": "Worked on a CHNS-based study of older adults’ self-rated health, focusing on measurement of digital or information exposure, ordered logistic regression, and robustness checks."
+            "zh-CN": "围绕 CHNS 数据开展老年人健康自评研究，界定数字与信息接触变量测量口径，建立 Ordered Logit 回归并完成稳健性检验。",
+            "en": "Conducted a CHNS-based study of older adults’ self-rated health, defining digital exposure metrics and running ordered logistic regressions with robustness checks."
           }
         },
         {

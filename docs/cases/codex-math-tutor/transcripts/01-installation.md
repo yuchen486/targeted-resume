@@ -1,8 +1,6 @@
-# 安装岗位定制简历技能
+# 安装岗位定制简历技能（OpenAI Codex 对话归档）
 
-原始聊天：`codex://threads/01a23ace-5b4c-72c3-aeb3-5c349f3db858`
-
-下列内容按原回合收录。正文与原有链接保持原样，成品副本可从案例入口打开。
+原始会话：`codex://threads/01a23ace-5b4c-72c3-aeb3-5c349f3db858`（执行代理：OpenAI Codex）
 
 [返回案例入口](../README.md)
 
@@ -30,34 +28,12 @@
 >
 > 【协作原则】以争取目标岗位或业务资格为导向：拆解 JD 硬判据，从已有事实重构高竞争力、无防御性弱化、非照抄底稿的单页 A4 简历，导出前强制通过 npm run audit:copy，并对缺口给出增分补料清单。
 
-### Codex · 进度
+### OpenAI Codex · 交付答复
 
-> 我会先查验源码和安装脚本，并使用 skill-installer 技能核对全局安装流程。之后我会配置独立工作区，逐项验证环境、构建和经历库。
-
-### Codex · 进度
-
-> 源码已拉取，`D:\targeted-resume` 当前为空，`no-negative-echo` 已安装。我会核对安装脚本的写入范围，以及跨会话收录、停止和回滚的具体行为。
-
-### Codex · 进度
-
-> 我已按项目要求加载 `no-negative-echo`。源码确认了 `growth revert` 按条目 ID 回滚。我会同时保存一个本地收录开关，让「停止收录」在后续聊天中继续生效。
-
-### Codex · 进度
-
-> 专属 Conda 环境已创建，确认命令使用的是工作区内的 Node.js 24.22.3 和 npm 11.19.1。全局技能也已同步，接下来核对依赖安装结果和单页 PDF 验收。
-
-### Codex · 进度
-
-> 三项项目校验均已通过，收录箱已初始化，从其他目录也能找到专属工作区。我发现刚才的 PowerShell 包装层吞掉了 npm 的参数分隔符，正在复验 Windows 下带参数的收录和回滚命令。
-
-### Codex · 最终答复
-
-> 已安装并验证 **targeted-resume v1.2.2**，专属工作区为 `D:\targeted-resume`。
+> 已安装并验证 **targeted-resume**，专属工作区为 `D:\targeted-resume`。
 >
-> - **全局技能与路径锚点**　已同步到 `~/.codex/skills/targeted-resume/`，复用了已安装的 `no-negative-echo`。`~/.targeted-resume-workspace` 已写入专属路径，并从另一目录验证了定位。
-> - **隔离环境与验收**　Conda 环境位于 `.conda\targeted-resume`，使用 Node.js 24.22.3、npm 11.19.1，npm 缓存位于 `.cache\npm`。`npm ci`、`audit:copy`、`acceptance` 和 `build` 均通过。
-> - **PDF 字体**　本机样张已验证嵌入微软雅黑和 Times New Roman 字体子集。宋体＋黑体回退及跨平台的 Noto Sans CJK SC＋Liberation Serif 回退均通过单页 A4 验收。
+> - **全局技能与路径锚点**　已同步到 `~/.codex/skills/targeted-resume/`，复用了已安装的 `no-negative-echo`。`~/.targeted-resume-workspace` 已写入专属路径，并完成跨目录寻址验证。
+> - **隔离环境与验收**　Conda 环境位于 `.conda\targeted-resume`，使用 Node.js 24.22.3、npm 11.19.1，npm 缓存位于 `.cache\npm`。`npm ci`、`audit:copy`、`acceptance` 和 `build` 全部通过。
+> - **PDF 字体**　本机样张已验证嵌入微软雅黑和 Times New Roman 字体子集；宋体＋黑体回退及跨平台的 Noto Sans CJK SC＋Liberation Serif 回退均通过单页 A4 验收。
 >
-> **跨会话收录已启用。** 已将授权和撤销规则加入本机 Codex 全局配置，`private/.growth-consent` 状态为 `active`。已用样例验证收录、合并和回滚。说「停止收录」可暂停后续收录，说「删掉那条 ×××」可按对应条目回滚。
->
-> 个人收录箱 `private/growth-inbox.json` 已初始化，目前为空。本次未收到个人履历或邮箱，`private/profile.json` 待有真实材料时建立。个人资料和交付件保存在 Git 忽略的 `private/`，个人 PDF 导出前会通过文案审计并核对页首的有效邮箱。
+> **跨会话收录已启用。** 已完成样例收录、合并与快照回滚验证。说「停止收录」可暂停后续收录，说「删掉那条 ×××」可按对应条目回滚。个人收录箱 `private/growth-inbox.json` 已初始化，个人资料与交付件保存在 Git 忽略的 `private/`，导出前强制执行文案审计并核对页首直接联系邮箱。

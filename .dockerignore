@@ -1,0 +1,9 @@
+.conda
+.cache
+.git
+dist
+node_modules
+out
+private
+docs/publishing
+.env*

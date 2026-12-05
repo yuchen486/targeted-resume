@@ -1,13 +1,16 @@
 {
   "schema_version": 1,
   "name": "targeted-resume",
-  "version": "1.2.2",
+  "version": "1.3.0",
   "files": [
     "SKILL.md",
+    "agents/openai.yaml",
     "references/zh-CN/positioning.md",
     "references/en/positioning.md",
     "references/zh-CN/workflow.md",
     "references/en/workflow.md",
+    "references/zh-CN/schema.md",
+    "references/en/schema.md",
     "references/zh-CN/growth.md",
     "references/en/growth.md"
   ],
@@ -15,12 +18,12 @@
     {
       "id": "targeted-resume-workspace",
       "kind": "input",
-      "handling": "Provide the project folder with package.json, scripts/export.mjs, scripts/audit-copy.mjs, scripts/growth.mjs, and sample data. Register its absolute path with npm run growth -- link-workspace for cross-session intake."
+      "handling": "Provide the dedicated workspace containing package.json, scripts/growth.mjs, scripts/audit-copy.mjs, scripts/export.mjs, and scripts/inspect-pdf.mjs. Register its absolute path with node scripts/growth.mjs link-workspace for cross-session discovery."
     },
     {
       "id": "node",
       "kind": "host",
-      "handling": "CLI audit, PDF export, and standalone HTML delivery use Node.js 22.13 or newer. Exported HTML files open offline in any modern web browser.",
+      "handling": "CLI copy audit, growth lifecycle, PDF inspection, and single-page A4 PDF/HTML export run on Node.js 22.13+ (or the isolated workspace Conda environment). Exported HTML previews open offline in any modern browser.",
       "probe": {
         "type": "command",
         "name": "node"
@@ -29,12 +32,12 @@
     {
       "id": "no-negative-echo",
       "kind": "input",
-      "handling": "Required for the Codex workflow. Install or reuse the verified runtime from https://github.com/yuxuan6426/no-negative-echo."
+      "handling": "Companion skill for direct, non-defensive public and deliverable writing. Install or reuse from https://github.com/yuxuan6426/no-negative-echo."
     },
     {
       "id": "bocha-web-search",
       "kind": "input",
-      "handling": "Optional first choice with BOCHA_API_KEY. Fall back to a user-selected search skill or MCP, then Codex web search, then supplied or already verified evidence."
+      "handling": "Preferred search skill (with BOCHA_API_KEY) for discovering public job openings and verifying live original recruitment posts. Fall back to user-selected search skills/MCP, host web search, or supplied JD materials."
     }
   ]
 }

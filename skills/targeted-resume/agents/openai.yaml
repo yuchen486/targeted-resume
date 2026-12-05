@@ -1,0 +1,7 @@
+interface:
+  display_name: "Targeted Resume · 职业经历库"
+  short_description: "从对话与项目建档、核对岗位原帖定制单页 A4 简历，并跨会话收录成果"
+  default_prompt: "使用 $targeted-resume 根据已有的对话和项目帮我建立有来源的职业档案，或按目标岗位定制一页 A4 简历。"
+
+policy:
+  allow_implicit_invocation: true

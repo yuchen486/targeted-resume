@@ -1,5 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import { readFile, mkdir, writeFile, rename, rm } from 'node:fs/promises';
+import { homedir } from 'node:os';
 import { basename, dirname, extname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import pdfMake from 'pdfmake';
@@ -14,10 +15,30 @@ import { renderPdfPreview } from './pdf-input.mjs';
 pdfMake.setUrlAccessPolicy(() => false);
 const repoFontsDir = fileURLToPath(new URL('../assets/fonts', import.meta.url));
 
-async function resolveDesktopFonts() {
+export function defaultFontSearchDirs() {
+  const home = homedir();
+  const candidates = [
+    join(process.env.WINDIR || 'C:\\Windows', 'Fonts'),
+    '/System/Library/Fonts/Supplemental',
+    '/System/Library/Fonts',
+    '/Library/Fonts',
+    join(home, 'Library', 'Fonts'),
+    '/usr/share/fonts/truetype/msttcorefonts',
+    '/usr/share/fonts/truetype/liberation2',
+    '/usr/share/fonts/truetype/liberation',
+    '/usr/share/fonts/opentype/noto',
+    '/usr/share/fonts/noto-cjk',
+    '/usr/local/share/fonts',
+    join(home, '.local', 'share', 'fonts'),
+    repoFontsDir,
+  ];
+  return [...new Set(candidates.map((dir) => resolve(dir)))];
+}
+
+export async function resolveDesktopFonts() {
   const searchDirs = process.env.RESUME_FONT_DIR
     ? [resolve(process.env.RESUME_FONT_DIR)]
-    : [resolve(join(process.env.WINDIR || 'C:\\Windows', 'Fonts')), resolve(repoFontsDir)];
+    : defaultFontSearchDirs();
   const resolvedPaths = new Map();
   const readFont = async (file) => {
     for (const folder of searchDirs) {

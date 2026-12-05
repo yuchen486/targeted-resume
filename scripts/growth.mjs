@@ -1,4 +1,5 @@
-import { mkdir, readFile, writeFile } from 'node:fs/promises';
+import { randomUUID } from 'node:crypto';
+import { mkdir, readFile, rename, rm, stat, writeFile } from 'node:fs/promises';
 import { homedir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -10,7 +11,8 @@ const defaultPointerFile = join(homedir(), '.targeted-resume-workspace');
 const defaultInbox = () => ({
   schemaVersion: 1,
   kind: 'growth-inbox',
-  notes: '跨会话自动收录箱：其他对话/任务中对简历构建有用的信息先记入 intakeLog（原始摘录+来源+日期），核实后合并进 private/profile.json。保留来源与日期，支持按稳定 ID 审计与回滚。',
+  capturePaused: false,
+  notes: '跨会话自动收录箱：其他对话/任务中对简历构建有用的信息先记入 intakeLog（原始摘录+来源+日期），核实后合并进 private/profile.json。保留来源与日期，支持 pause/resume 暂停恢复与按稳定 ID 审计回滚。',
   facts: [],
   intakeLog: [],
 });
@@ -26,8 +28,45 @@ async function readJsonOrDefault(path, fallback) {
 }
 
 async function writeJson(path, value) {
-  await mkdir(dirname(path), { recursive: true });
-  await writeFile(path, JSON.stringify(value, null, 2) + '\n', 'utf8');
+  const dir = dirname(path);
+  const stage = join(dir, `.tmp-${randomUUID()}.json`);
+  await mkdir(dir, { recursive: true });
+  try {
+    await writeFile(stage, JSON.stringify(value, null, 2) + '\n', 'utf8');
+    await rename(stage, path);
+  } finally {
+    await rm(stage, { force: true }).catch(() => {});
+  }
+}
+
+const sleep = (ms) => new Promise((resolveTimer) => setTimeout(resolveTimer, ms));
+
+export async function withWorkspaceLock(targetPath, fn, { timeoutMs = 10000, staleMs = 15000 } = {}) {
+  const lockDir = resolve(dirname(targetPath), '.growth.lock');
+  await mkdir(dirname(lockDir), { recursive: true });
+  const deadline = Date.now() + timeoutMs;
+  while (true) {
+    try {
+      await mkdir(lockDir);
+      break;
+    } catch (error) {
+      if (error.code !== 'EEXIST') throw error;
+      const info = await stat(lockDir).catch(() => undefined);
+      if (info && Date.now() - info.mtimeMs > staleMs) {
+        await rm(lockDir, { recursive: true, force: true }).catch(() => {});
+        continue;
+      }
+      if (Date.now() >= deadline) {
+        throw new Error('等待经历库写入锁超时，请稍后重试。');
+      }
+      await sleep(15 + Math.floor(Math.random() * 25));
+    }
+  }
+  try {
+    return await fn();
+  } finally {
+    await rm(lockDir, { recursive: true, force: true }).catch(() => {});
+  }
 }
 
 export async function resolveWorkspaceRoot({ workspace, pointerFile = defaultPointerFile } = {}) {
@@ -49,12 +88,63 @@ export async function linkWorkspace({ workspace = repoRoot, pointerFile = defaul
   return { workspace: target, pointerFile };
 }
 
+export async function readProfile({ profilePath }) {
+  return readJsonOrDefault(profilePath, () => null);
+}
+
+export async function saveProfile({ inboxPath, profilePath, profile }) {
+  if (!profile || typeof profile !== 'object' || Array.isArray(profile)) {
+    throw new Error('profile 应为 JSON 对象。');
+  }
+  if (profile.schemaVersion !== 1) {
+    throw new Error('profile.schemaVersion 应为数字 1。');
+  }
+  const lockRef = inboxPath || join(dirname(profilePath), 'growth-inbox.json');
+  return withWorkspaceLock(lockRef, async () => {
+    await writeJson(profilePath, profile);
+    return { profilePath, factCount: Array.isArray(profile.facts) ? profile.facts.length : 0 };
+  });
+}
+
 export async function initGrowthInbox({ inboxPath }) {
-  const existing = await readJsonOrDefault(inboxPath, () => undefined);
-  if (existing) return { inboxPath, created: false, inbox: existing };
-  const inbox = defaultInbox();
-  await writeJson(inboxPath, inbox);
-  return { inboxPath, created: true, inbox };
+  return withWorkspaceLock(inboxPath, async () => {
+    const existing = await readJsonOrDefault(inboxPath, () => undefined);
+    if (existing) return { inboxPath, created: false, inbox: existing };
+    const inbox = defaultInbox();
+    await writeJson(inboxPath, inbox);
+    return { inboxPath, created: true, inbox };
+  });
+}
+
+export async function setGrowthPaused({ inboxPath, paused }) {
+  return withWorkspaceLock(inboxPath, async () => {
+    const inbox = await readJsonOrDefault(inboxPath, defaultInbox);
+    inbox.capturePaused = Boolean(paused);
+    inbox.updatedAt = new Date().toISOString().slice(0, 10);
+    await writeJson(inboxPath, inbox);
+    return { inboxPath, capturePaused: inbox.capturePaused };
+  });
+}
+
+export async function getGrowthStatus({ workspace, inboxPath, profilePath, pointerFile = defaultPointerFile }) {
+  const resolvedWorkspace = await resolveWorkspaceRoot({ workspace, pointerFile });
+  const resolvedInbox = inboxPath || join(resolvedWorkspace, 'private', 'growth-inbox.json');
+  const resolvedProfile = profilePath || join(resolvedWorkspace, 'private', 'profile.json');
+  const inbox = await readJsonOrDefault(resolvedInbox, () => undefined);
+  const profile = await readJsonOrDefault(resolvedProfile, () => undefined);
+  const items = Array.isArray(inbox?.intakeLog) ? inbox.intakeLog : [];
+  return {
+    workspace: resolvedWorkspace,
+    inboxExists: Boolean(inbox),
+    profileExists: Boolean(profile),
+    capturePaused: Boolean(inbox?.capturePaused),
+    counts: {
+      pending: items.filter((item) => item.status === 'pending').length,
+      merged: items.filter((item) => item.status === 'merged').length,
+      rejected: items.filter((item) => item.status === 'rejected').length,
+    },
+    factCount: Array.isArray(profile?.facts) ? profile.facts.length : 0,
+  };
 }
 
 export async function addGrowthEntry({
@@ -64,23 +154,29 @@ export async function addGrowthEntry({
   excerpt,
   capturedAt = new Date().toISOString().slice(0, 10),
   factPatch,
+  force = false,
 }) {
   if (!id?.trim()) throw new Error('必须提供稳定 ID（--id）。');
   if (!source?.trim()) throw new Error('必须提供真实来源（--source）。');
   if (!excerpt?.trim()) throw new Error('必须提供原始摘录或忠实转述（--excerpt）。');
-  const inbox = await readJsonOrDefault(inboxPath, defaultInbox);
-  if (!Array.isArray(inbox.intakeLog)) inbox.intakeLog = [];
-  const entry = {
-    id: id.trim(),
-    capturedAt,
-    source: source.trim(),
-    excerpt: excerpt.trim(),
-    status: 'pending',
-    ...(factPatch !== undefined ? { factPatch } : {}),
-  };
-  inbox.intakeLog.push(entry);
-  await writeJson(inboxPath, inbox);
-  return entry;
+  return withWorkspaceLock(inboxPath, async () => {
+    const inbox = await readJsonOrDefault(inboxPath, defaultInbox);
+    if (inbox.capturePaused && !force) {
+      throw new Error('跨会话收录已暂停（capturePaused=true）。如需恢复请执行 growth resume，或显式传入 --force。');
+    }
+    if (!Array.isArray(inbox.intakeLog)) inbox.intakeLog = [];
+    const entry = {
+      id: id.trim(),
+      capturedAt,
+      source: source.trim(),
+      excerpt: excerpt.trim(),
+      status: 'pending',
+      ...(factPatch !== undefined ? { factPatch } : {}),
+    };
+    inbox.intakeLog.push(entry);
+    await writeJson(inboxPath, inbox);
+    return entry;
+  });
 }
 
 export async function listGrowthEntries({ inboxPath, status }) {
@@ -91,78 +187,84 @@ export async function listGrowthEntries({ inboxPath, status }) {
 
 export async function mergeGrowthEntry({ inboxPath, profilePath, id, factPatch, force = false }) {
   if (!id?.trim()) throw new Error('必须指定要合并的条目 ID（--id）。');
-  const inbox = await readJsonOrDefault(inboxPath, defaultInbox);
-  const entry = (inbox.intakeLog ?? []).findLast((item) => item.id === id.trim() && item.status === 'pending');
-  if (!entry) throw new Error(`未找到待核条目「${id}」。`);
-  const patch = factPatch ?? entry.factPatch;
-  if (!patch || typeof patch !== 'object' || !patch.id) {
-    throw new Error(`条目「${id}」缺少结构化事实补丁（请通过 --fact-json 或收录时 factPatch 提供含 id 的事实对象）。`);
-  }
-
-  const profile = await readJsonOrDefault(profilePath);
-  if (!Array.isArray(profile.facts)) profile.facts = [];
-  const existingIndex = profile.facts.findIndex((item) => item.id === patch.id);
-  const previousSnapshot = existingIndex >= 0 ? structuredClone(profile.facts[existingIndex]) : null;
-
-  if (existingIndex >= 0 && !force) {
-    const existing = profile.facts[existingIndex];
-    const incomingDetails = Array.isArray(patch.details) ? patch.details : [];
-    const existingDetails = Array.isArray(existing.details) ? existing.details : [];
-    const conflict = incomingDetails.find((detail) => existingDetails.some((cur) => cur.id === detail.id));
-    if (conflict) {
-      throw new Error(`事实「${patch.id}」的要点「${conflict.id}」已存在，请确认冲突后再用 --force 合并或更换新 detailId。`);
+  return withWorkspaceLock(inboxPath, async () => {
+    const inbox = await readJsonOrDefault(inboxPath, defaultInbox);
+    const entry = (inbox.intakeLog ?? []).findLast((item) => item.id === id.trim() && item.status === 'pending');
+    if (!entry) throw new Error(`未找到待核条目「${id}」。`);
+    const patch = factPatch ?? entry.factPatch;
+    if (!patch || typeof patch !== 'object' || !patch.id) {
+      throw new Error(`条目「${id}」缺少结构化事实补丁（请通过 --fact-json 或收录时 factPatch 提供含 id 的事实对象）。`);
     }
-    const merged = {
-      ...existing,
-      ...patch,
-      details: [...existingDetails, ...incomingDetails],
-    };
-    profile.facts[existingIndex] = merged;
-  } else if (existingIndex >= 0) {
-    profile.facts[existingIndex] = patch;
-  } else {
-    profile.facts.push(patch);
-  }
 
-  entry.status = 'merged';
-  entry.mergedAt = new Date().toISOString().slice(0, 10);
-  entry.mergedFactId = patch.id;
-  entry.previousSnapshot = previousSnapshot;
-  await Promise.all([writeJson(profilePath, profile), writeJson(inboxPath, inbox)]);
-  return { entry, mergedFactId: patch.id };
+    const profile = await readJsonOrDefault(profilePath);
+    if (!Array.isArray(profile.facts)) profile.facts = [];
+    const existingIndex = profile.facts.findIndex((item) => item.id === patch.id);
+    const previousSnapshot = existingIndex >= 0 ? structuredClone(profile.facts[existingIndex]) : null;
+
+    if (existingIndex >= 0 && !force) {
+      const existing = profile.facts[existingIndex];
+      const incomingDetails = Array.isArray(patch.details) ? patch.details : [];
+      const existingDetails = Array.isArray(existing.details) ? existing.details : [];
+      const conflict = incomingDetails.find((detail) => existingDetails.some((cur) => cur.id === detail.id));
+      if (conflict) {
+        throw new Error(`事实「${patch.id}」的要点「${conflict.id}」已存在，请确认冲突后再用 --force 合并或更换新 detailId。`);
+      }
+      const merged = {
+        ...existing,
+        ...patch,
+        details: [...existingDetails, ...incomingDetails],
+      };
+      profile.facts[existingIndex] = merged;
+    } else if (existingIndex >= 0) {
+      profile.facts[existingIndex] = patch;
+    } else {
+      profile.facts.push(patch);
+    }
+
+    entry.status = 'merged';
+    entry.mergedAt = new Date().toISOString().slice(0, 10);
+    entry.mergedFactId = patch.id;
+    entry.previousSnapshot = previousSnapshot;
+    await Promise.all([writeJson(profilePath, profile), writeJson(inboxPath, inbox)]);
+    return { entry, mergedFactId: patch.id };
+  });
 }
 
 export async function revertGrowthEntry({ inboxPath, profilePath, id }) {
   if (!id?.trim()) throw new Error('必须指定要撤销的条目 ID（--id）。');
-  const inbox = await readJsonOrDefault(inboxPath, defaultInbox);
-  const index = (inbox.intakeLog ?? []).findLastIndex((item) => item.id === id.trim());
-  if (index === -1) throw new Error(`未找到收录条目「${id}」。`);
-  const [removed] = inbox.intakeLog.splice(index, 1);
+  return withWorkspaceLock(inboxPath, async () => {
+    const inbox = await readJsonOrDefault(inboxPath, defaultInbox);
+    const index = (inbox.intakeLog ?? []).findLastIndex((item) => item.id === id.trim());
+    if (index === -1) throw new Error(`未找到收录条目「${id}」。`);
+    const [removed] = inbox.intakeLog.splice(index, 1);
 
-  if (removed.status === 'merged' && removed.mergedFactId && profilePath) {
-    const profile = await readJsonOrDefault(profilePath);
-    const factIndex = (profile.facts ?? []).findIndex((item) => item.id === removed.mergedFactId);
-    if (removed.previousSnapshot === null) {
-      if (factIndex >= 0) profile.facts.splice(factIndex, 1);
-    } else if (factIndex >= 0) {
-      profile.facts[factIndex] = removed.previousSnapshot;
-    } else {
-      profile.facts.push(removed.previousSnapshot);
+    if (removed.status === 'merged' && removed.mergedFactId && profilePath) {
+      const profile = await readJsonOrDefault(profilePath);
+      const factIndex = (profile.facts ?? []).findIndex((item) => item.id === removed.mergedFactId);
+      if (removed.previousSnapshot === null) {
+        if (factIndex >= 0) profile.facts.splice(factIndex, 1);
+      } else if (factIndex >= 0) {
+        profile.facts[factIndex] = removed.previousSnapshot;
+      } else {
+        profile.facts.push(removed.previousSnapshot);
+      }
+      await writeJson(profilePath, profile);
     }
-    await writeJson(profilePath, profile);
-  }
-  await writeJson(inboxPath, inbox);
-  return removed;
+    await writeJson(inboxPath, inbox);
+    return removed;
+  });
 }
 
 export async function rejectGrowthEntry({ inboxPath, id }) {
   if (!id?.trim()) throw new Error('必须指定要否决的条目 ID（--id）。');
-  const inbox = await readJsonOrDefault(inboxPath, defaultInbox);
-  const entry = (inbox.intakeLog ?? []).findLast((item) => item.id === id.trim());
-  if (!entry) throw new Error(`未找到收录条目「${id}」。`);
-  entry.status = 'rejected';
-  await writeJson(inboxPath, inbox);
-  return entry;
+  return withWorkspaceLock(inboxPath, async () => {
+    const inbox = await readJsonOrDefault(inboxPath, defaultInbox);
+    const entry = (inbox.intakeLog ?? []).findLast((item) => item.id === id.trim());
+    if (!entry) throw new Error(`未找到收录条目「${id}」。`);
+    entry.status = 'rejected';
+    await writeJson(inboxPath, inbox);
+    return entry;
+  });
 }
 
 async function parseFactJson(value) {
@@ -194,13 +296,15 @@ if (isMain) {
     const command = positionals[0];
     if (values.help || !command) {
       console.log([
-        'npm run growth -- init [--workspace <目录>]',
-        'npm run growth -- link-workspace [--workspace <目录>] [--pointer <路径>]',
-        'npm run growth -- add --id <ID> --source <来源> --excerpt <摘录> [--fact-json <JSON或文件路径>]',
-        'npm run growth -- list [--status pending|merged|rejected]',
-        'npm run growth -- merge --id <ID> [--fact-json <JSON或文件路径>] [--force]',
-        'npm run growth -- revert --id <ID>',
-        'npm run growth -- reject --id <ID>',
+        'node scripts/growth.mjs init [--workspace <目录>]',
+        'node scripts/growth.mjs link-workspace [--workspace <目录>] [--pointer <路径>]',
+        'node scripts/growth.mjs status [--workspace <目录>]',
+        'node scripts/growth.mjs pause | resume [--workspace <目录>]',
+        'node scripts/growth.mjs add --id <ID> --source <来源> --excerpt <摘录> [--fact-json <JSON或文件路径>]',
+        'node scripts/growth.mjs list [--status pending|merged|rejected]',
+        'node scripts/growth.mjs merge --id <ID> [--fact-json <JSON或文件路径>] [--force]',
+        'node scripts/growth.mjs revert --id <ID>',
+        'node scripts/growth.mjs reject --id <ID>',
       ].join('\n'));
       process.exitCode = values.help ? 0 : 1;
     } else {
@@ -213,6 +317,15 @@ if (isMain) {
       } else if (command === 'link-workspace') {
         const res = await linkWorkspace({ workspace: values.workspace || repoRoot, pointerFile: values.pointer });
         console.log('已记录工作区锚点  ' + res.workspace + ' -> ' + res.pointerFile);
+      } else if (command === 'status') {
+        const st = await getGrowthStatus({ workspace, inboxPath, profilePath, pointerFile: values.pointer });
+        console.log(JSON.stringify(st, null, 2));
+      } else if (command === 'pause') {
+        const res = await setGrowthPaused({ inboxPath, paused: true });
+        console.log('已暂停跨会话收录  ' + res.inboxPath);
+      } else if (command === 'resume') {
+        const res = await setGrowthPaused({ inboxPath, paused: false });
+        console.log('已恢复跨会话收录  ' + res.inboxPath);
       } else if (command === 'add') {
         const factPatch = await parseFactJson(values['fact-json']);
         const entry = await addGrowthEntry({
@@ -221,6 +334,7 @@ if (isMain) {
           source: values.source,
           excerpt: values.excerpt,
           factPatch,
+          force: values.force,
         });
         console.log(`已收录  ${entry.id} (${entry.status}) · ${entry.capturedAt}`);
       } else if (command === 'list') {

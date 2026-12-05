@@ -1,4 +1,4 @@
-﻿# 工作区虚拟环境一键配置（优先 Conda）。只写工作区内 .conda/ 与 .cache/，不碰系统环境。
+﻿# 工作区虚拟环境与本机多 Agent 一键配置（优先 Conda）。只写工作区内 .conda/、.cache/ 及宿主技能轻链接，不改动系统全局包。
 # 用法：powershell -ExecutionPolicy Bypass -File scripts/setup-env.ps1
 $ErrorActionPreference = 'Stop'
 $root = Split-Path -Parent $PSScriptRoot
@@ -19,17 +19,21 @@ if ($conda) {
     Write-Host '复用已有工作区 Conda 环境。'
   }
   conda run --no-capture-output -n targeted-resume npm.cmd ci
-  conda run --no-capture-output -n targeted-resume npm.cmd run audit:copy
-  conda run --no-capture-output -n targeted-resume npm.cmd run acceptance
-  Write-Host '环境就绪。预览成品：conda run --no-capture-output -n targeted-resume npm.cmd run serve'
+  conda run --no-capture-output -n targeted-resume node scripts/ensure-fonts.mjs
+  conda run --no-capture-output -n targeted-resume node scripts/link-agents.mjs
+  conda run --no-capture-output -n targeted-resume node scripts/audit-copy.mjs
+  conda run --no-capture-output -n targeted-resume node scripts/acceptance.mjs
+  Write-Host '环境与本机多 Agent 互联已就绪。预览成品：conda run --no-capture-output -n targeted-resume npm.cmd run serve'
 } else {
   $node = Get-Command node -ErrorAction SilentlyContinue
   if (-not $node) { throw '未找到 Conda 或 Node.js。请安装 Miniconda（推荐）或 Node.js 22.13+，然后重跑本脚本。' }
   $version = [version](node --version).TrimStart('v')
   if ($version -lt [version]'22.13.0') { throw "Node.js $version 低于 22.13。推荐安装 Miniconda 后重跑本脚本。" }
-  Write-Host "无 Conda，使用已有 Node.js $version（npm 缓存仍指向工作区）。"
+  Write-Host "无 Conda，使用已有 Node.js $version（npm 缓存指向工作区）。"
   npm ci
-  npm run audit:copy
-  npm run acceptance
-  Write-Host '环境就绪。预览成品：npm run serve'
+  node scripts/ensure-fonts.mjs
+  node scripts/link-agents.mjs
+  node scripts/audit-copy.mjs
+  node scripts/acceptance.mjs
+  Write-Host '环境与本机多 Agent 互联已就绪。预览成品：npm run serve'
 }

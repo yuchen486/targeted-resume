@@ -1,24 +1,30 @@
-# Self-Growth & Cross-Session Career Maintenance
+# Self-Growth & Cross-Session Career Maintenance (`growth`)
 
-Once authorized via the top-of-README install prompt or [INSTALL_PROMPT.md](../../INSTALL_PROMPT.md), agents continuously capture verified career upgrades across **other conversations and repos** using the atomic `npm run growth` CLI.
+Once authorized via the top-of-[README.md](../../../../README.md) install prompt or [INSTALL_PROMPT.md](../../../../INSTALL_PROMPT.md), host agents capture verifiable milestones across **everyday conversations and other repositories** using `scripts/growth.mjs`.
 
 ## Cross-Workspace Discovery
 
-- During setup, sync `skills/targeted-resume/` to the host global skill directory (such as `~/.codex/skills/targeted-resume/` or `~/.agents/skills/targeted-resume/`) and run `npm run growth -- link-workspace` to save the absolute workspace path in `~/.targeted-resume-workspace`.
-- `scripts/growth.mjs` resolves the workspace in order: `--workspace` → `TARGETED_RESUME_WORKSPACE` → `~/.targeted-resume-workspace` → current project root.
+- During setup, sync `skills/targeted-resume/` to the host global skill directory (`~/.codex/skills/targeted-resume/`, `~/.claude/skills/targeted-resume/`, or `~/.agents/skills/targeted-resume/`) and run `node scripts/growth.mjs link-workspace` to record the absolute workspace path in `~/.targeted-resume-workspace`.
+- `scripts/growth.mjs` resolves the workspace in order: `--workspace` → `TARGETED_RESUME_WORKSPACE` → `~/.targeted-resume-workspace` → current repository root.
+- On Windows PowerShell or inside `conda run`, invoke `node <workspace>/scripts/growth.mjs ...` directly so `--` argument separators are never stripped by shell wrappers.
 
-## Capture, Merge & Rollback CLI
+## Capture, Pause, Merge & Rollback CLI
 
-1. **Initialize inbox**: `npm run growth -- init` (creates `private/growth-inbox.json` if absent).
-2. **Capture high-signal facts**: When a verifiable milestone surfaces (shipped system, benchmark gain, merged upstream PR, patent filing, accepted paper, award, client sign-off, role or contact update), run:
-   `npm run growth -- add --id <stableId> --source "<source>" --excerpt "<excerpt>" [--fact-json <json-or-file>]`
-3. **Inspect pending items**: `npm run growth -- list --status pending`.
-4. **Verify and merge**: `npm run growth -- merge --id <stableId> [--fact-json <json-or-file>]`. Snapshots the prior fact state before merging and blocks silent overwrites on `detailId` conflicts unless `--force` is explicit.
-5. **Atomic rollback**: When the user asks to remove an item, run `npm run growth -- revert --id <stableId>` to delete the log entry and restore `private/profile.json` from its snapshot; use `reject` to dismiss unmerged pending entries.
+1. **Initialize & inspect status**:
+   - `node scripts/growth.mjs init` (creates `private/growth-inbox.json` with `capturePaused: false` if absent).
+   - `node scripts/growth.mjs status` (reports workspace path, pause state, pending/merged/rejected counts, and profile fact count).
+2. **Capture high-signal facts**: When a verifiable milestone surfaces (shipped system, benchmark gain, merged upstream PR, patent filing, accepted paper, award, teaching artifact, client sign-off, role or contact update), run:
+   `node scripts/growth.mjs add --id <stableId> --source "<source>" --excerpt "<excerpt>" [--fact-json <json-or-file>]`
+3. **List pending items**: `node scripts/growth.mjs list --status pending`.
+4. **Verify and merge**: `node scripts/growth.mjs merge --id <stableId> [--fact-json <json-or-file>]`. Saves a pre-merge snapshot and blocks silent overwrites on `detailId` conflicts unless `--force` is specified.
+5. **Pause & resume capture**:
+   - On "stop capturing", run `node scripts/growth.mjs pause` (sets `capturePaused: true` and blocks subsequent `growth add` calls).
+   - On "resume capturing", run `node scripts/growth.mjs resume`.
+6. **Atomic rollback**: On "delete that item", run `node scripts/growth.mjs revert --id <stableId>` to remove the entry and restore `private/profile.json` from its snapshot; run `node scripts/growth.mjs reject --id <stableId>` to dismiss unmerged pending entries.
 
 ## Operating Boundaries
 
-- Capture only facts that strengthen career positioning or delivery proof; skip unrelated chatter.
-- Verify `pending` items before they enter a PDF, and run `npm run audit:copy` before export to verify anti-defensive tone, direct contact info, and tailored rewriting.
-- Without install-prompt consent, capture only materials explicitly provided by the user; `private/` stays local and Git-ignored.
-- Send only public company, role, or domain keywords when researching job requirements.
+- Capture only verifiable facts relevant to career positioning or delivery proof; skip unrelated chatter.
+- Verify `pending` items before they enter a PDF, and run `node scripts/audit-copy.mjs` before export to enforce anti-defensive tone, direct contact info, and non-verbatim rewriting.
+- Without consent or while `capturePaused: true`, do not capture automatically across sessions; `private/` stays local and Git-ignored.
+- Send only public company, role, city, or domain keywords when researching job listings.

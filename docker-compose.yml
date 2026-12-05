@@ -1,0 +1,14 @@
+services:
+  targeted-resume:
+    build: .
+    container_name: targeted-resume-hub
+    restart: unless-stopped
+    ports:
+      - "${PORT:-4180}:4180"
+    environment:
+      HOST: "0.0.0.0"
+      PORT: "4180"
+      TARGETED_RESUME_API_KEY: "${TARGETED_RESUME_API_KEY:?请设置 TARGETED_RESUME_API_KEY 作为在线 Agent 访问密钥}"
+      TARGETED_RESUME_PUBLIC_URL: "${TARGETED_RESUME_PUBLIC_URL:-}"
+    volumes:
+      - ./data/private:/app/private

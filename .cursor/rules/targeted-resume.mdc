@@ -1,0 +1,7 @@
+---
+description: Targeted Resume career fact store, live job verification, anti-defensive copy audit, and single-page A4 PDF/HTML export rules.
+globs: "**/*"
+alwaysApply: true
+---
+
+Read [AGENTS.md](../../AGENTS.md) and [skills/targeted-resume/SKILL.md](../../skills/targeted-resume/SKILL.md) before modifying career profiles, résumé variants, or scripts.

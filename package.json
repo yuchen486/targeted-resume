@@ -1,6 +1,6 @@
 {
   "name": "targeted-resume",
-  "version": "1.2.2",
+  "version": "1.3.0",
   "private": true,
   "type": "module",
   "license": "Apache-2.0",
@@ -10,6 +10,9 @@
   "scripts": {
     "build": "node scripts/build.mjs",
     "serve": "node scripts/serve.mjs",
+    "serve:agent": "node scripts/agent-server.mjs",
+    "link:agents": "node scripts/link-agents.mjs",
+    "ensure:fonts": "node scripts/ensure-fonts.mjs",
     "export": "node scripts/export.mjs",
     "inspect:pdf": "node scripts/inspect-pdf.mjs",
     "audit:copy": "node scripts/audit-copy.mjs",

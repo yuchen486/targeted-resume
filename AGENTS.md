@@ -1,11 +1,13 @@
-# 岗位定制一页简历｜执行入口
+# 职业经历库｜从对话建档、按岗出简历、全生态 Agent 互联（执行入口）
 
-先读 [PROJECT_BRIEF.md](PROJECT_BRIEF.md) 和 [README.md](README.md)。针对求职、实习、业务合作或科研申报运行项目时，先读 [Agent 技能](skills/targeted-resume/SKILL.md) 及其 [定位与防回潮规范](skills/targeted-resume/references/zh-CN/positioning.md)。
+先读 [PROJECT_BRIEF.md](PROJECT_BRIEF.md) 和 [README.md](README.md)。执行职业建档、经历收录或针对求职/实习/业务合作/科研申报生成简历时，加载 [skills/targeted-resume/SKILL.md](skills/targeted-resume/SKILL.md) 及其 [定位与防回潮规范](skills/targeted-resume/references/zh-CN/positioning.md)、[执行流程](skills/targeted-resume/references/zh-CN/workflow.md) 与 [v1 数据契约](skills/targeted-resume/references/zh-CN/schema.md)，并同步启用 `no-negative-echo`（<https://github.com/yuxuan6426/no-negative-echo>）。外部检索与在线互联入口见 [llms.txt](llms.txt) 与 [docs/multi-agent-connect.md](docs/multi-agent-connect.md)。
 
-- **以争取资格为目标，清除防御性表达**：事实准确是底线，岗位竞争力是目标。简历正文、岗位版 JSON 与对外说明禁用自曝短板（如“数据限制/样本不足/仅为原型”）、被动降级动词（如“参与过一些/在指导下尝试/有所涉猎”）和姿态性免责垫话；页首必须保留用户提供的有效直接联系方式（至少含邮箱），不得擅自移除。所有岗位版导出前必须通过 `npm run audit:copy`（同步校验联系方式完备与非逐字照抄底稿）。
-- **拆解目标硬判据，重构多视角履历**：先检索公开岗位要求或业务痛点（博查优先，其次用户指定检索工具、内置搜索或提供的 JD），提炼 3–5 条硬判据，再从 `private/profile.json` 与 `private/growth-inbox.json` 泛化选材。同一底稿面向不同岗位须重构 `headline`、`highlight.factId`、条目顺序、动词焦点以及技能/概览行的 `subtitle`，严禁照抄底稿；缺指标时用五维硬证据（现场约束、技术机制、可核实交付物、外部背书、交接复用）支撑，并在私有证据中给出增分补料清单。
-- **持续维护原子化经历库**：每条改写回溯 `factId` / `detailId`。经 README 置顶一键安装提示词或 [INSTALL_PROMPT.md](INSTALL_PROMPT.md) 授权后，通过 `npm run growth -- init|link-workspace|add|list|merge|revert` 跨会话维护 `private/growth-inbox.json` 与 `private/profile.json`（保留稳定 ID、快照可回滚、支持 `~/.targeted-resume-workspace` 跨目录定位）。
-- **纯 Agent / CLI 驱动与独立成品交付**：解析、反防御审计、经历维护与 A4 PDF/HTML 导出全部由终端和脚本（`npm run audit:copy` / `npm run growth` / `npm run export` / `scripts/desktop.mjs`）提供，不外显浏览器端导入页。静态输出仅包含独立单页成品预览 HTML（带右下角悬浮下载按钮）与对应 PDF。
-- **13 号版式固定规格**：A4 单页、纯黑白、展开唯一重点履历，支持 `auto` / `standard` / `compact` 密度档。中文字体优先设备微软雅黑、其次宋体+黑体、跨平台自动回退仓库 SIL OFL 开源字体 Noto Sans CJK SC；西文优先 Times New Roman、回退 Liberation Serif。
-- **工作区隔离与公开边界**：一人一独立工作区，依赖与缓存装进 `.conda/`、`.cache/`（`scripts/setup-env.ps1` / `setup-env.sh`），个人档案与产物留在 Git 忽略的 `private/`。对外静态包携带虚构样例与经本人同意公开的真实案例（`examples/yuxuan-miao/`）。自 v1.1.0 起采用 Apache-2.0（含专利授权，见 LICENSE 与 NOTICE；v1.0.0 及更早按 MIT 继续有效），保留上游许可和字体署名。
-- **完整验收与交付**：Codex 须同时加载 `no-negative-echo`。检查 `npm run audit:copy`、PDF 实际页数、A4 尺寸、阅读顺序、纯黑绘制、字体嵌入及溢出精简重试；验证虚构岗位与真实案例的中英文多岗位样例。在已授权范围内连续完成实现、测试和交付，汇报已观察结果与剩余验证条件。
+- **从对话、工作区或材料建立可溯源底稿**：支持一句短指令启动建档，从宿主经授权可访问的历史本地/云端对话、指定工作区仓库或补充文档/扫描件中抽取并交叉核对职业事实，写入 `private/profile.json`（保留稳定 `factId` / `detailId`）；多源口径差异或待确认项记入 `private/evidence.md`，用已核实事实推进。
+- **核对真实招聘原帖，重构多视角履历**：检索公开岗位优先调用博查（`bocha-web-search`，仅发送公开公司/岗位/城市/业务关键词），其次使用用户指定检索工具、宿主内置搜索或给定 JD；定位候选岗位后**核对招聘原帖**（截止时间、试讲/考核结构、资格门槛与优先项），提炼 3–5 条硬判据。同一底稿面向不同岗位须重构 `headline`、`highlight.factId`、条目顺序、动词焦点及有底稿支撑的 `title`/`subtitle`/`badge` 覆写，严禁整段照抄底稿；无量化指标时用五维硬证据支撑，并在私有 `evidence.md` 给出投递前增分补料清单。
+- **以争取资格为目标，清除防御性表达**：简历正文、岗位版 JSON 与对外说明禁用自曝短板（如“数据限制/样本不足/仅为原型”）、被动降级动词（如“参与过一些/在指导下尝试/有所涉猎”）和姿态性免责垫话；页首必须保留有效直接联系方式（至少含邮箱），不得擅自移除。所有岗位版导出前必须零告警通过 `node scripts/audit-copy.mjs`。
+- **本地多 Agent 互联与云端长生命周期常驻**：
+  - **本地一次部署多端互通**：运行 `node scripts/link-agents.mjs` 记录 `~/.targeted-resume-workspace` 并自动探测挂载 WorkBuddy、Qoder、Qwen Code、Codex、Claude Code、Antigravity、Cursor、Windsurf、Trae 等宿主技能轻链接及 `private/mcp-config.json`（`node scripts/agent-server.mjs --stdio`），通过跨进程文件锁与原子替换共享同一份 `private/profile.json` 与 `private/growth-inbox.json`。
+  - **云端一次部署长期存活**：运行 `docker compose up -d` 或 `node scripts/agent-server.mjs` 暴露 Bearer 鉴权 REST API、`/openapi.json`（OpenAPI 3.1）、`POST /mcp`（Streamable HTTP MCP）与 HMAC 短期签名成品直链，供 Muse、小豆、Dots、Coze、Dify 等在线 Agent 长期协同调用。
+- **确定性 13 号单页交付与字体自愈**：Windows PowerShell 或 `conda run` 下直接调用 `node scripts/<脚本>.mjs` 避免 `--` 参数分隔符被吞。成品固定 13 号纯黑白 A4 单页（`auto` / `standard` / `compact` 密度；中文微软雅黑 → 宋体+黑体 → SIL OFL Noto Sans CJK SC，西文 Times New Roman → Liberation Serif，轻量解压环境由 `node scripts/ensure-fonts.mjs` 自动补齐字体），同步输出带右下角悬浮下载按钮的离线 HTML 与 PDF。
+- **工作区隔离与公开边界**：一人一独立工作区，依赖与缓存装进 `.conda/`、`.cache/`（`scripts/setup-env.ps1` / `setup-env.sh`），个人档案与交付件留在 Git 忽略的 `private/`。仓库公开虚构基线与两套经本人授权的真实案例：[郭雨辰 · 从对话建档到兼职数学教师案例](docs/cases/codex-math-tutor/README.md) 与 [缪雨轩 · 跨赛道双岗位中英文样张](examples/yuxuan-miao/EVIDENCE.md)。自 v1.1.0 起采用 Apache-2.0（含明示专利授权，见 [LICENSE](LICENSE) 与 [NOTICE](NOTICE)；v1.0.0 及更早按 MIT 继续有效）。
+- **完整验收与交付**：改动代码、契约、公开清单或样例后，依次通过 `node scripts/ensure-fonts.mjs`、`node scripts/audit-copy.mjs`、`node scripts/acceptance.mjs` 与 `node scripts/build.mjs`，如实汇报已验证结果。

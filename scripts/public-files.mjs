@@ -15,6 +15,7 @@ export const realCaseFiles = [
 ];
 
 export const staticInputs = new Map([
+  ['llms.txt', 'llms.txt'],
   ['licenses/project.txt', 'LICENSE'],
   ['licenses/project-notice.txt', 'NOTICE'],
   ['licenses/readable-resume-html.txt', 'third-party/readable-resume-html/LICENSE'],
@@ -32,18 +33,24 @@ export const staticFiles = [...staticInputs.keys(), 'index.html', 'sample-resume
 
 const skill = 'skills/targeted-resume/';
 export const sourceFiles = [
-  '.gitignore', 'AGENTS.md', 'CLAUDE.md', 'CONTRIBUTING.md', 'INSTALL_PROMPT.md', 'LICENSE', 'NOTICE',
+  '.cursor/rules/targeted-resume.mdc',
+  '.dockerignore', '.gitignore', 'AGENTS.md', 'CLAUDE.md', 'CONTRIBUTING.md',
+  'Dockerfile', 'INSTALL_PROMPT.md', 'LICENSE', 'NOTICE',
   'PROJECT_BRIEF.md', 'README.md', 'THIRD_PARTY.md', 'VERIFICATION.md',
+  'docker-compose.yml', 'docs/multi-agent-connect.md', 'llms.txt',
   'environment.yml', 'package.json', 'package-lock.json',
   ...exampleFiles,
   ...realCaseFiles,
   ...['data.mjs', 'font-files.mjs', 'pdf.mjs', 'release-styles.mjs']
     .map((file) => 'src/' + file),
-  ...['acceptance.mjs', 'audit-copy.mjs', 'build.mjs', 'delivery.mjs', 'desktop.mjs', 'export.mjs', 'growth.mjs', 'inspect-pdf.mjs',
-    'pdf-input.mjs', 'public-files.mjs', 'release.mjs', 'serve.mjs', 'setup-env.ps1', 'setup-env.sh'].map((file) => 'scripts/' + file),
-  ...['SKILL.md', 'delivery.json',
+  ...['acceptance.mjs', 'agent-server.mjs', 'audit-copy.mjs', 'build.mjs', 'delivery.mjs',
+    'desktop.mjs', 'ensure-fonts.mjs', 'export.mjs', 'growth.mjs', 'inspect-pdf.mjs',
+    'link-agents.mjs', 'pdf-input.mjs', 'public-files.mjs', 'release.mjs', 'serve.mjs',
+    'setup-env.ps1', 'setup-env.sh'].map((file) => 'scripts/' + file),
+  ...['SKILL.md', 'agents/openai.yaml', 'delivery.json',
     'references/zh-CN/positioning.md', 'references/en/positioning.md',
     'references/zh-CN/workflow.md', 'references/en/workflow.md',
+    'references/zh-CN/schema.md', 'references/en/schema.md',
     'references/zh-CN/growth.md', 'references/en/growth.md'].map((file) => skill + file),
   ...['LICENSE', 'index.html', 'style.css'].map((file) => 'third-party/readable-resume-html/' + file),
   ...['OFL-Inter.txt', 'OFL-Liberation.txt', 'OFL-NotoSansCJK.txt', 'OFL-NotoSerifSC.txt'].map((file) => 'assets/fonts/' + file),
