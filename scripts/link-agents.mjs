@@ -12,8 +12,7 @@ const SKILL_DESCRIPTION = '构建与持续维护可溯源的个人职业经历�
 export function buildAgentCatalog(home = homedir()) {
   const h = resolve(home);
   return [
-    { id: 'universal-agents', label: 'Universal (.agents: Antigravity / Copilot / OpenHands)', hostRoot: join(h, '.agents'), skillRoot: join(h, '.agents', 'skills'), alwaysMount: true },
-    { id: 'codex', label: 'OpenAI Codex', hostRoot: join(h, '.codex'), skillRoot: join(h, '.codex', 'skills'), alwaysMount: false },
+    { id: 'universal-agents', label: 'Universal (.agents: Codex / Antigravity / Copilot / OpenHands)', hostRoot: join(h, '.agents'), skillRoot: join(h, '.agents', 'skills'), alwaysMount: true },
     { id: 'claude-code', label: 'Claude Code', hostRoot: join(h, '.claude'), skillRoot: join(h, '.claude', 'skills'), alwaysMount: false },
     { id: 'workbuddy', label: 'Tencent WorkBuddy', hostRoot: join(h, '.workbuddy'), skillRoot: join(h, '.workbuddy', 'skills'), alwaysMount: false },
     { id: 'qoder', label: 'Alibaba Qoder / QoderWork', hostRoot: join(h, '.qoder'), skillRoot: join(h, '.qoder', 'skills'), alwaysMount: false },

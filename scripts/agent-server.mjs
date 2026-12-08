@@ -338,7 +338,7 @@ export function buildOpenApiSpec(baseUrl) {
     info: {
       title: 'Targeted Resume Career Hub API',
       version: pkgVersion,
-      description: '面向 Muse、小豆、Dots、WorkBuddy、Qoder、Coze、Dify、ChatGPT Actions 的可溯源职业经历库与单页 A4 简历引擎常驻服务接口。',
+      description: '供支持 Bearer 鉴权的客户端连接可溯源职业经历库与单页 A4 简历引擎。',
     },
     servers: [{ url: baseUrl }],
     components: {
@@ -448,7 +448,8 @@ export function renderOnlineSkillGuide(baseUrl) {
     '鉴权方式：`Authorization: Bearer <TARGETED_RESUME_API_KEY>`',
     '',
     '## 适用智能体',
-    '- **在线个人与工作流 Agent**：Muse（MCP / Connector / 网页代理）、小豆（豆包个人智能体）、Dots / 小红书 RED Skill、Coze、Dify、ChatGPT Actions',
+    '- **在线个人与工作流 Agent**：支持 MCP 或 OpenAPI 的 Muse、Dots / 小红书 RED Skill、Coze、Dify、ChatGPT Actions 等宿主',
+    '- **豆包**：使用已启用的 HTTP 自定义连接器，并在宿主内验收工具发现与调用。',
     '- **桌面与 IDE Agent**：WorkBuddy、Qoder、Codex、Claude Code、Antigravity、Cursor、Windsurf',
     '',
     '## 协议入口',
@@ -483,7 +484,7 @@ function sendJson(res, status, payload) {
     'Content-Length': body.length,
     'Cache-Control': 'no-store',
     'Access-Control-Allow-Origin': '*',
-    'Access-Control-Allow-Headers': 'Authorization, Content-Type, Accept',
+    'Access-Control-Allow-Headers': 'Authorization, Content-Type, Accept, MCP-Protocol-Version',
     'Access-Control-Allow-Methods': 'GET, POST, PUT, OPTIONS',
   });
   res.end(body);
@@ -532,7 +533,7 @@ export async function startAgentServer({
     if (req.method === 'OPTIONS') {
       res.writeHead(204, {
         'Access-Control-Allow-Origin': '*',
-        'Access-Control-Allow-Headers': 'Authorization, Content-Type, Accept',
+        'Access-Control-Allow-Headers': 'Authorization, Content-Type, Accept, MCP-Protocol-Version',
         'Access-Control-Allow-Methods': 'GET, POST, PUT, OPTIONS',
       });
       res.end();
@@ -619,6 +620,12 @@ export async function startAgentServer({
         }
       }
 
+      if (req.method === 'GET' && pathname === '/mcp') {
+        // This stateless transport sends responses over POST.
+        res.writeHead(405, { Allow: 'POST, OPTIONS', 'Access-Control-Allow-Origin': '*' }).end();
+        return;
+      }
+
       if (req.method === 'POST' && pathname === '/mcp') {
         const payload = await readRequestBody(req);
         if (Array.isArray(payload)) {
@@ -627,7 +634,7 @@ export async function startAgentServer({
         } else {
           const rpcRes = await handleJsonRpcMessage(payload, ops, req.headers.host);
           if (!rpcRes) {
-            res.writeHead(202).end();
+            res.writeHead(202, { 'Access-Control-Allow-Origin': '*' }).end();
           } else {
             sendJson(res, 200, rpcRes);
           }

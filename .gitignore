@@ -5,6 +5,7 @@ node_modules/
 dist/
 out/
 private/
+/.targeted-resume-development
 .env
 .env.*
 *.log

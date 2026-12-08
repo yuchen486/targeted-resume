@@ -15,4 +15,8 @@ license: Apache-2.0
 
 1. **从对话、工作区或材料建档**：支持一句短指令启动，从宿主经授权可访问的历史本地/云端对话、指定工作区仓库或补充文档/扫描件中抽取并交叉核对职业事实，写入 `private/profile.json`（保留稳定 `factId` / `detailId` 与至少一项有效邮箱或电话）；多源口径差异记入 `private/evidence.md`，用已核实事实推进。
 2. **核对真实岗位原帖并按岗出简历**：优先调用博查（`bocha-web-search`，仅发送公开公司/岗位/地区关键词）定位岗位并核对招聘原帖的截止时间、试讲/考核形式与资格要求；提炼 3–5 条录用硬判据，重构唯一置顶重点 `highlight.factId` 与条目叙事，先通过 `node scripts/audit-copy.mjs`（或 `resume_audit`），再运行 `node scripts/export.mjs`（或 `resume_export`）生成 13 号纯黑白单页 A4 PDF 与离线 HTML。
-3. **跨会话与多 Agent 共享收录**：本地运行 `node scripts/link-agents.mjs` 打通 WorkBuddy、Qoder、Codex、Claude、Antigravity、Cursor 等共享同一经历库，云端通过 `agent-server.mjs` 对接 Muse、小豆、Dots 等在线智能体；用 `growth.mjs add|list|merge|revert|reject|status|pause|resume` 维护增量事实，支持随时暂停恢复与按快照原子回滚。
+3. **跨会话与多 Agent 共享收录**：本地运行 `node scripts/link-agents.mjs` 打通 WorkBuddy、Qoder、Codex、Claude、Antigravity、Cursor 等共享同一经历库，按宿主连接方式配置 `agent-server.mjs`；用 `growth.mjs add|list|merge|revert|reject|status|pause|resume` 维护增量事实，支持随时暂停恢复与按快照原子回滚。
+
+## 宿主接入验收 / Host integration checks
+
+接入 ChatGPT Dots 或豆包时，先读[多端接入指南](../../docs/multi-agent-connect.md)。Dots 的网页插件用 Secure MCP Tunnel 对接测试 stdio 上游。豆包桌面端用同机 HTTP 和 Bearer 测试凭据。以宿主工具回执验证只读调用，以隔离收录箱读回验证写入。普通聊天主动收录与历史会话读取各自复测。

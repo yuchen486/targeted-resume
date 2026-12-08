@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
-import { readFile, writeFile, mkdir, copyFile } from 'node:fs/promises';
+import { spawnSync } from 'node:child_process';
+import { readFile, writeFile, mkdir, copyFile, mkdtemp } from 'node:fs/promises';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseResume } from '../src/data.mjs';
@@ -271,7 +272,8 @@ for (const section of verbatimVariant.sections) {
 assert.ok(auditVariantCopy(verbatimVariant, profile).some(({ rule }) => rule === 'verbatim-copy'), '审计应拦截高比例逐字照抄底稿。');
 
 // Growth CLI lifecycle: init, workspace pointer, add, merge, conflict guard, revert, reject.
-const growthDir = join(output, 'growth-test');
+const runtimeFixtures = await mkdtemp(join(output, 'runtime-'));
+const growthDir = join(runtimeFixtures, 'growth-test');
 const growthInboxPath = join(growthDir, 'growth-inbox.json');
 const growthProfilePath = join(growthDir, 'profile.json');
 const growthPointerPath = join(growthDir, '.workspace-pointer');
@@ -330,8 +332,8 @@ await Promise.all(
 assert.equal((await listGrowthEntries({ inboxPath: growthInboxPath, status: 'pending' })).length, 8, '并发写入不应丢失任何收录条目。');
 
 // Local multi-agent smart linker (WorkBuddy / Qoder / Codex / Claude / Universal).
-const fakeHome = join(output, 'fake-home');
-const fakeWs = join(output, 'fake-ws');
+const fakeHome = join(runtimeFixtures, 'fake-home');
+const fakeWs = join(runtimeFixtures, 'fake-ws');
 await mkdir(join(fakeHome, '.workbuddy'), { recursive: true });
 await mkdir(join(fakeHome, '.qoder'), { recursive: true });
 await mkdir(join(fakeHome, '.codex'), { recursive: true });
@@ -344,21 +346,105 @@ const mountedSmart = await detectAndMountAgents({
 });
 assert.deepEqual(
   mountedSmart.mounted.map((item) => item.id).sort(),
-  ['claude-code', 'codex', 'qoder', 'universal-agents', 'workbuddy'],
+  ['claude-code', 'qoder', 'universal-agents', 'workbuddy'],
 );
 assert.ok(mountedSmart.skipped.some((item) => item.id === 'windsurf'));
+await assert.rejects(() => readFile(join(fakeHome, '.codex', 'skills', 'targeted-resume', 'SKILL.md')), { code: 'ENOENT' });
 const inspectedSmart = await inspectMountedAgents({ home: fakeHome, workspace: fakeWs });
 assert.ok(inspectedSmart.filter((item) => item.mounted).every((item) => item.aligned));
+for (const setupScript of ['scripts/setup-env.ps1', 'scripts/setup-env.sh']) {
+  const source = await readFile(join(root, setupScript), 'utf8');
+  assert.doesNotMatch(source, /^.*\bnode(?:\.exe)?\s+scripts\/link-agents\.mjs\b.*$/gmu,
+    `${setupScript} 应只准备开发环境，不应登记运行工作区。`);
+}
 const mountedAll = await detectAndMountAgents({
   home: fakeHome,
   workspace: fakeWs,
   pointerFile: join(fakeHome, '.targeted-resume-workspace'),
   mountAll: true,
 });
-assert.equal(mountedAll.mounted.length, 9);
+assert.equal(mountedAll.mounted.length, 8);
+const fakeDev = join(runtimeFixtures, 'fake-dev');
+const fakePointer = join(fakeHome, '.targeted-resume-workspace');
+await mkdir(fakeDev);
+await writeFile(join(fakeDev, '.targeted-resume-development'), '');
+await assert.rejects(() => detectAndMountAgents({ home: fakeHome, workspace: fakeDev, pointerFile: fakePointer }), /用于开发/u);
+assert.equal((await readFile(fakePointer, 'utf8')).trim(), fakeWs);
+assert.ok((await inspectMountedAgents({ home: fakeHome, workspace: fakeWs })).every((item) => item.aligned));
+const blockedScripts = join(fakeDev, 'scripts');
+await mkdir(blockedScripts);
+await copyFile(join(root, 'scripts', 'install-codex-capture.mjs'), join(blockedScripts, 'install-codex-capture.mjs'));
+await copyFile(join(root, 'scripts', 'codex-capture.mjs'), join(blockedScripts, 'codex-capture.mjs'));
+const blockedHome = join(runtimeFixtures, 'blocked-codex-home');
+const blockedInstall = spawnSync(process.execPath, [join(blockedScripts, 'install-codex-capture.mjs')], {
+  env: { ...process.env, CODEX_HOME: blockedHome }, encoding: 'utf8',
+});
+assert.notEqual(blockedInstall.status, 0);
+await assert.rejects(() => readFile(join(blockedHome, 'hooks.json')), { code: 'ENOENT' });
+
+// Exercise the deployed hook entry point with a fixture workspace and Codex's event shape.
+const captureWs = join(runtimeFixtures, 'codex-capture');
+const captureScripts = join(captureWs, 'scripts');
+const capturePrivate = join(captureWs, 'private');
+const captureInbox = join(capturePrivate, 'growth-inbox.json');
+const deliverable = join(captureWs, 'acceptance-report.txt');
+await mkdir(captureScripts, { recursive: true });
+await mkdir(capturePrivate, { recursive: true });
+for (const name of ['codex-capture.mjs', 'growth.mjs', 'install-codex-capture.mjs']) {
+  await copyFile(join(root, 'scripts', name), join(captureScripts, name));
+}
+const hookInstaller = join(captureScripts, 'install-codex-capture.mjs');
+const captureHome = join(captureWs, 'codex-home');
+const captureConfig = join(captureHome, 'hooks.json');
+const existingHooks = { hooks: {
+  SessionStart: [{ hooks: [{ type: 'command', command: 'echo existing' }] }],
+  UserPromptSubmit: [{ hooks: [{ type: 'command', command: 'echo existing prompt', statusMessage: 'Existing prompt hook' }] }],
+} };
+await mkdir(captureHome);
+await writeFile(captureConfig, JSON.stringify(existingHooks));
+for (let repetition = 0; repetition < 2; repetition += 1) {
+  const install = spawnSync(process.execPath, [hookInstaller], { env: { ...process.env, CODEX_HOME: captureHome }, encoding: 'utf8' });
+  assert.equal(install.status, 0, install.stderr);
+}
+const installedHooks = (await readJson(captureConfig)).hooks;
+assert.deepEqual(installedHooks.SessionStart, existingHooks.hooks.SessionStart);
+assert.deepEqual(installedHooks.UserPromptSubmit[0], existingHooks.hooks.UserPromptSubmit[0]);
+assert.equal(installedHooks.UserPromptSubmit[1].hooks.length, 1);
+await writeFile(join(capturePrivate, 'profile.json'), JSON.stringify(profile));
+await initGrowthInbox({ inboxPath: captureInbox });
+await writeFile(deliverable, 'Fixture report');
+const completedPrompt = '我完成了版本验收并整理了回归报告，文件在 ' + JSON.stringify(deliverable.replaceAll('\\', '/')) + '。';
+function testCapture(prompt, turn_id = 'qa-turn-1') {
+  const result = spawnSync(process.execPath, [join(captureScripts, 'codex-capture.mjs')], {
+    input: JSON.stringify({ hook_event_name: 'UserPromptSubmit', session_id: 'qa-session', turn_id, prompt }),
+    encoding: 'utf8',
+  });
+  assert.equal(result.status, 0, result.stderr);
+  assert.equal(result.stdout, '');
+}
+await setGrowthPaused({ inboxPath: captureInbox, paused: true });
+testCapture(completedPrompt);
+assert.equal((await listGrowthEntries({ inboxPath: captureInbox })).length, 0);
+await setGrowthPaused({ inboxPath: captureInbox, paused: false });
+for (const input of [
+  '请解释怎么写验收报告。',
+  '我打算完成版本验收。',
+  '他完成了版本验收，报告 ' + JSON.stringify(deliverable),
+  '我完成了版本验收吗？' + JSON.stringify(deliverable),
+  '我完成了回归报告，文件在 ' + JSON.stringify(deliverable + '.missing'),
+]) testCapture(input);
+assert.equal((await listGrowthEntries({ inboxPath: captureInbox })).length, 0);
+testCapture(completedPrompt);
+testCapture(completedPrompt, 'qa-turn-2');
+const captured = await listGrowthEntries({ inboxPath: captureInbox, status: 'pending' });
+assert.equal(captured.length, 1);
+assert.match(captured[0].source, /qa-session.*qa-turn-1/u);
+assert.ok(captured[0].source.endsWith(deliverable));
+assert.deepEqual(await readJson(join(capturePrivate, 'profile.json')), profile);
+console.log('通过  Codex 对话自动收录、过滤、去重、暂停及安装幂等');
 
 // Long-lived Agent Server: REST + OpenAPI 3.1 + Streamable HTTP MCP + HMAC-signed artifact URLs.
-const serverWs = join(output, 'server-ws');
+const serverWs = join(runtimeFixtures, 'server-ws');
 await mkdir(serverWs, { recursive: true });
 const testApiKey = 'acceptance-secret-token-2026';
 const agentSrv = await startAgentServer({
@@ -382,7 +468,7 @@ try {
   const skillGuideRes = await fetch(`${agentSrv.baseUrl}/.well-known/agent-skill.md`);
   assert.equal(skillGuideRes.status, 200);
   const skillGuideText = await skillGuideRes.text();
-  for (const agentName of ['Muse', '小豆', 'Dots', 'WorkBuddy', 'Qoder']) {
+  for (const agentName of ['Muse', '豆包', 'Dots', 'WorkBuddy', 'Qoder']) {
     assert.ok(skillGuideText.includes(agentName), `在线技能契约应包含 ${agentName}`);
   }
 
@@ -400,33 +486,84 @@ try {
   });
   assert.equal(putProfRes.status, 200);
 
-  const mcpInit = await fetch(`${agentSrv.baseUrl}/mcp`, {
-    method: 'POST',
-    headers: authHeaders,
-    body: JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'initialize', params: {} }),
+  const mcpUrl = agentSrv.baseUrl + '/mcp';
+  const mcpHeaders = { ...authHeaders, Accept: 'application/json, text/event-stream' };
+  const postMcp = (message, headers = mcpHeaders) => fetch(mcpUrl, {
+    method: 'POST', headers, body: JSON.stringify({ jsonrpc: '2.0', ...message }),
+  });
+
+  for (const headers of [{}, { ...mcpHeaders, Authorization: 'Bearer invalid' }]) {
+    assert.equal((await postMcp({ id: 1, method: 'initialize' }, headers)).status, 401);
+  }
+  const mcpInit = await postMcp({
+    id: 1,
+    method: 'initialize',
+    params: {
+      protocolVersion: '2025-11-25', capabilities: {}, clientInfo: { name: 'acceptance', version: '1.0.0' },
+    },
   });
   assert.equal(mcpInit.status, 200);
-  assert.equal((await mcpInit.json()).result.serverInfo.name, 'targeted-resume');
+  assert.ok(mcpInit.headers.get('content-type').startsWith('application/json'));
+  const { result: mcpInfo } = await mcpInit.json();
+  assert.equal(mcpInfo.serverInfo.name, 'targeted-resume');
+  assert.equal(mcpInfo.protocolVersion, '2025-03-26');
+  mcpHeaders['MCP-Protocol-Version'] = mcpInfo.protocolVersion;
 
-  const mcpTools = await fetch(`${agentSrv.baseUrl}/mcp`, {
-    method: 'POST',
-    headers: authHeaders,
-    body: JSON.stringify({ jsonrpc: '2.0', id: 2, method: 'tools/list', params: {} }),
+  const preflight = await fetch(mcpUrl, {
+    method: 'OPTIONS',
+    headers: {
+      Origin: 'https://client.example',
+      'Access-Control-Request-Method': 'POST',
+      'Access-Control-Request-Headers': 'authorization,content-type,mcp-protocol-version',
+    },
   });
-  assert.equal((await mcpTools.json()).result.tools.length, 6);
+  assert.equal(preflight.status, 204);
+  const allowedHeaders = preflight.headers.get('access-control-allow-headers').toLowerCase().split(',').map((header) => header.trim());
+  assert.ok(allowedHeaders.includes('mcp-protocol-version'));
 
-  const mcpExport = await fetch(`${agentSrv.baseUrl}/mcp`, {
-    method: 'POST',
-    headers: authHeaders,
-    body: JSON.stringify({
-      jsonrpc: '2.0',
-      id: 3,
-      method: 'tools/call',
-      params: {
-        name: 'resume_export',
-        arguments: { variant, slug: 'cloud-agent-test' },
+  const mcpInitialized = await postMcp({ method: 'notifications/initialized' });
+  assert.equal(mcpInitialized.status, 202);
+  assert.equal(mcpInitialized.headers.get('access-control-allow-origin'), '*');
+  assert.equal(await mcpInitialized.text(), '');
+  const getStream = await fetch(mcpUrl, { headers: { ...mcpHeaders, Accept: 'text/event-stream' } });
+  assert.equal(getStream.status, 405);
+  assert.ok(getStream.headers.get('allow').split(',').map((header) => header.trim()).includes('POST'));
+
+  const mcpTools = await postMcp({ id: 2, method: 'tools/list', params: {} });
+  assert.equal(mcpTools.status, 200);
+  const { result: { tools } } = await mcpTools.json();
+  assert.equal(tools.length, 6);
+  assert.ok(tools.some(({ name }) => name === 'career_status'));
+
+  const mcpStatus = await postMcp({
+    id: 3, method: 'tools/call', params: { name: 'career_status', arguments: {} },
+  });
+  assert.equal(mcpStatus.status, 200);
+  assert.equal((await mcpStatus.json()).result.structuredContent.ok, true);
+
+  const mcpGrowth = await postMcp({
+    id: 4,
+    method: 'tools/call',
+    params: {
+      name: 'growth_manage',
+      arguments: {
+        action: 'add', id: 'mcp-acceptance-milestone',
+        source: 'fixture://mcp-acceptance', excerpt: 'Synthetic project delivery for the MCP transport test.',
       },
-    }),
+    },
+  });
+  assert.equal(mcpGrowth.status, 200);
+  assert.equal((await mcpGrowth.json()).result.structuredContent.ok, true);
+  const pendingGrowth = await listGrowthEntries({
+    inboxPath: join(serverWs, 'private', 'growth-inbox.json'), status: 'pending',
+  });
+  assert.ok(pendingGrowth.some((entry) => entry.id === 'mcp-acceptance-milestone'
+    && entry.source === 'fixture://mcp-acceptance'));
+
+  const mcpExport = await postMcp({
+    id: 5,
+    method: 'tools/call',
+    params: { name: 'resume_export', arguments: { variant, slug: 'cloud-agent-test' } },
   });
   const mcpExportBody = await mcpExport.json();
   assert.equal(mcpExportBody.result.isError, false);
@@ -449,6 +586,7 @@ try {
 const docPathsToScan = [
   'README.md', 'AGENTS.md', 'CLAUDE.md', 'PROJECT_BRIEF.md', 'INSTALL_PROMPT.md',
   'THIRD_PARTY.md', 'VERIFICATION.md', 'llms.txt', 'docs/multi-agent-connect.md',
+  'docs/codex-automatic-capture.md', 'docs/field-testing/agent-integration-field-report-2026-12-08.md',
 ];
 const optionalCaseDocs = [
   'docs/cases/codex-math-tutor/README.md',
@@ -488,7 +626,7 @@ for (const relFile of deliveryManifest.files) {
 const openaiYaml = await readFile(join(root, 'skills', 'targeted-resume', 'agents', 'openai.yaml'), 'utf8');
 assert.match(openaiYaml, /allow_implicit_invocation:\s*true/u);
 const llmsTxt = await readFile(join(root, 'llms.txt'), 'utf8');
-for (const expectedLink of ['SKILL.md', 'INSTALL_PROMPT.md', 'AGENTS.md', 'schema.md', 'codex-math-tutor', 'yuxuan-miao']) {
+for (const expectedLink of ['SKILL.md', 'INSTALL_PROMPT.md', 'AGENTS.md', 'schema.md', 'codex-math-tutor', 'yuxuan-miao', 'docs/field-testing', 'docs/codex-automatic-capture']) {
   assert.ok(llmsTxt.includes(expectedLink), `llms.txt 缺少关键入口引用：${expectedLink}`);
 }
 const extractCodeBlocks = (md) => [...md.matchAll(/```text\r?\n([\s\S]*?)```/gu)].map((m) => m[1].replace(/\r\n/gu, '\n').trim());
@@ -577,6 +715,8 @@ const report = {
     growthCliLifecycle: true,
     concurrentAtomicGrowthLock: true,
     multiAgentHarnessLinker: true,
+    developmentDeploymentBoundary: true,
+    codexPromptCapture: true,
     agentServerRestOpenApiAndMcp: true,
     repoDocsCleanRoomAudit: true,
     agentEntrypointsAndPromptParity: true,

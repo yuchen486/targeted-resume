@@ -1,6 +1,6 @@
 # Self-Growth & Cross-Session Career Maintenance (`growth`)
 
-Once authorized via the top-of-[README.md](../../../../README.md) install prompt or [INSTALL_PROMPT.md](../../../../INSTALL_PROMPT.md), host agents capture verifiable milestones across **everyday conversations and other repositories** using `scripts/growth.mjs`.
+After user authorization, hosts can maintain the career fact store atomically with `scripts/growth.mjs`. Whether ordinary conversation triggers capture depends on host behavior. Local Codex supports an optional [conversation capture hook](../../../../docs/codex-automatic-capture.md) that filters completed statements against accessible local deliverables and the capture switch before writing to the pending inbox. Validate other hosts through their own connection paths.
 
 ## Cross-Workspace Discovery
 

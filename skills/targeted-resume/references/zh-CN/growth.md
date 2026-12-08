@@ -1,10 +1,10 @@
 # 自增长与跨会话经历维护（growth）
 
-经用户通过 [README.md](../../../../README.md) 顶部一键安装提示词或 [INSTALL_PROMPT.md](../../../../INSTALL_PROMPT.md) 授权后，宿主 Agent 在**日常其他对话与项目任务**中持续沉淀可核实的职业成果，通过 `scripts/growth.mjs` 原子化维护经历库。
+经用户授权后，各宿主均可通过 `scripts/growth.mjs` 原子化维护经历库。普通对话是否主动触发收录取决于宿主策略。本地 Codex 可安装 [对话收录钩子](../../../../docs/codex-automatic-capture.md)，按已完成陈述、可访问的本地交付文件和收录开关筛选后写入待核箱；其他宿主应按各自连接方式单独验收。
 
 ## 跨目录工作区定位
 
-- 安装时将 `skills/targeted-resume/` 同步到宿主全局技能目录（如 `~/.codex/skills/targeted-resume/`、`~/.claude/skills/targeted-resume/` 或 `~/.agents/skills/targeted-resume/`），并执行 `node scripts/growth.mjs link-workspace` 把专属工作区绝对路径写入 `~/.targeted-resume-workspace`。
+- 安装时将 `skills/targeted-resume/` 同步到宿主全局技能目录（如 `~/.agents/skills/targeted-resume/` 或 `~/.claude/skills/targeted-resume/`），并执行 `node scripts/growth.mjs link-workspace` 把部署工作区的绝对路径写入 `~/.targeted-resume-workspace`。
 - 在任意其他项目目录执行命令时，`scripts/growth.mjs` 按优先级自动定位工作区：`--workspace` → 环境变量 `TARGETED_RESUME_WORKSPACE` → `~/.targeted-resume-workspace` → 当前仓库根目录。
 - Windows PowerShell 或 `conda run` 环境下建议直接调用 `node <工作区>/scripts/growth.mjs ...`（或工作区 `.conda/targeted-resume` 内的 `node`），避免 `npm run growth --` 的 `--` 被壳层吞掉。
 

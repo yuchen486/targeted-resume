@@ -16,3 +16,34 @@
 | 静态构建与发布归档包 | `node scripts/build.mjs` 构建 `dist/`（29 个静态文件，含 `llms.txt`）；`node scripts/release.mjs` 生成 `v1.3.0` 源码工作区 ZIP（72 个文件，约 145 KB）与静态站 ZIP（29 个文件）及 `SHA256SUMS.txt`，逐字节解压核对通过，无 `private/` 或 `.env` 残留。 |
 
 自动验收明细见 `out/acceptance/report.json`（**25 项**核心检查全部为 `true`）。
+
+## 2026-12-07 Codex 自动收录验收
+
+Windows 上使用 Codex CLI 0.174.0 验证受信任的 `UserPromptSubmit` 钩子。普通消息自动写出一条带来源的待核记录，计数为 0 → 1。撤销测试记录后恢复为 0，正式底稿校验通过。暂停、重复提交过滤和重复安装均通过回归。同日在本机 Codex 桌面新聊天提交普通工作消息，待核数从 0 增至 1，核对了会话、轮次、文件路径和自动条目 ID。正式底稿仍为 10 条，SHA-256 与基线一致。见 [问题、部署和验收步骤](docs/codex-automatic-capture.md)。
+
+## 2026-12-08 豆包接入验收
+
+| 验收项 | 结果 |
+| --- | --- |
+| 豆包网页实际入口 | 在 Edge 使用已登录账号核对。「插件 · 技能 · 伙伴」→「插件」→「添加」可进入，「新建自定义连接器」显示禁用。结果限于本次登录的网页界面。 |
+| 对话反馈 | 两轮接入咨询给出了候选产品入口与填表建议。没有连接器配置提交或工具回执。 |
+| 本机隔离实例 | 用虚构档案验证 Bearer 鉴权、`initialize`、`notifications/initialized`、`tools/list`、`career_status` 和 `growth_manage add`，并从测试收录箱读回带来源的待核条目。修复后，带鉴权的 `GET /mcp` 返回 `405`，预检允许 `MCP-Protocol-Version`，初始化通知的 `202` 响应也允许跨源读取。 |
+| 豆包桌面端只读调用 | 通过。使用 HTTP 自定义连接器连接同机 `http://127.0.0.1:4181/mcp`，以测试 Bearer 密钥调用 `career_status`。用户提供的工具回执显示 `ok: true`、版本 `1.3.0`、待核 `0`。本机独立读回测试收录箱，确认待核、已合并、已拒绝均为 `0`，采集开启。 |
+| 豆包桌面端写入与主动收录 | 待验收。使用隔离测试库，分别验证显式写入、日常消息触发自动收录；每项核对实际工具回执和收录箱中的待核条目。步骤见[接入指南](docs/multi-agent-connect.md#2-豆包网页豆包桌面端与开放平台)。 |
+
+## 2026-12-08 Dots 接入验收
+
+| 验收项 | 结果 |
+| --- | --- |
+| 自定义 MCP 接入 | 通过 Secure MCP Tunnel 关联隔离 stdio 上游；ChatGPT Dots 中能发现并选择 QA 插件。 |
+| 只读工具调用 | 通过。career_status 回执为 ok=true、version=1.3.0、pending=0、profileExists=false、factCount=0。隧道 metrics 记录 1 次 HTTP 200 tools/call。 |
+| 显式成果收录 | 通过。选中插件并明确要求 growth_manage add 后，测试条目写入 pending；工具回执与隔离收录箱读回一致。 |
+| 普通消息默认触发 | 未触发。未选插件和手动选插件两组普通消息均未调用工具。 |
+| 当前会话规则后触发 | 通过。当前 Dot 会话先收到一条明确策略后，普通成果消息触发 add，新增一条带来源的 pending 记录；未完成计划被跳过。 |
+| 新 Dot 对话的持久策略 | 待验收。尚未保存长期指令，也未在新对话复测。 |
+
+详细问题、工具回执、 metrics 计数、根因假设和修复验收条件见 [跨 Agent 实测报告](docs/field-testing/agent-integration-field-report-2026-12-08.md#3-chatgpt-dots)。
+
+## 2026-12-08 分支集成回归
+
+Windows，Node.js `v24.21.0`。`node scripts/ensure-fonts.mjs` 通过，中文使用 Microsoft YaHei，西文使用 Times New Roman。`node scripts/audit-copy.mjs` 的 8 份虚构与真实岗位版均零告警。`node scripts/acceptance.mjs` 的 27 项核心检查全部为 `true`，包括 Codex 对话钩子过滤、暂停、去重、重复安装、保留既有钩子、开发目录安装拦截、工作区注册边界及 MCP HTTP/CORS 回归。`node scripts/build.mjs` 成功生成 29 个静态文件。详细单项结果写入本机忽略目录 `out/acceptance/report.json`。

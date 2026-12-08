@@ -83,6 +83,12 @@ export async function resolveWorkspaceRoot({ workspace, pointerFile = defaultPoi
 
 export async function linkWorkspace({ workspace = repoRoot, pointerFile = defaultPointerFile } = {}) {
   const target = resolve(workspace);
+  try {
+    await stat(join(target, '.targeted-resume-development'));
+    throw new Error('当前工作区用于开发。请从部署目录注册技能和工作区指针。');
+  } catch (error) {
+    if (error.code !== 'ENOENT') throw error;
+  }
   await mkdir(dirname(pointerFile), { recursive: true });
   await writeFile(pointerFile, target + '\n', 'utf8');
   return { workspace: target, pointerFile };
@@ -155,6 +161,8 @@ export async function addGrowthEntry({
   capturedAt = new Date().toISOString().slice(0, 10),
   factPatch,
   force = false,
+  ifAbsent = false,
+  skipIfPaused = false,
 }) {
   if (!id?.trim()) throw new Error('必须提供稳定 ID（--id）。');
   if (!source?.trim()) throw new Error('必须提供真实来源（--source）。');
@@ -162,9 +170,11 @@ export async function addGrowthEntry({
   return withWorkspaceLock(inboxPath, async () => {
     const inbox = await readJsonOrDefault(inboxPath, defaultInbox);
     if (inbox.capturePaused && !force) {
+      if (skipIfPaused) return null;
       throw new Error('跨会话收录已暂停（capturePaused=true）。如需恢复请执行 growth resume，或显式传入 --force。');
     }
     if (!Array.isArray(inbox.intakeLog)) inbox.intakeLog = [];
+    if (ifAbsent && inbox.intakeLog.some(entry => entry.id === id.trim())) return null;
     const entry = {
       id: id.trim(),
       capturedAt,
