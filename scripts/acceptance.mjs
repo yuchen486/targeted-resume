@@ -815,7 +815,7 @@ const landingPreviewHtml = renderLandingPage({
   version: (await readJson(join(root, 'package.json'))).version,
   prompts: extractInstallPrompts(await readFile(join(root, 'INSTALL_PROMPT.md'), 'utf8')),
 });
-for (const token of ['Targeted Resume', 'yuchen486', 'yuxuan6426', 'Monica-423', 'previews/yuxuan-miao-zh-CN.png', 'sample-resume.html']) {
+for (const token of ['Targeted Resume', 'yuchen486', 'yuxuan6426', 'Monica-423', 'previews/yuxuan-miao-zh-CN.png', 'sample-resume.html', 'container-type: inline-size', '@container', 'viewport-fit=cover', 'mobile-subnav']) {
   assert.ok(landingPreviewHtml.includes(token), `产品页 HTML 应包含关键元素：${token}`);
 }
 for (const internalNoise of ['29 checks', 'mcp-audit.jsonl', 'JSON v1', 'AUDIT GATE', '&lt;= 12 lines', '<= 12 lines']) {

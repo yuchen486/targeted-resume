@@ -88,3 +88,15 @@ Windows，Node.js `v24.16.0`。
 - **ChatGPT / OpenAI Codex / Dots 专属反防御调校**：新增 `skills/targeted-resume/workspaces/host-adapters/chatgpt-codex.md`，强制联动 `no-negative-echo`、主动语义泛化，并全局禁止日常读写后反复计算 SHA-256 文件哈希。
 - **用户价值导向产品官网**：重写 `scripts/landing-page.mjs`，全面去除内部工程自述与检查计数噪音，以用户价值、四步自然对话体验台、双赛道真实 A4 预览灯箱、跨 AI 助手互通与 30 秒一键安装台为核心呈现。
 - **全量回归与真机浏览器巡检**：通过 `node scripts/sync-indexes.mjs --check`、`node scripts/ensure-fonts.mjs`、`node scripts/audit-copy.mjs`、`node scripts/acceptance.mjs`（33 项核心检查全通）、`node scripts/build.mjs`（35 个静态文件）、`node scripts/release.mjs`（`v2.0.0` 源码/静态 ZIP 与 `SHA256SUMS.txt`）及本地浏览器视觉巡检。
+
+## 2026-12-08 v2.0.1 多容器查询与窄屏手机深度适配验收
+
+Windows，Node.js `v24.16.0`。
+
+- **产品官网多容器与窄屏手机适配（`scripts/landing-page.mjs`）**：
+  - 引入 `viewport-fit=cover`、`overflow-x: clip` 安全区适配，并对主容器及四大核心交互模块（`value-grid`、`exp-shell`、`case-card`、`story-card`、`baseline-card`、`install-shell`）全面启用 CSS `@container` 容器查询；
+  - 窄屏顶部导航自动精简为单行防挤压顶栏（隐藏副标与 GitHub 文字保留图标），下方提供可横向轻滑动的快捷锚点导航条；
+  - 四步体验台在窄容器内切换为横向可滑短胶囊 Tab（`01 建档` / `02 自进化` / `03 核对岗位` / `04 出 A4`），并在暗色对话卡片顶部保留完整步骤标题；
+  - 安装台一键复制增加全宽触控按钮与 `textarea + execCommand('copy')` 移动端 WebView 兜底，灯箱升级 `dvh` 与安全区防遮挡。
+- **离线 A4 预览页移动端适配（`scripts/delivery.mjs`）**：启用 `viewport-fit=cover`、`100dvh` 与窄屏底部全宽安全区下载栏，确保单页 A4 在手机浏览器中整页缩放不裁切。
+- **自动化回归与四档视口真机巡检**：通过 `sync-indexes --check`、`ensure-fonts`、`audit-copy`、`acceptance`、`build`、`release` 及 `360×780`、`390×844`、`768×1024`、`1440×900` 四档视口零横向溢出真机巡检。
