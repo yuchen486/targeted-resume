@@ -7,7 +7,7 @@ import { linkWorkspace } from './growth.mjs';
 
 const repoRoot = fileURLToPath(new URL('../', import.meta.url));
 const SKILL_SLUG = 'targeted-resume';
-const SKILL_DESCRIPTION = 'Targeted Resume｜职业经历库：从历史对话、工作区项目或已有材料建档，核对真实招聘原帖，按岗位硬判据生成纯黑白单页 A4 简历（PDF 与离线 HTML），并支持本地多 Agent 共享与跨会话收录。(Targeted Resume: build a verified career fact store from conversations, workspaces, or existing files; verify live job listings; tailor monochrome single-page A4 résumés in PDF and offline HTML; sync milestones across agents.)';
+const SKILL_DESCRIPTION = 'Targeted Resume｜职业经历库：日常协作直接自进化沉淀带项目/Harness/模型来源的个人履历（随时一键撤回），核对真实招聘原帖按硬判据定制纯黑白单页 A4 简历（PDF 与离线 HTML），本地多 Agent 零拷贝互通。(Targeted Resume: self-evolving career store with full project/harness/model provenance and instant rollback; verifies live job posts and delivers tailored monochrome single-page A4 résumés across agents.)';
 
 export function buildAgentCatalog(home = homedir()) {
   const h = resolve(home);
@@ -35,7 +35,7 @@ export function renderForwardingSkill(workspaceRoot) {
     '# Targeted Resume｜职业经历库',
     '',
     `1. 解析专属工作区 \`<WORKSPACE>\`（优先级：\`--workspace\` → \`TARGETED_RESUME_WORKSPACE\` → \`~/.targeted-resume-workspace\` → \`${norm}\`）。`,
-    '2. 执行前先读取完整版 `<WORKSPACE>/skills/targeted-resume/SKILL.md` 与 `<WORKSPACE>/AGENTS.md`，按其中工作区目录索引按需加载对应分册与脚本。',
+    '2. 执行前先读 `<WORKSPACE>/skills/targeted-resume/SKILL.md` 轻路由（ChatGPT/Codex/Dots 同时加载 `no-negative-echo` 与 `workspaces/host-adapters/chatgpt-codex.md`），再按需读子工作区 `INDEX.md`。',
     '',
   ].join('\n');
 }
@@ -44,8 +44,8 @@ export function renderOpenAiYaml() {
   return [
     'interface:',
     '  display_name: "Targeted Resume｜职业经历库"',
-    '  short_description: "从对话与项目建档、核对招聘原帖定制纯黑白单页 A4 简历，并跨会话收录成果"',
-    '  default_prompt: "使用 $targeted-resume 根据已有的对话和项目帮我建立有来源的职业档案，或按目标岗位定制一页 A4 简历。"',
+    '  short_description: "日常对话自动生长履历并记来源（随时一键撤回）、核对招聘原帖定制单页 A4 简历"',
+    '  default_prompt: "使用 $targeted-resume（同时启用 no-negative-echo 并先读 workspaces/host-adapters/chatgpt-codex.md）帮我整理或更新带来源的职业经历库，或按目标岗位定制一页 A4 简历。"',
     '',
     'policy:',
     '  allow_implicit_invocation: true',

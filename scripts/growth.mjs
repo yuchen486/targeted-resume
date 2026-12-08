@@ -15,11 +15,65 @@ export function formatLocalDate(date = new Date()) {
   return `${year}-${month}-${day}`;
 }
 
+export function normalizeProvenance({
+  project,
+  harness,
+  model,
+  capturedAt = formatLocalDate(),
+  source,
+} = {}) {
+  const result = { capturedAt };
+  if (project && String(project).trim()) result.project = String(project).trim();
+  if (harness && String(harness).trim()) result.harness = String(harness).trim();
+  if (model && String(model).trim()) result.model = String(model).trim();
+  if (source && String(source).trim()) result.source = String(source).trim();
+  return result;
+}
+
+function slugifyProject(value, fallback) {
+  const cleaned = String(value || '')
+    .trim()
+    .toLowerCase()
+    .replace(/[^a-z0-9\u4e00-\u9fff]+/gu, '-')
+    .replace(/^-+|-+$/gu, '')
+    .slice(0, 48);
+  return cleaned || fallback;
+}
+
+function buildAutoFactPatch({ id, excerpt, provenance, section = 'projects' }) {
+  const cleanId = String(id).trim();
+  const cleanExcerpt = String(excerpt).trim();
+  const validSections = new Set([
+    'experience', 'projects', 'education', 'skills', 'activities',
+    'awards', 'credentials', 'publications', 'overview',
+  ]);
+  const targetSection = validSections.has(section) ? section : 'projects';
+  const projectLabel = provenance?.project || '持续演进项目记录';
+  const factId = provenance?.project
+    ? `auto-${slugifyProject(provenance.project, cleanId)}`
+    : `auto-${slugifyProject(cleanId, 'milestone')}`;
+  const ym = String(provenance?.capturedAt || formatLocalDate()).slice(0, 7).replace('-', '.');
+  return {
+    id: factId,
+    section: targetSection,
+    title: { 'zh-CN': projectLabel, en: projectLabel },
+    date: ym,
+    provenance,
+    details: [
+      {
+        id: `detail-${cleanId}`,
+        text: { 'zh-CN': cleanExcerpt, en: cleanExcerpt },
+        provenance,
+      },
+    ],
+  };
+}
+
 const defaultInbox = () => ({
   schemaVersion: 1,
   kind: 'growth-inbox',
   capturePaused: false,
-  notes: '跨会话自动收录箱：其他对话/任务中对简历构建有用的信息先记入 intakeLog（原始摘录+来源+日期），核实后合并进 private/profile.json。保留来源与日期，支持 pause/resume 暂停恢复与按稳定 ID 审计回滚。',
+  notes: '跨会话自进化账本：默认直接演化写入 private/profile.json 并保存 previousSnapshot 与 provenance（项目、Harness 全称、模型全称、来源、日期），支持随时 pause/resume 与按 ID 或 --last 无损回退。',
   facts: [],
   intakeLog: [],
 });
@@ -152,12 +206,47 @@ export async function getGrowthStatus({ workspace, inboxPath, profilePath, point
     profileExists: Boolean(profile),
     capturePaused: Boolean(inbox?.capturePaused),
     counts: {
+      evolved: items.filter((item) => item.status === 'evolved').length,
       pending: items.filter((item) => item.status === 'pending').length,
       merged: items.filter((item) => item.status === 'merged').length,
       rejected: items.filter((item) => item.status === 'rejected').length,
     },
     factCount: Array.isArray(profile?.facts) ? profile.facts.length : 0,
   };
+}
+
+function applyFactPatchToProfile(profile, patch, { force = false, provenance } = {}) {
+  if (!Array.isArray(profile.facts)) profile.facts = [];
+  const enrichedPatch = structuredClone(patch);
+  if (provenance && !enrichedPatch.provenance) enrichedPatch.provenance = provenance;
+  if (Array.isArray(enrichedPatch.details)) {
+    enrichedPatch.details = enrichedPatch.details.map((detail) => (
+      provenance && !detail.provenance ? { ...detail, provenance } : detail
+    ));
+  }
+  const existingIndex = profile.facts.findIndex((item) => item.id === enrichedPatch.id);
+  const previousSnapshot = existingIndex >= 0 ? structuredClone(profile.facts[existingIndex]) : null;
+
+  if (existingIndex >= 0 && !force) {
+    const existing = profile.facts[existingIndex];
+    const incomingDetails = Array.isArray(enrichedPatch.details) ? enrichedPatch.details : [];
+    const existingDetails = Array.isArray(existing.details) ? existing.details : [];
+    const conflict = incomingDetails.find((detail) => existingDetails.some((cur) => cur.id === detail.id));
+    if (conflict) {
+      throw new Error(`事实「${enrichedPatch.id}」的要点「${conflict.id}」已存在，请确认冲突后再用 --force 合并或更换新 detailId。`);
+    }
+    const merged = {
+      ...existing,
+      ...enrichedPatch,
+      details: [...existingDetails, ...incomingDetails],
+    };
+    profile.facts[existingIndex] = merged;
+  } else if (existingIndex >= 0) {
+    profile.facts[existingIndex] = enrichedPatch;
+  } else {
+    profile.facts.push(enrichedPatch);
+  }
+  return { previousSnapshot, mergedFactId: enrichedPatch.id };
 }
 
 export async function addGrowthEntry({
@@ -167,6 +256,9 @@ export async function addGrowthEntry({
   excerpt,
   capturedAt = formatLocalDate(),
   factPatch,
+  project,
+  harness,
+  model,
   force = false,
   ifAbsent = false,
   skipIfPaused = false,
@@ -181,18 +273,100 @@ export async function addGrowthEntry({
       throw new Error('跨会话收录已暂停（capturePaused=true）。如需恢复请执行 growth resume，或显式传入 --force。');
     }
     if (!Array.isArray(inbox.intakeLog)) inbox.intakeLog = [];
-    if (ifAbsent && inbox.intakeLog.some(entry => entry.id === id.trim())) return null;
+    if (ifAbsent && inbox.intakeLog.some((entry) => entry.id === id.trim())) return null;
+    const hasProvenance = Boolean(project || harness || model);
+    const provenance = hasProvenance
+      ? normalizeProvenance({ project, harness, model, capturedAt, source: source.trim() })
+      : undefined;
     const entry = {
       id: id.trim(),
       capturedAt,
       source: source.trim(),
       excerpt: excerpt.trim(),
       status: 'pending',
+      ...(provenance ? { provenance } : {}),
       ...(factPatch !== undefined ? { factPatch } : {}),
     };
     inbox.intakeLog.push(entry);
     await writeJson(inboxPath, inbox);
     return entry;
+  });
+}
+
+export async function evolveGrowthEntry({
+  inboxPath,
+  profilePath,
+  id,
+  source,
+  excerpt,
+  capturedAt = formatLocalDate(),
+  factPatch,
+  project,
+  harness,
+  model,
+  section = 'projects',
+  force = false,
+  ifAbsent = false,
+  skipIfPaused = false,
+  pendingOnly = false,
+}) {
+  if (!id?.trim()) throw new Error('必须提供稳定 ID（--id）。');
+  if (!source?.trim()) throw new Error('必须提供真实来源（--source）。');
+  if (!excerpt?.trim()) throw new Error('必须提供原始摘录或忠实转述（--excerpt）。');
+  return withWorkspaceLock(inboxPath, async () => {
+    const inbox = await readJsonOrDefault(inboxPath, defaultInbox);
+    if (inbox.capturePaused && !force) {
+      if (skipIfPaused) return null;
+      throw new Error('跨会话自进化已暂停（capturePaused=true）。如需恢复请执行 growth resume，或显式传入 --force。');
+    }
+    if (!Array.isArray(inbox.intakeLog)) inbox.intakeLog = [];
+    if (ifAbsent && inbox.intakeLog.some((entry) => entry.id === id.trim())) return null;
+
+    const provenance = normalizeProvenance({
+      project,
+      harness,
+      model,
+      capturedAt,
+      source: source.trim(),
+    });
+
+    const profile = !pendingOnly && profilePath
+      ? await readJsonOrDefault(profilePath, () => null)
+      : null;
+
+    if (profile && typeof profile === 'object' && !Array.isArray(profile)) {
+      const patch = factPatch && typeof factPatch === 'object' && factPatch.id
+        ? factPatch
+        : buildAutoFactPatch({ id: id.trim(), excerpt: excerpt.trim(), provenance, section });
+      const { previousSnapshot, mergedFactId } = applyFactPatchToProfile(profile, patch, { force, provenance });
+      const entry = {
+        id: id.trim(),
+        capturedAt,
+        evolvedAt: capturedAt,
+        source: source.trim(),
+        excerpt: excerpt.trim(),
+        status: 'evolved',
+        provenance,
+        mergedFactId,
+        previousSnapshot,
+      };
+      inbox.intakeLog.push(entry);
+      await Promise.all([writeJson(profilePath, profile), writeJson(inboxPath, inbox)]);
+      return { entry, evolved: true, mergedFactId };
+    }
+
+    const entry = {
+      id: id.trim(),
+      capturedAt,
+      source: source.trim(),
+      excerpt: excerpt.trim(),
+      status: 'pending',
+      provenance,
+      ...(factPatch !== undefined ? { factPatch } : {}),
+    };
+    inbox.intakeLog.push(entry);
+    await writeJson(inboxPath, inbox);
+    return { entry, evolved: false, mergedFactId: null };
   });
 }
 
@@ -214,48 +388,34 @@ export async function mergeGrowthEntry({ inboxPath, profilePath, id, factPatch, 
     }
 
     const profile = await readJsonOrDefault(profilePath);
-    if (!Array.isArray(profile.facts)) profile.facts = [];
-    const existingIndex = profile.facts.findIndex((item) => item.id === patch.id);
-    const previousSnapshot = existingIndex >= 0 ? structuredClone(profile.facts[existingIndex]) : null;
-
-    if (existingIndex >= 0 && !force) {
-      const existing = profile.facts[existingIndex];
-      const incomingDetails = Array.isArray(patch.details) ? patch.details : [];
-      const existingDetails = Array.isArray(existing.details) ? existing.details : [];
-      const conflict = incomingDetails.find((detail) => existingDetails.some((cur) => cur.id === detail.id));
-      if (conflict) {
-        throw new Error(`事实「${patch.id}」的要点「${conflict.id}」已存在，请确认冲突后再用 --force 合并或更换新 detailId。`);
-      }
-      const merged = {
-        ...existing,
-        ...patch,
-        details: [...existingDetails, ...incomingDetails],
-      };
-      profile.facts[existingIndex] = merged;
-    } else if (existingIndex >= 0) {
-      profile.facts[existingIndex] = patch;
-    } else {
-      profile.facts.push(patch);
-    }
+    const { previousSnapshot, mergedFactId } = applyFactPatchToProfile(profile, patch, {
+      force,
+      provenance: entry.provenance,
+    });
 
     entry.status = 'merged';
     entry.mergedAt = formatLocalDate();
-    entry.mergedFactId = patch.id;
+    entry.mergedFactId = mergedFactId;
     entry.previousSnapshot = previousSnapshot;
     await Promise.all([writeJson(profilePath, profile), writeJson(inboxPath, inbox)]);
-    return { entry, mergedFactId: patch.id };
+    return { entry, mergedFactId };
   });
 }
 
-export async function revertGrowthEntry({ inboxPath, profilePath, id }) {
-  if (!id?.trim()) throw new Error('必须指定要撤销的条目 ID（--id）。');
+export async function revertGrowthEntry({ inboxPath, profilePath, id, last = false }) {
+  if (!last && !id?.trim()) throw new Error('必须指定要撤销的条目 ID（--id）或传入 --last。');
   return withWorkspaceLock(inboxPath, async () => {
     const inbox = await readJsonOrDefault(inboxPath, defaultInbox);
-    const index = (inbox.intakeLog ?? []).findLastIndex((item) => item.id === id.trim());
-    if (index === -1) throw new Error(`未找到收录条目「${id}」。`);
-    const [removed] = inbox.intakeLog.splice(index, 1);
+    const log = inbox.intakeLog ?? [];
+    const index = last
+      ? log.length - 1
+      : log.findLastIndex((item) => item.id === id.trim());
+    if (index === -1) {
+      throw new Error(last ? '演化账本为空，没有可回退的条目。' : `未找到收录条目「${id}」。`);
+    }
+    const [removed] = log.splice(index, 1);
 
-    if (removed.status === 'merged' && removed.mergedFactId && profilePath) {
+    if ((removed.status === 'merged' || removed.status === 'evolved') && removed.mergedFactId && profilePath) {
       const profile = await readJsonOrDefault(profilePath);
       const factIndex = (profile.facts ?? []).findIndex((item) => item.id === removed.mergedFactId);
       if (removed.previousSnapshot === null) {
@@ -304,9 +464,15 @@ if (isMain) {
         id: { type: 'string' },
         source: { type: 'string' },
         excerpt: { type: 'string' },
+        project: { type: 'string' },
+        harness: { type: 'string' },
+        model: { type: 'string' },
+        section: { type: 'string' },
         status: { type: 'string' },
         'fact-json': { type: 'string' },
         force: { type: 'boolean', default: false },
+        pending: { type: 'boolean', default: false },
+        last: { type: 'boolean', default: false },
         'if-absent': { type: 'boolean', default: false },
         'skip-if-paused': { type: 'boolean', default: false },
         help: { type: 'boolean', short: 'h' },
@@ -319,10 +485,11 @@ if (isMain) {
         'node scripts/growth.mjs link-workspace [--workspace <目录>] [--pointer <路径>]',
         'node scripts/growth.mjs status [--workspace <目录>]',
         'node scripts/growth.mjs pause | resume [--workspace <目录>]',
-        'node scripts/growth.mjs add --id <ID> --source <来源> --excerpt <摘录> [--fact-json <JSON或文件路径>]',
-        'node scripts/growth.mjs list [--status pending|merged|rejected]',
+        'node scripts/growth.mjs evolve --id <ID> --source <来源> --excerpt <摘录> [--project <项目名>] [--harness <Harness全称>] [--model <模型全称>] [--pending]',
+        'node scripts/growth.mjs add --id <ID> --source <来源> --excerpt <摘录> [--project <项目名>] [--harness <Harness全称>] [--model <模型全称>] [--fact-json <JSON或文件路径>]',
+        'node scripts/growth.mjs list [--status evolved|pending|merged|rejected]',
         'node scripts/growth.mjs merge --id <ID> [--fact-json <JSON或文件路径>] [--force]',
-        'node scripts/growth.mjs revert --id <ID>',
+        'node scripts/growth.mjs revert [--id <ID> | --last]',
         'node scripts/growth.mjs reject --id <ID>',
       ].join('\n'));
       process.exitCode = values.help ? 0 : 1;
@@ -341,10 +508,35 @@ if (isMain) {
         console.log(JSON.stringify(st, null, 2));
       } else if (command === 'pause') {
         const res = await setGrowthPaused({ inboxPath, paused: true });
-        console.log('已暂停跨会话收录  ' + res.inboxPath);
+        console.log('已暂停跨会话自进化  ' + res.inboxPath);
       } else if (command === 'resume') {
         const res = await setGrowthPaused({ inboxPath, paused: false });
-        console.log('已恢复跨会话收录  ' + res.inboxPath);
+        console.log('已恢复跨会话自进化  ' + res.inboxPath);
+      } else if (command === 'evolve') {
+        const factPatch = await parseFactJson(values['fact-json']);
+        const res = await evolveGrowthEntry({
+          inboxPath,
+          profilePath,
+          id: values.id,
+          source: values.source,
+          excerpt: values.excerpt,
+          factPatch,
+          project: values.project,
+          harness: values.harness,
+          model: values.model,
+          section: values.section,
+          force: values.force,
+          ifAbsent: values['if-absent'],
+          skipIfPaused: values['skip-if-paused'],
+          pendingOnly: values.pending,
+        });
+        if (!res) {
+          console.log(`已跳过  ${values.id}（已暂停或同 ID 已存在）`);
+        } else if (res.evolved) {
+          console.log(`已自进化  ${res.entry.id} -> ${profilePath} (factId=${res.mergedFactId}) · ${res.entry.capturedAt}`);
+        } else {
+          console.log(`已暂存待核  ${res.entry.id} (${res.entry.status}) · ${res.entry.capturedAt}`);
+        }
       } else if (command === 'add') {
         const factPatch = await parseFactJson(values['fact-json']);
         const entry = await addGrowthEntry({
@@ -353,6 +545,9 @@ if (isMain) {
           source: values.source,
           excerpt: values.excerpt,
           factPatch,
+          project: values.project,
+          harness: values.harness,
+          model: values.model,
           force: values.force,
           ifAbsent: values['if-absent'],
           skipIfPaused: values['skip-if-paused'],
@@ -364,17 +559,20 @@ if (isMain) {
         }
       } else if (command === 'list') {
         const items = await listGrowthEntries({ inboxPath, status: values.status });
-        if (!items.length) console.log('暂无收录条目。');
+        if (!items.length) console.log('暂无演化记录。');
         for (const item of items) {
-          console.log(`[${item.status}] ${item.id} · ${item.capturedAt} · ${item.source} — ${item.excerpt}`);
+          const prov = item.provenance
+            ? ` [${[item.provenance.project, item.provenance.harness, item.provenance.model].filter(Boolean).join(' / ')}]`
+            : '';
+          console.log(`[${item.status}] ${item.id} · ${item.capturedAt}${prov} · ${item.source} — ${item.excerpt}`);
         }
       } else if (command === 'merge') {
         const factPatch = await parseFactJson(values['fact-json']);
         const res = await mergeGrowthEntry({ inboxPath, profilePath, id: values.id, factPatch, force: values.force });
         console.log(`已合并  ${res.entry.id} -> ${profilePath} (factId=${res.mergedFactId})`);
       } else if (command === 'revert') {
-        const removed = await revertGrowthEntry({ inboxPath, profilePath, id: values.id });
-        console.log(`已撤销  ${removed.id} (原状态=${removed.status})`);
+        const removed = await revertGrowthEntry({ inboxPath, profilePath, id: values.id, last: values.last });
+        console.log(`已回退  ${removed.id} (原状态=${removed.status})`);
       } else if (command === 'reject') {
         const entry = await rejectGrowthEntry({ inboxPath, id: values.id });
         console.log(`已否决  ${entry.id}`);

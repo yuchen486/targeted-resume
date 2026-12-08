@@ -30,6 +30,9 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
+      - name: Verify sub-workspace INDEX.md sync
+        run: node scripts/sync-indexes.mjs --check
+
       - name: Ensure cross-platform open-source fonts
         run: node scripts/ensure-fonts.mjs
 

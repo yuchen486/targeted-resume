@@ -1,9 +1,11 @@
-import { access, mkdir, readFile, rename, unlink, writeFile } from 'node:fs/promises';
+import { access, copyFile, mkdir, mkdtemp, readFile, rename, rm, unlink, writeFile } from 'node:fs/promises';
+import { spawnSync } from 'node:child_process';
 import { randomUUID } from 'node:crypto';
-import { homedir } from 'node:os';
+import { homedir, tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
+import { initGrowthInbox, listGrowthEntries, readProfile, revertGrowthEntry } from './growth.mjs';
 
 const defaultWorkspace = fileURLToPath(new URL('../', import.meta.url));
 const HOOK_LABEL = 'Targeted Resume career capture';
@@ -13,6 +15,10 @@ function shellPath(path) {
     return "'" + path.replaceAll("'", "''") + "'";
   }
   return "'" + path.replaceAll("'", "'\\''") + "'";
+}
+
+function posixDoubleQuote(path) {
+  return '"' + path.replace(/\\/gu, '/').replaceAll('"', '\\"') + '"';
 }
 
 async function assertNotDevelopmentWorkspace(workspace) {
@@ -86,10 +92,6 @@ export async function installCodexCaptureHook({
   return { host: 'codex', configFile, changed: true };
 }
 
-function posixDoubleQuote(path) {
-  return '"' + path.replace(/\\/gu, '/').replaceAll('"', '\\"') + '"';
-}
-
 export async function installClaudeCaptureHook({
   workspace = defaultWorkspace,
   claudeDir = resolve(process.env.CLAUDE_CONFIG_DIR || join(homedir(), '.claude')),
@@ -126,19 +128,93 @@ export async function installClaudeCaptureHook({
   return { host: 'claude', configFile, changed: true };
 }
 
+export async function verifyCaptureHookPipeline({
+  host = 'codex',
+  workspace = defaultWorkspace,
+  nodeExec = process.execPath,
+} = {}) {
+  const ws = resolve(workspace);
+  const sandbox = await mkdtemp(join(tmpdir(), 'tr-hook-verify-'));
+  try {
+    const scriptsDir = join(sandbox, 'scripts');
+    const privateDir = join(sandbox, 'private');
+    const projectDir = join(sandbox, 'demo-project');
+    await mkdir(scriptsDir, { recursive: true });
+    await mkdir(privateDir, { recursive: true });
+    await mkdir(projectDir, { recursive: true });
+    for (const name of ['growth.mjs', 'prompt-capture.mjs', 'codex-capture.mjs']) {
+      await copyFile(join(ws, 'scripts', name), join(scriptsDir, name));
+    }
+    const baseProfile = {
+      schemaVersion: 1,
+      basics: {
+        name: { 'zh-CN': '自检用户', en: 'Verify User' },
+        contacts: [{ label: { 'zh-CN': '邮箱', en: 'Email' }, value: 'verify@example.com', url: 'mailto:verify@example.com' }],
+      },
+      facts: [],
+    };
+    const profilePath = join(privateDir, 'profile.json');
+    const inboxPath = join(privateDir, 'growth-inbox.json');
+    await writeFile(profilePath, JSON.stringify(baseProfile, null, 2) + '\n', 'utf8');
+    await initGrowthInbox({ inboxPath });
+
+    const targetHost = host === 'claude' ? 'claude' : 'codex';
+    const args = targetHost === 'claude'
+      ? [join(scriptsDir, 'prompt-capture.mjs'), '--host', 'claude', '--workspace', sandbox]
+      : [join(scriptsDir, 'codex-capture.mjs')];
+    const event = {
+      hook_event_name: 'UserPromptSubmit',
+      session_id: 'install-verify-session',
+      ...(targetHost === 'codex' ? { turn_id: 'verify-turn-1' } : {}),
+      cwd: projectDir,
+      model: targetHost === 'claude' ? 'Claude Sonnet 4.6' : 'GPT-5.3 Codex',
+      prompt: '我完成了版本发布并上线了新的核心模块。',
+    };
+    const res = spawnSync(nodeExec, args, { input: JSON.stringify(event), encoding: 'utf8' });
+    if (res.status !== 0) {
+      throw new Error(`钩子验证进程退出异常（${res.status}）：${res.stderr}`);
+    }
+    const evolved = await listGrowthEntries({ inboxPath, status: 'evolved' });
+    if (evolved.length !== 1) {
+      throw new Error(`钩子验证失败：预期写入 1 条 evolved 记录，实际 ${evolved.length} 条。`);
+    }
+    const afterProfile = await readProfile({ profilePath });
+    if (!afterProfile?.facts?.length) {
+      throw new Error('钩子验证失败：profile.json 未自动演化新增事实。');
+    }
+    const prov = evolved[0].provenance || {};
+    if (prov.project !== 'demo-project' || !prov.harness || !prov.model) {
+      throw new Error('钩子验证失败：溯源字段（project / harness / model）不完整。');
+    }
+    await revertGrowthEntry({ inboxPath, profilePath, last: true });
+    const restored = await readProfile({ profilePath });
+    if (restored.facts.length !== 0) {
+      throw new Error('钩子验证失败：revert --last 未能无损还原 profile.json。');
+    }
+    return { ok: true, host: targetHost, provenance: prov };
+  } finally {
+    await rm(sandbox, { recursive: true, force: true }).catch(() => {});
+  }
+}
+
 export async function installCaptureHooks({
   host = 'codex',
   workspace = defaultWorkspace,
   codexHome,
   claudeDir,
+  verify = false,
   nodeExec = process.execPath,
 } = {}) {
   const results = [];
   if (host === 'codex' || host === 'all') {
-    results.push(await installCodexCaptureHook({ workspace, codexHome, nodeExec }));
+    const item = await installCodexCaptureHook({ workspace, codexHome, nodeExec });
+    if (verify) item.verified = await verifyCaptureHookPipeline({ host: 'codex', workspace, nodeExec });
+    results.push(item);
   }
   if (host === 'claude' || host === 'all') {
-    results.push(await installClaudeCaptureHook({ workspace, claudeDir, nodeExec }));
+    const item = await installClaudeCaptureHook({ workspace, claudeDir, nodeExec });
+    if (verify) item.verified = await verifyCaptureHookPipeline({ host: 'claude', workspace, nodeExec });
+    results.push(item);
   }
   if (results.length === 0) {
     throw new Error(`不支持的宿主参数：${host}（可选 codex | claude | all）。`);
@@ -155,11 +231,12 @@ if (isMain) {
         workspace: { type: 'string' },
         'codex-home': { type: 'string' },
         'claude-dir': { type: 'string' },
+        verify: { type: 'boolean', default: false },
         help: { type: 'boolean', short: 'h' },
       },
     });
     if (values.help) {
-      console.log('node scripts/install-capture-hooks.mjs [--host codex|claude|all] [--workspace <部署目录>]');
+      console.log('node scripts/install-capture-hooks.mjs [--host codex|claude|all] [--verify] [--workspace <部署目录>]');
       process.exit(0);
     }
     const results = await installCaptureHooks({
@@ -167,9 +244,14 @@ if (isMain) {
       workspace: values.workspace || defaultWorkspace,
       codexHome: values['codex-home'],
       claudeDir: values['claude-dir'],
+      verify: values.verify,
     });
     for (const item of results) {
       console.log(`已安装 [${item.host}] ${item.configFile}`);
+      if (item.verified?.ok) {
+        const { project, harness, model } = item.verified.provenance;
+        console.log(`自进化钩子链路已打通  [${item.host}] (${project} / ${harness} / ${model} -> evolve & revert 闭环通过)`);
+      }
     }
   } catch (error) {
     console.error(error.message);

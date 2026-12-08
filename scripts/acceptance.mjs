@@ -15,8 +15,11 @@ import { auditRoleDifferentiation, auditVariantCopy } from './audit-copy.mjs';
 import { detectAndMountAgents, inspectMountedAgents, renderForwardingSkill } from './link-agents.mjs';
 import { extractInstallPrompts, renderLandingPage } from './landing-page.mjs';
 import { startAgentServer } from './agent-server.mjs';
+import { syncAllIndexes } from './sync-indexes.mjs';
+import { verifyCaptureHookPipeline } from './install-capture-hooks.mjs';
 import {
   addGrowthEntry,
+  evolveGrowthEntry,
   formatLocalDate,
   getGrowthStatus,
   initGrowthInbox,
@@ -328,6 +331,31 @@ assert.equal((await getGrowthStatus({ workspace: growthDir, inboxPath: growthInb
 await revertGrowthEntry({ inboxPath: growthInboxPath, profilePath: growthProfilePath, id: 'oss-release' });
 assert.ok(!(await readJson(growthProfilePath)).facts.some(({ id }) => id === 'oss-release'));
 
+// Direct self-evolution with full provenance (project, harness, model) and revert --last.
+const evolvedRes = await evolveGrowthEntry({
+  inboxPath: growthInboxPath,
+  profilePath: growthProfilePath,
+  id: 'direct-evolve-check',
+  project: 'targeted-resume',
+  harness: 'Google Antigravity',
+  model: 'Gemini 4 Neon (High)',
+  source: 'acceptance://direct-evolve',
+  excerpt: '直接自进化写入并记录完整来源元数据。',
+});
+assert.equal(evolvedRes.evolved, true);
+assert.equal(evolvedRes.entry.status, 'evolved');
+assert.equal(evolvedRes.entry.provenance.project, 'targeted-resume');
+assert.equal(evolvedRes.entry.provenance.harness, 'Google Antigravity');
+assert.equal(evolvedRes.entry.provenance.model, 'Gemini 4 Neon (High)');
+const evolvedProfile = await readJson(growthProfilePath);
+const evolvedFact = evolvedProfile.facts.find(({ id }) => id === evolvedRes.mergedFactId);
+assert.ok(evolvedFact, '直接进化应立即写入 profile.json。');
+assert.equal(evolvedFact.provenance.harness, 'Google Antigravity');
+assert.equal(evolvedFact.provenance.model, 'Gemini 4 Neon (High)');
+assert.ok(evolvedFact.details.some((d) => d.id === 'detail-direct-evolve-check' && d.provenance.project === 'targeted-resume'));
+await revertGrowthEntry({ inboxPath: growthInboxPath, profilePath: growthProfilePath, last: true });
+assert.deepEqual(await readJson(growthProfilePath), profile, 'revert --last 应无损恢复 profile.json。');
+
 // Concurrent atomic writes under file lock.
 await Promise.all(
   Array.from({ length: 8 }, (_, idx) =>
@@ -446,14 +474,21 @@ const installedClaude = await readJson(claudeConfig);
 assert.equal(installedClaude.theme, 'dark');
 assert.equal(installedClaude.hooks.UserPromptSubmit.length, 2);
 
+// First-install --verify sandbox round-trip.
+const verifyCodex = await verifyCaptureHookPipeline({ workspace: captureWs, host: 'codex' });
+assert.equal(verifyCodex.ok, true);
+assert.equal(verifyCodex.host, 'codex');
+assert.equal(verifyCodex.provenance.harness, 'OpenAI Codex');
+
 await writeFile(join(capturePrivate, 'profile.json'), JSON.stringify(profile));
 await initGrowthInbox({ inboxPath: captureInbox });
 await writeFile(deliverable, 'Fixture report');
 const completedPrompt = '我完成了版本验收并整理了回归报告，文件在 ' + JSON.stringify(deliverable.replaceAll('\\', '/')) + '。';
-const publicUrlPrompt = '顺便同步一下，我刚发布了新版本 https://github.com/yuchen486/targeted-resume/releases/tag/v1.3.1 。';
-function testCapture(prompt, turn_id = 'qa-turn-1') {
+const publicUrlPrompt = '顺便同步一下，我刚发布了新版本 https://github.com/yuchen486/targeted-resume/releases/tag/v2.0.0 。';
+const workspaceOnlyPrompt = '我刚把本项目的核心调度延迟优化了 42% 并正式发布上线。';
+function testCapture(prompt, turn_id = 'qa-turn-1', extraEvent = {}) {
   const result = spawnSync(process.execPath, [join(captureScripts, 'codex-capture.mjs')], {
-    input: JSON.stringify({ hook_event_name: 'UserPromptSubmit', session_id: 'qa-session', turn_id, prompt }),
+    input: JSON.stringify({ hook_event_name: 'UserPromptSubmit', session_id: 'qa-session', turn_id, prompt, ...extraEvent }),
     encoding: 'utf8',
   });
   assert.equal(result.status, 0, result.stderr);
@@ -472,29 +507,43 @@ for (const input of [
   '我完成了联调，链接在 https://chatgpt.com/dots/private-chat-id 。',
   '我完成了部署，链接在 https://127.0.0.1/report.html 。',
   '我完成了导出，链接在 https://example.org/doc?token=secret123 。',
-]) testCapture(input);
+]) testCapture(input, 'qa-neg', { cwd: captureWs });
 assert.equal((await listGrowthEntries({ inboxPath: captureInbox })).length, 0);
-testCapture(completedPrompt);
-testCapture(completedPrompt, 'qa-turn-2');
-testCapture(publicUrlPrompt, 'qa-turn-3');
+testCapture(completedPrompt, 'qa-turn-1', { cwd: captureWs, model: 'GPT-5 Codex' });
+testCapture(completedPrompt, 'qa-turn-2', { cwd: captureWs, model: 'GPT-5 Codex' });
+testCapture(publicUrlPrompt, 'qa-turn-3', { cwd: captureWs, model: 'GPT-5 Codex' });
+testCapture(workspaceOnlyPrompt, 'qa-turn-4', { cwd: captureWs, model: 'GPT-5 Codex' });
 const claudeCapture = spawnSync(process.execPath, [join(captureScripts, 'prompt-capture.mjs'), '--host', 'claude', '--workspace', captureWs], {
   input: JSON.stringify({
     hook_event_name: 'UserPromptSubmit',
     session_id: 'claude-session-1',
+    cwd: captureWs,
+    model: 'Claude Sonnet 4.5',
     prompt: 'Update: I just merged the PR https://github.com/yuchen486/targeted-resume/pull/99',
   }),
   encoding: 'utf8',
 });
 assert.equal(claudeCapture.status, 0, claudeCapture.stderr);
-const captured = await listGrowthEntries({ inboxPath: captureInbox, status: 'pending' });
-assert.equal(captured.length, 3);
+const captured = await listGrowthEntries({ inboxPath: captureInbox, status: 'evolved' });
+assert.equal(captured.length, 4);
 assert.equal(captured[0].capturedAt, formatLocalDate());
 assert.match(captured[0].source, /qa-session.*qa-turn-1/u);
 assert.ok(captured[0].source.endsWith(deliverable));
-assert.ok(captured[1].source.includes('https://github.com/yuchen486/targeted-resume/releases/tag/v1.3.1'));
-assert.ok(captured[2].id.startsWith('claude-') && captured[2].source.includes('Claude Code 会话 claude-session-1'));
-assert.deepEqual(await readJson(join(capturePrivate, 'profile.json')), profile);
-console.log('通过  Codex / Claude Code 对话自动收录、公开链接证据、本地日期、过滤去重及安装幂等');
+assert.equal(captured[0].provenance.harness, 'OpenAI Codex');
+assert.equal(captured[0].provenance.model, 'GPT-5 Codex');
+assert.ok(captured[1].source.includes('https://github.com/yuchen486/targeted-resume/releases/tag/v2.0.0'));
+assert.ok(captured[2].source.includes('工作区'), '活跃项目工作区上下文应可触发自进化收录。');
+assert.ok(captured[3].id.startsWith('claude-') && captured[3].provenance.harness === 'Claude Code' && captured[3].provenance.model === 'Claude Sonnet 4.5');
+const evolvedHookProfile = await readJson(join(capturePrivate, 'profile.json'));
+const evolvedDetailsCount = evolvedHookProfile.facts
+  .filter((f) => f.id.startsWith('auto-'))
+  .reduce((sum, f) => sum + (f.details?.length ?? 0), 0);
+assert.equal(evolvedDetailsCount, 4, '4 条合格日常成果应直接进化写入 profile.json。');
+for (let i = 0; i < 4; i += 1) {
+  await revertGrowthEntry({ inboxPath: captureInbox, profilePath: join(capturePrivate, 'profile.json'), last: true });
+}
+assert.deepEqual(await readJson(join(capturePrivate, 'profile.json')), profile, '连续 revert --last 后应完整恢复原始 profile.json。');
+console.log('通过  Codex / Claude Code 直接自进化、项目上下文捕获、来源元数据、--verify 演练与一键回退');
 
 // Long-lived Agent Server: REST + OpenAPI 3.1 + Streamable HTTP MCP + prompts + redacted audit log + HMAC URLs.
 const serverWs = join(runtimeFixtures, 'server-ws');
@@ -666,6 +715,40 @@ try {
   assert.ok(pendingGrowth.some((entry) => entry.id === 'mcp-acceptance-milestone'
     && entry.source === 'fixture://mcp-acceptance'));
 
+  // MCP direct self-evolution + provenance + revert(last: true).
+  const mcpEvolve = await postMcp({
+    id: 45,
+    method: 'tools/call',
+    params: {
+      name: 'growth_manage',
+      arguments: {
+        action: 'evolve',
+        id: 'mcp-evolve-milestone',
+        project: 'targeted-resume',
+        harness: 'ChatGPT Dots',
+        model: 'GPT-5',
+        source: 'fixture://mcp-evolve',
+        excerpt: 'Completed MCP self-evolution pipeline.',
+        ifAbsent: true,
+        skipIfPaused: true,
+      },
+    },
+  });
+  const mcpEvolveData = (await mcpEvolve.json()).result.structuredContent;
+  assert.equal(mcpEvolveData.ok, true);
+  assert.equal(mcpEvolveData.evolved, true);
+  assert.equal(mcpEvolveData.entry.provenance.harness, 'ChatGPT Dots');
+  const mcpEvolvedProfile = await readJson(join(serverWs, 'private', 'profile.json'));
+  const mcpEvolvedFact = mcpEvolvedProfile.facts.find((f) => f.id === mcpEvolveData.mergedFactId);
+  assert.ok(mcpEvolvedFact && mcpEvolvedFact.details.some((d) => d.id === 'detail-mcp-evolve-milestone'));
+  const mcpRevertLast = await postMcp({
+    id: 46,
+    method: 'tools/call',
+    params: { name: 'growth_manage', arguments: { action: 'revert', last: true } },
+  });
+  assert.equal((await mcpRevertLast.json()).result.structuredContent.ok, true);
+  assert.ok(!(await readJson(join(serverWs, 'private', 'profile.json'))).facts.some((f) => f.id === mcpEvolveData.mergedFactId));
+
   const auditRaw = await readFile(auditLogPath, 'utf8');
   const auditRows = auditRaw.trim().split('\n').map((line) => JSON.parse(line));
   assert.ok(auditRows.some((row) => row.toolName === 'growth_manage' && row.entryId === 'mcp-acceptance-milestone' && row.ok === true));
@@ -735,9 +818,30 @@ const landingPreviewHtml = renderLandingPage({
 for (const token of ['Targeted Resume', 'yuchen486', 'yuxuan6426', 'Monica-423', 'previews/yuxuan-miao-zh-CN.png', 'sample-resume.html']) {
   assert.ok(landingPreviewHtml.includes(token), `产品页 HTML 应包含关键元素：${token}`);
 }
+for (const internalNoise of ['29 checks', 'mcp-audit.jsonl', 'JSON v1', 'AUDIT GATE', '&lt;= 12 lines', '<= 12 lines']) {
+  assert.ok(!landingPreviewHtml.includes(internalNoise), `产品页面向用户不应堆砌内部工程术语：${internalNoise}`);
+}
 const inlineScriptMatch = /<script>([\s\S]*?)<\/script>/u.exec(landingPreviewHtml);
 assert.ok(inlineScriptMatch, '产品页应包含内联交互脚本。');
 assert.doesNotThrow(() => new Function(inlineScriptMatch[1]), '产品页内联交互脚本必须通过语法解析。');
+
+// Sub-workspace INDEX.md zero-drift check, lean root SKILL.md, and ChatGPT/Codex anti-defensive adapter check.
+const indexSyncReport = await syncAllIndexes({ root, check: true });
+assert.equal(indexSyncReport.drifted.length, 0, `子工作区 INDEX.md 存在漂移，请运行 node scripts/sync-indexes.mjs：${indexSyncReport.drifted.join(', ')}`);
+const rootSkillLines = (await readFile(join(root, 'skills', 'targeted-resume', 'SKILL.md'), 'utf8')).trimEnd().split(/\r?\n/u);
+assert.ok(rootSkillLines.length <= 35, `主 SKILL.md 应保持轻盈（<= 35 行），实际 ${rootSkillLines.length} 行。`);
+for (const wsIndex of [
+  'workspaces/profile-core/INDEX.md',
+  'workspaces/tailor-export/INDEX.md',
+  'workspaces/self-evolution/INDEX.md',
+  'workspaces/multi-agent/INDEX.md',
+  'workspaces/host-adapters/INDEX.md',
+]) {
+  assert.ok(rootSkillLines.some((line) => line.includes(wsIndex)), `主 SKILL.md 应路由至子工作区索引：${wsIndex}`);
+}
+const chatgptAdapterRaw = await readFile(join(root, 'skills', 'targeted-resume', 'workspaces', 'host-adapters', 'chatgpt-codex.md'), 'utf8');
+assert.match(chatgptAdapterRaw, /no-negative-echo/u, 'ChatGPT/Codex 调校文档应强制联动 no-negative-echo。');
+assert.match(chatgptAdapterRaw, /SHA-256|Get-FileHash/u, 'ChatGPT/Codex 调校文档应明确禁止日常无意义刷哈希。');
 
 // Active public & AI-readable docs clean-room check: canonical display name and zero legacy numbering/alias.
 const activePublicDocs = [
@@ -772,7 +876,7 @@ for (const relFile of deliveryManifest.files) {
 const openaiYaml = await readFile(join(root, 'skills', 'targeted-resume', 'agents', 'openai.yaml'), 'utf8');
 assert.match(openaiYaml, /allow_implicit_invocation:\s*true/u);
 const llmsTxt = await readFile(join(root, 'llms.txt'), 'utf8');
-for (const expectedLink of ['SKILL.md', 'INSTALL_PROMPT.md', 'AGENTS.md', 'schema.md', 'codex-math-tutor', 'yuxuan-miao', 'docs/field-testing', 'docs/codex-automatic-capture']) {
+for (const expectedLink of ['SKILL.md', 'INSTALL_PROMPT.md', 'AGENTS.md', 'workspaces/profile-core/INDEX.md', 'workspaces/host-adapters/INDEX.md', 'codex-math-tutor', 'yuxuan-miao', 'docs/codex-automatic-capture.md']) {
   assert.ok(llmsTxt.includes(expectedLink), `llms.txt 缺少关键入口引用：${expectedLink}`);
 }
 const extractCodeBlocks = (md) => [...md.matchAll(/```text\r?\n([\s\S]*?)```/gu)].map((m) => m[1].replace(/\r\n/gu, '\n').trim());
@@ -859,6 +963,7 @@ const report = {
     contactAndVerbatimAudit: true,
     factGroundedEntryOverrides: true,
     growthCliLifecycle: true,
+    directSelfEvolutionAndProvenance: true,
     concurrentAtomicGrowthLock: true,
     multiAgentHarnessLinker: true,
     developmentDeploymentBoundary: true,
@@ -866,6 +971,9 @@ const report = {
     localDateAndMultiHostHooks: true,
     agentServerRestOpenApiAndMcp: true,
     mcpPromptsInstructionsAndAuditLog: true,
+    subWorkspaceIndexesZeroDrift: true,
+    chatgptCodexHostAdapter: true,
+    userValueLandingPage: true,
     repoDocsCleanRoomAudit: true,
     agentEntrypointsAndPromptParity: true,
     hanFontPriorityFallback: hasWindowsSimsun ? true : 'skipped-no-windows-cjk-fonts',

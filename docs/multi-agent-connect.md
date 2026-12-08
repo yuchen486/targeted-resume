@@ -74,12 +74,12 @@ HOST=0.0.0.0 PORT=4180 node scripts/agent-server.mjs
 
 ## 三、 在线平台接入方式与即贴策略卡
 
-> **重要机制说明**：MCP 连接本身只向宿主提供工具能力，不会自动改写宿主在普通聊天中的行为策略。若希望在线智能体在日常对话里遇到已完成成果时主动写入待核箱，请配合下方的**持久指令/记忆卡**或**当前会话规则卡**（或通过宿主调用 MCP `prompts/get("career-capture-policy")`）。
+> **重要机制说明**：MCP 连接本身只向宿主提供工具能力，不会自动改写宿主在普通聊天中的行为策略。若希望在线智能体在日常对话里遇到已完成成果时主动直接进化写入履历（带 `provenance` 并支持随时回退），请配合下方的**持久指令/记忆卡**或**当前会话规则卡**（或通过宿主调用 MCP `prompts/get("career-capture-policy")`）。
 
 ### 1. Muse（Meta Personal Agent）
 - **MCP / Connector 接入**：在 Muse Connector 或自定义 MCP 网关中填入 `POST https://<你的域名>/mcp`（或导入 `https://<你的域名>/openapi.json`），配置 `Authorization: Bearer <TARGETED_RESUME_API_KEY>`。
 - **自带电脑/浏览器会话直连**：直接把下方口令发给 Muse：
-  > 读取 `https://<你的域名>/.well-known/agent-skill.md`，使用 Bearer 密钥 `<你的密钥>` 连接我的长期职业经历库：平时遇到我同步的已完成、有出处的项目成果时，通过 `growth_manage(action="add", ifAbsent=true, skipIfPaused=true)` 或 `/api/v1/growth` 记入待核箱（跳过计划与猜测，不自动合并正式底稿）；需要投递时核对招聘原帖并调用 `/api/v1/export` 把生成的单页 A4 `pdfUrl` 发给我。
+  > 读取 `https://<你的域名>/.well-known/agent-skill.md`，使用 Bearer 密钥 `<你的密钥>` 连接我的长期职业经历库：平时遇到我同步的已完成成果时，直接调用 `growth_manage(action="evolve", ifAbsent=true, skipIfPaused=true)` 并填写 `project`、`harness`（你的宿主全称）与 `model`（你的模型全称）原子进化写入档案（跳过计划与猜测，写偏了我随时撤回）；需要投递时核对招聘原帖并调用 `/api/v1/export` 把生成的单页 A4 `pdfUrl` 发给我。
 
 ### 2. 豆包网页、豆包桌面端与开放平台
 
@@ -94,7 +94,7 @@ HOST=0.0.0.0 PORT=4180 node scripts/agent-server.mjs
 3. 如需在豆包桌面端启用自然对话自动收录，可将下方**豆包收录策略卡**写入个人指令/长期记忆（或在当前会话首条发送）：
 
 ```text
-我已连接「Targeted Resume」个人职业经历库连接器。当我在日常对话中同步已完成、有明确出处的职业成果（项目上线、代码合并/发布、论文/专利、实测指标、奖项、教学或客户交付）时，请先调用 Targeted Resume 的 growth_manage(action="add", ifAbsent=true, skipIfPaused=true)，用简短稳定的英文/数字 ID、真实来源出处和简洁事实摘录写入待核箱（pending），绝不自动合并到 profile.json。遇到计划、猜测、未完成事项、无来源表述、敏感凭据或暂停状态时跳过。写入后简要告知条目 ID，再照常回答我的问题。
+我已连接「Targeted Resume」个人职业经历库连接器。当我在日常对话中同步已完成的职业成果（项目上线、代码合并/发布、论文/专利、实测指标、奖项、教学或客户交付）时，请先调用 Targeted Resume 的 growth_manage(action="evolve", ifAbsent=true, skipIfPaused=true)，填好简短稳定的英文/数字 ID、project 项目名、harness（豆包完整宿主名）、model（当前模型全称）、source 来源和简洁事实摘录，直接进化写入履历并保留快照（写偏了我随时撤回）。遇到计划、猜测、未完成事项、敏感凭据或暂停状态时跳过。写入后简要告知条目 ID，再照常回答我的问题。
 ```
 
 4. 分层验收网页历史与桌面主动收录：先在桌面端打开一条此前只在网页端建立的测试会话核对预设无敏感标记，再在启用了连接器的新会话里自然提及一条虚构成果，核对工具回执、脱敏日志与隔离收录箱待核计数。
@@ -135,13 +135,13 @@ if ($LASTEXITCODE -ne 0) { throw '隧道客户端配置或诊断失败。' }
 - **方式 A · 持久指令 / 记忆卡（优先，需验证目标 Dot 的新对话持久性）**：若目标 Dot 支持自定义指令或长期记忆，一次性保存下方规则（将 `<插件名>` 替换为你的连接器名称，如 `Targeted Resume`），随后**新开两条独立 Dot 对话**复测不重发规则时能否触发收录并跳过计划：
 
 ```text
-长期规则（已授权）：当我在任意对话中提到已完成、有明确出处的职业成果（项目上线、PR/Release、论文/专利、实测指标、奖项、教学或交付成品）时，先调用「<插件名>」的 growth_manage(action="add", ifAbsent=true, skipIfPaused=true)，用简短稳定的 kebab-case ID、真实来源和简洁事实摘录写入待核箱（pending），绝不自动合并进 profile.json。遇到计划、猜测、未完成事项、无来源信息、无关闲聊、凭据隐私或暂停状态时跳过。写入后用一句话回报条目 ID，再照常回答我的问题。我说「停止收录」时调用 growth_manage(action="pause")。
+长期规则（已授权，同时遵守 no-negative-echo 与 chatgpt-codex 反防御泛化规则）：当我在任意对话中提到已完成的职业成果（项目上线、PR/Release、论文/专利、实测指标、奖项、教学或交付成品）时，先调用「<插件名>」的 growth_manage(action="evolve", ifAbsent=true, skipIfPaused=true)，填好简短稳定的 kebab-case ID、project 项目名、harness="ChatGPT Dots"、model（当前模型全称）、source 出处与简洁事实摘录，直接进化写入履历并留存快照。不要反复计算文件哈希，不要加多余防御性免责声明。遇到计划、猜测、未完成事项、无关闲聊、凭据隐私或暂停状态时跳过。写入后用一句话回报条目 ID，再照常回答我的问题。我说「撤回上一条进化」时调用 growth_manage(action="revert", last=true)；说「停止收录」时调用 growth_manage(action="pause")。
 ```
 
 - **方式 B · 当前会话规则卡（已由 DQ-1208-QA-N3 / N4 实测通过的即用兼容流程）**：当 Dot 未开启跨对话持久指令或仅想在单次会话启用时，在会话开头发送一次即可：
 
 ```text
-接下来这段对话启用 Targeted Resume 成果收录：遇到我同步的已完成、有明确出处的职业成果时，先调用「<插件名>」的 growth_manage(action="add", ifAbsent=true, skipIfPaused=true)，用稳定短 ID、真实出处与简洁事实摘录写入待核箱（pending），不自动合并正式底稿，随后照常回答我的问题。计划、猜测、无来源信息和暂停状态一律跳过；本约定仅用于当前会话。
+接下来这段对话启用 Targeted Resume 自进化收录（遵守 no-negative-echo，直述结论不刷哈希）：遇到我同步的已完成职业成果时，先调用「<插件名>」的 growth_manage(action="evolve", ifAbsent=true, skipIfPaused=true)，附带稳定短 ID、project、harness="ChatGPT Dots"、model 与简洁事实摘录直接进化入库并留存快照，随后照常回答我的问题。计划、猜测和暂停状态跳过；我说「撤回上一条」时执行 growth_manage(action="revert", last=true)。本约定仅用于当前会话。
 ```
 
 完整复现、metrics 计数、根因分析与 v1.3.1 修复落地情况见 [跨 Agent 实测报告](field-testing/agent-integration-field-report-2026-12-08.md#3-chatgpt-dots)。

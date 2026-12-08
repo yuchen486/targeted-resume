@@ -78,3 +78,13 @@ Windows，Node.js `v24.16.0`。
 - 在 `README.md` 去除不稳定第三方 `img.shields.io` 徽章（仅保留 GitHub 原生 CI 徽章与直链导航），正式补齐共同维护者 `Monica-423（何亦婷）`；
 - 新增 `scripts/landing-page.mjs` 并接入 `scripts/build.mjs`，将 GitHub Pages 首页升级为中英双语切换、交互式四段技术链动画、真实高清双岗 A4 对比预览（带点击放大灯箱）与同步自 `INSTALL_PROMPT.md` 的一键复制安装台，原虚构基线样例迁至 `sample-resume.html`；
 - `node scripts/ensure-fonts.mjs`、`node scripts/audit-copy.mjs`、`node scripts/acceptance.mjs`（含产品页、共同维护者与零 `img.shields.io` 校验）、`node scripts/build.mjs`（35 个静态文件，含 5 张高清预览图与 `sample-resume.html`）与 `node scripts/release.mjs`（`v1.3.3` 归档）全部通过，并完成本地浏览器渲染、双语切换、灯箱与交互实检。
+
+## 2026-12-08 v2.0.0 直接自进化、来源追踪、子工作区自动索引与用户价值官网大版本验收
+
+Windows，Node.js `v24.16.0`。
+
+- **直接自进化 + 结构化来源 + 一键回退**：`scripts/growth.mjs` 新增 `evolve`（直接原子进化写入 `private/profile.json` 并在 `private/growth-inbox.json` 留存 `previousSnapshot` 与完整 `provenance`：`project`、`harness` 全称、`model` 全称、`capturedAt`、`source`）与 `revert --last`；`scripts/prompt-capture.mjs` 扩展至真实项目工作区上下文即可触发捕获；`scripts/install-capture-hooks.mjs` 新增 `--verify` 端到端隔离沙箱演练；`scripts/agent-server.mjs` 全面接入 MCP `evolve` / `revert(last: true)` 与来源字段。
+- **轻主干 + 五大子工作区 + 自动维护索引**：主 `skills/targeted-resume/SKILL.md` 精简为 23 行路由，重型规则拆入五大子工作区，旧版 `references/{zh-CN,en}/*.md` 保留兼容转发桩；新增 `scripts/sync-indexes.mjs` 自动同步 8 份 `INDEX.md` 并接入 `build.mjs`、`acceptance.mjs` 与 GitHub Actions CI `--check` 零漂移门禁。
+- **ChatGPT / OpenAI Codex / Dots 专属反防御调校**：新增 `skills/targeted-resume/workspaces/host-adapters/chatgpt-codex.md`，强制联动 `no-negative-echo`、主动语义泛化，并全局禁止日常读写后反复计算 SHA-256 文件哈希。
+- **用户价值导向产品官网**：重写 `scripts/landing-page.mjs`，全面去除内部工程自述与检查计数噪音，以用户价值、四步自然对话体验台、双赛道真实 A4 预览灯箱、跨 AI 助手互通与 30 秒一键安装台为核心呈现。
+- **全量回归与真机浏览器巡检**：通过 `node scripts/sync-indexes.mjs --check`、`node scripts/ensure-fonts.mjs`、`node scripts/audit-copy.mjs`、`node scripts/acceptance.mjs`（33 项核心检查全通）、`node scripts/build.mjs`（35 个静态文件）、`node scripts/release.mjs`（`v2.0.0` 源码/静态 ZIP 与 `SHA256SUMS.txt`）及本地浏览器视觉巡检。

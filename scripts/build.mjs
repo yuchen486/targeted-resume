@@ -4,8 +4,10 @@ import { fileURLToPath } from 'node:url';
 import { exportResume } from './desktop.mjs';
 import { extractInstallPrompts, renderLandingPage } from './landing-page.mjs';
 import { assertPublicTree, readPublicFile, staticFiles, staticInputs, writePublicFile } from './public-files.mjs';
+import { syncAllIndexes } from './sync-indexes.mjs';
 
 const root = await realpath(fileURLToPath(new URL('../', import.meta.url)));
+await syncAllIndexes({ root });
 const dist = join(root, 'dist');
 const cache = join(root, '.cache');
 await mkdir(cache, { recursive: true });

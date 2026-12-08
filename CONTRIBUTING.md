@@ -16,9 +16,10 @@
 
 ## 开发约定
 
-- 事实与岗位版分离：`profile.json` 维护稳定 ID 原子事实，`variant.json` 面向目标岗位重构选材与改写，每条 bullet 回溯 `factId` / `detailId`，并按需覆写有底稿支撑的 `title` / `subtitle` / `badge`（字段规则见 `skills/targeted-resume/references/zh-CN/schema.md`）。
+- 事实与岗位版分离：`profile.json` 维护稳定 ID 原子事实（可带可选 `provenance` 来源对象，绝不渲染到招聘方 PDF），`variant.json` 面向目标岗位重构选材与改写，每条 bullet 回溯 `factId` / `detailId`，并按需覆写有底稿支撑的 `title` / `subtitle` / `badge`（字段规则见 `skills/targeted-resume/workspaces/profile-core/schema.md`）。
+- 轻主干 + 分域子工作区 + 自动索引：重型规则按域拆分在 `skills/targeted-resume/workspaces/` 五大子工作区。任何时候新增、重命名或修改文件，必须运行 `node scripts/sync-indexes.mjs` 刷新全部 `INDEX.md`。
 - 版式规格固定为 `mono-highlight-a4`：A4 纵向单页、纯黑白、按平台优先级嵌入字体子集（中文微软雅黑 → 宋体+黑体 → SIL OFL Noto Sans CJK SC；西文 Times New Roman → Liberation Serif）。
-- 改动代码、数据契约、Agent 入口（`README.md`、`INSTALL_PROMPT.md`、`llms.txt`、`skills/targeted-resume/delivery.json`）或样例后，必须通过 `node scripts/audit-copy.mjs`、`node scripts/acceptance.mjs` 与 `node scripts/build.mjs`；新增公开打包文件须登记到 `scripts/public-files.mjs`。
+- 改动代码、数据契约、Agent 入口（`README.md`、`INSTALL_PROMPT.md`、`llms.txt`、`skills/targeted-resume/delivery.json`）或样例后，必须通过 `node scripts/sync-indexes.mjs --check`、`node scripts/audit-copy.mjs`、`node scripts/acceptance.mjs` 与 `node scripts/build.mjs`；新增公开打包文件须登记到 `scripts/public-files.mjs`。
 - 依赖安装在工作区虚拟环境（优先 Conda，`environment.yml`）与本地 `.cache/`。
 
 ## 分支维护与发布晋级（GitFlow 三分支）
@@ -37,6 +38,6 @@
 ## 提交流程
 
 1. 从 `develop` 切出功能或修复分支（如 `feat/...`、`fix/...`），保持改动清晰可回退。
-2. 运行 `node scripts/ensure-fonts.mjs`、`node scripts/audit-copy.mjs`、`node scripts/acceptance.mjs` 与 `node scripts/build.mjs`，确认全部通过。
+2. 运行 `node scripts/sync-indexes.mjs --check`、`node scripts/ensure-fonts.mjs`、`node scripts/audit-copy.mjs`、`node scripts/acceptance.mjs` 与 `node scripts/build.mjs`，确认全部通过。
 3. 同步更新受影响的文档、技能 references 与 `VERIFICATION.md`。
 4. 提交 PR 至 `develop`；需要集成测试时由 `develop` 推进至 `staging`；确认无阻塞问题后由 `staging` 合并至 `main` 并打版本 Tag 发布。

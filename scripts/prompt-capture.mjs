@@ -1,15 +1,16 @@
 import { createHash } from 'node:crypto';
 import { stat } from 'node:fs/promises';
-import { isAbsolute, join, normalize, resolve } from 'node:path';
+import { homedir } from 'node:os';
+import { basename, dirname, isAbsolute, join, normalize, resolve } from 'node:path';
 import { stdin } from 'node:process';
 import { text } from 'node:stream/consumers';
 import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
-import { addGrowthEntry, getGrowthStatus } from './growth.mjs';
+import { evolveGrowthEntry, getGrowthStatus } from './growth.mjs';
 
 const defaultWorkspace = fileURLToPath(new URL('../', import.meta.url));
 
-const COMPLETED_STATEMENT = /(?:^|[，,：:；;。\r\n]\s*)(?:(?:今天|昨天|刚才|刚刚|上周|这周|这个月|顺便同步(?:一下)?|同步一下|汇报一下|记录一下|Update|FYI|Quick update)\s*[，,：:]?\s*)?(?:我(?:自己|亲自|已经|刚刚|刚)?(?:完成了|交付了|发布了|上线了|提交了|合入了|合并了|实现了|修复了|验证了|写完了|做完了|整理好了|通过了|拿到了|获得了|录用了)|I\s+(?:(?:just|already)\s+|have\s+)?(?:finished|completed|delivered|released|published|shipped|submitted|merged|implemented|fixed|validated|wrote|earned)\b)/iu;
+const COMPLETED_STATEMENT = /(?:^|[，,：:；;。\r\n]\s*)(?:(?:今天|昨天|刚才|刚刚|上周|这周|这个月|顺便同步(?:一下)?|同步一下|汇报一下|记录一下|Update|FYI|Quick update)\s*[，,：:]?\s*)?(?:我(?:自己|亲自|已经|刚刚|刚)?(?:把[^，,。！？!?；;\r\n]{1,48})?(?:完成了|交付了|发布了|上线了|提交了|合入了|合并了|实现了|修复了|验证了|写完了|做完了|整理好了|通过了|拿到了|获得了|录用了|压到了|压低了|降到了|降低了|提升了|优化了|重构了|跑通了|部署了)|I\s+(?:(?:just|already)\s+|have\s+)?(?:finished|completed|delivered|released|published|shipped|submitted|merged|implemented|fixed|validated|wrote|earned|cut|reduced|improved|optimized|deployed)\b)/iu;
 
 const UNCERTAIN_OR_PRIVATE = /(?:假设|假如|如果|示例|模拟数据|测试样例|占位|还没|未完成|准备去|打算|计划要|待完成|身份证|密码|口令|私钥|验证码|手机号|银行卡|access[ _-]?token|api[ _-]?key|password|private key|credit card|synthetic|hypothetical|\bpretend\b|\bsuppose\b|\bexample\b|\bfictional\b|\bgoing to\b|\bplan to\b|\bnot yet\b|\?|？|[\w.+-]+@[\w.-]+\.[a-z]{2,})/iu;
 
@@ -82,14 +83,63 @@ export function findPublicUrl(message) {
   return null;
 }
 
-export async function extractVerifiableEvidence(message) {
+function hasExplicitReference(message) {
+  return PATH_PATTERN.test(message) || URL_PATTERN.test(message);
+}
+
+async function resolveProjectCwd(rawCwd) {
+  if (!rawCwd || typeof rawCwd !== 'string' || !isAbsolute(rawCwd)) return null;
+  const resolved = resolve(rawCwd);
+  const home = resolve(homedir());
+  if (resolved === home || resolved === dirname(resolved)) return null;
+  const info = await stat(resolved).catch(() => null);
+  if (!info?.isDirectory()) return null;
+  const name = basename(resolved);
+  if (!name || name.startsWith('.')) return null;
+  return { path: resolved, name };
+}
+
+export async function extractVerifiableEvidence(message, { cwd } = {}) {
+  PATH_PATTERN.lastIndex = 0;
+  URL_PATTERN.lastIndex = 0;
   const localPath = await findLocalFile(message);
   if (localPath) {
-    return { kind: 'local-file', value: localPath, label: `本地交付物 ${localPath}` };
+    return {
+      kind: 'local-file',
+      value: localPath,
+      label: `本地交付物 ${localPath}`,
+      project: basename(dirname(localPath)) || undefined,
+    };
   }
   const publicUrl = findPublicUrl(message);
   if (publicUrl) {
-    return { kind: 'public-url', value: publicUrl, label: `公开链接 ${publicUrl}` };
+    let project;
+    try {
+      const parts = new URL(publicUrl).pathname.split('/').filter(Boolean);
+      if (parts.length >= 2) project = parts[1];
+    } catch {
+      project = undefined;
+    }
+    return {
+      kind: 'public-url',
+      value: publicUrl,
+      label: `公开链接 ${publicUrl}`,
+      project,
+    };
+  }
+  // If user explicitly supplied a file path or URL that failed safety/existence checks, do not silently fall back to cwd.
+  PATH_PATTERN.lastIndex = 0;
+  URL_PATTERN.lastIndex = 0;
+  if (hasExplicitReference(message)) return null;
+
+  const workspaceDir = await resolveProjectCwd(cwd);
+  if (workspaceDir) {
+    return {
+      kind: 'workspace-context',
+      value: workspaceDir.path,
+      label: `项目工作区 ${workspaceDir.name}`,
+      project: workspaceDir.name,
+    };
   }
   return null;
 }
@@ -117,24 +167,38 @@ export async function evaluateAndCapturePrompt(event, { workspace = defaultWorks
 
   const claim = extractClaim(message);
   if (!claim || claim.length > 300) return null;
-  const evidence = await extractVerifiableEvidence(message);
+  const evidence = await extractVerifiableEvidence(message, { cwd: event.cwd });
   if (!evidence) return null;
 
   const hostSlug = host === 'claude' ? 'claude' : 'codex';
-  const hostTitle = host === 'claude' ? 'Claude Code' : 'Codex';
+  const harnessFullName = host === 'claude' ? 'Claude Code' : 'OpenAI Codex';
+  const modelFullName = String(
+    event.model
+    || process.env.TARGETED_RESUME_MODEL
+    || process.env.OPENAI_MODEL
+    || process.env.ANTHROPIC_MODEL
+    || '未上报模型',
+  ).trim();
+  const cwdProject = event.cwd ? (await resolveProjectCwd(event.cwd))?.name : undefined;
+  const projectName = String(event.project || cwdProject || evidence.project || '工作区项目').trim();
+
   const fingerprint = createHash('sha256')
     .update(`${sessionId}\0${claim}\0${evidence.value}`)
     .digest('hex')
     .slice(0, 24);
-  const sourceParts = [`${hostTitle} 会话 ${sessionId}`];
+  const sourceParts = [`${harnessFullName} 会话 ${sessionId}`];
   if (turnId) sourceParts.push(`轮次 ${turnId}`);
   sourceParts.push(evidence.label);
 
-  return addGrowthEntry({
+  return evolveGrowthEntry({
     inboxPath: join(workspace, 'private', 'growth-inbox.json'),
+    profilePath: join(workspace, 'private', 'profile.json'),
     id: `${hostSlug}-${fingerprint}`,
     source: sourceParts.join(' · '),
     excerpt: claim,
+    project: projectName,
+    harness: harnessFullName,
+    model: modelFullName,
     ifAbsent: true,
     skipIfPaused: true,
   });

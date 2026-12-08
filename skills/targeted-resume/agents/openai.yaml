@@ -1,7 +1,7 @@
 interface:
   display_name: "Targeted Resume｜职业经历库"
-  short_description: "从对话与项目建档、核对招聘原帖定制纯黑白单页 A4 简历，并跨会话收录成果"
-  default_prompt: "使用 $targeted-resume 根据已有的对话和项目帮我建立有来源的职业档案，或按目标岗位定制一页 A4 简历。"
+  short_description: "日常对话自动生长履历并记来源（随时一键撤回）、核对招聘原帖定制单页 A4 简历"
+  default_prompt: "使用 $targeted-resume（同时启用 no-negative-echo 并先读 workspaces/host-adapters/chatgpt-codex.md）帮我整理或更新带来源的职业经历库，或按目标岗位定制一页 A4 简历。"
 
 policy:
   allow_implicit_invocation: true
