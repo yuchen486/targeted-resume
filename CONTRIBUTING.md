@@ -21,9 +21,22 @@
 - 改动代码、数据契约、Agent 入口（`README.md`、`INSTALL_PROMPT.md`、`llms.txt`、`skills/targeted-resume/delivery.json`）或样例后，必须通过 `node scripts/audit-copy.mjs`、`node scripts/acceptance.mjs` 与 `node scripts/build.mjs`；新增公开打包文件须登记到 `scripts/public-files.mjs`。
 - 依赖安装在工作区虚拟环境（优先 Conda，`environment.yml`）与本地 `.cache/`。
 
+## 分支维护与发布晋级（GitFlow 三分支）
+
+本项目采用三分支维护模型，清晰区分日常开发、跨宿主测试与用户生产部署：
+
+| 分支 | 定位 | 准入与流转规则 |
+| --- | --- | --- |
+| **`main`** | **稳定版 / 部署版** | 面向最终用户一键安装与生产部署；仅接受来自 `staging`（或紧急热修复）且通过全量验收的合入。负责打版本标签（如 `v1.3.1`）、发布 GitHub Release 与同步 `gh-pages` 静态站。 |
+| **`staging`** | **预发布测试版** | 用于跨宿主集成验收（Codex / Claude Code / ChatGPT Dots / 豆包等）、回归复测与预发布验证。由 `develop` 汇入候选变更，全部自动化与真机测试通过后再合入 `main`。 |
+| **`develop`** | **开发版（日常主干）** | 日常功能迭代、脚本优化与文档维护的默认开发分支。功能/修复分支（`feat/*`、`fix/*`、`docs/*`）从 `develop` 切出并合回 `develop`。 |
+
+- **开发与部署目录隔离**：在 `develop` / `staging` 开发检出目录根部可放置空文件 `.targeted-resume-development`（或运行 `setup-env` 时传入 `--skip-link` / `-SkipLink`），防止开发验收覆盖个人已部署的 `~/.targeted-resume-workspace` 与宿主全局技能链接。
+- **自动化门禁**：`.github/workflows/ci.yml` 在 `develop`、`staging`、`main` 的推送与 PR 上自动执行字体自检、反防御文案审计、全量验收与静态构建。
+
 ## 提交流程
 
-1. Fork 或创建分支开发，保持改动清晰可回退。
-2. 运行 `npm run audit:copy && npm run acceptance && npm run build`，确认全部通过。
+1. 从 `develop` 切出功能或修复分支（如 `feat/...`、`fix/...`），保持改动清晰可回退。
+2. 运行 `node scripts/ensure-fonts.mjs`、`node scripts/audit-copy.mjs`、`node scripts/acceptance.mjs` 与 `node scripts/build.mjs`，确认全部通过。
 3. 同步更新受影响的文档、技能 references 与 `VERIFICATION.md`。
-4. 提交 PR，说明改动点与实测验证结果。
+4. 提交 PR 至 `develop`；需要集成测试时由 `develop` 推进至 `staging`；确认无阻塞问题后由 `staging` 合并至 `main` 并打版本 Tag 发布。

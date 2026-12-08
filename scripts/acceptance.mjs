@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { spawnSync } from 'node:child_process';
-import { readFile, writeFile, mkdir, copyFile, mkdtemp } from 'node:fs/promises';
+import { access, readFile, writeFile, mkdir, copyFile, mkdtemp } from 'node:fs/promises';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseResume } from '../src/data.mjs';
@@ -155,34 +155,41 @@ for (const spec of realSpecs) {
 }
 assert.deepEqual(auditRoleDifferentiation(realVariants), [], '真实案例不同岗位应具备清晰选材与改写差异。');
 
-// Font priority: with only SimSun + SimHei present, the Han face falls back to SimSun.
-const simsunDir = join(output, 'simsun-fonts');
-await mkdir(simsunDir, { recursive: true });
+// Font priority: when Windows SimSun + SimHei are present, verify fallback to SimSun.
 const windowsFonts = join(process.env.WINDIR || 'C:\\Windows', 'Fonts');
-for (const file of ['simsun.ttc', 'simhei.ttf', 'times.ttf', 'timesbd.ttf']) {
-  await copyFile(join(windowsFonts, file), join(simsunDir, file));
-}
+const simsunRequired = ['simsun.ttc', 'simhei.ttf', 'times.ttf', 'timesbd.ttf'];
+const hasWindowsSimsun = process.platform === 'win32'
+  && (await Promise.all(simsunRequired.map((file) => access(join(windowsFonts, file)).then(() => true, () => false)))).every(Boolean);
 const previousFontDir = process.env.RESUME_FONT_DIR;
-process.env.RESUME_FONT_DIR = simsunDir;
-try {
-  const simsunResult = await exportResume({
-    profile: profilePath,
-    variant: variantPath('data-analyst-zh-CN'),
-    out: join(output, 'simsun-fallback.pdf'),
-  });
-  assert.equal(simsunResult.hanFont, 'simsun');
-  const simsunFonts = await assertEmbeddedDelivery(simsunResult);
-  records.push({
-    name: 'simsun-fallback-zh-CN',
-    pages: 1, a4: true, textOrder: true, fontsEmbedded: true,
-    embeddedPostScriptNames: simsunFonts, blackInkOnly: true,
-    compact: simsunResult.compact, fonts: simsunResult.fonts,
-    pdfSha256: hash(simsunResult.bytes),
-  });
-  console.log('通过  simsun-fallback-zh-CN · 宋体+黑体回退 · A4 · 一页');
-} finally {
-  if (previousFontDir === undefined) delete process.env.RESUME_FONT_DIR;
-  else process.env.RESUME_FONT_DIR = previousFontDir;
+if (hasWindowsSimsun) {
+  const simsunDir = join(output, 'simsun-fonts');
+  await mkdir(simsunDir, { recursive: true });
+  for (const file of simsunRequired) {
+    await copyFile(join(windowsFonts, file), join(simsunDir, file));
+  }
+  process.env.RESUME_FONT_DIR = simsunDir;
+  try {
+    const simsunResult = await exportResume({
+      profile: profilePath,
+      variant: variantPath('data-analyst-zh-CN'),
+      out: join(output, 'simsun-fallback.pdf'),
+    });
+    assert.equal(simsunResult.hanFont, 'simsun');
+    const simsunFonts = await assertEmbeddedDelivery(simsunResult);
+    records.push({
+      name: 'simsun-fallback-zh-CN',
+      pages: 1, a4: true, textOrder: true, fontsEmbedded: true,
+      embeddedPostScriptNames: simsunFonts, blackInkOnly: true,
+      compact: simsunResult.compact, fonts: simsunResult.fonts,
+      pdfSha256: hash(simsunResult.bytes),
+    });
+    console.log('通过  simsun-fallback-zh-CN · 宋体+黑体回退 · A4 · 一页');
+  } finally {
+    if (previousFontDir === undefined) delete process.env.RESUME_FONT_DIR;
+    else process.env.RESUME_FONT_DIR = previousFontDir;
+  }
+} else {
+  console.log('跳过  simsun-fallback-zh-CN（当前系统未预装 Windows 宋体/黑体，继续校验开源字体兜底）');
 }
 
 // Open-source font fallback (macOS / Linux / cloud sandbox without Windows fonts).
@@ -825,7 +832,7 @@ const report = {
     mcpPromptsInstructionsAndAuditLog: true,
     repoDocsCleanRoomAudit: true,
     agentEntrypointsAndPromptParity: true,
-    hanFontPriorityFallback: true,
+    hanFontPriorityFallback: hasWindowsSimsun ? true : 'skipped-no-windows-cjk-fonts',
     openSourceFontFallback: true,
   },
 };
