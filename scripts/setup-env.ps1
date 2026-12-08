@@ -1,5 +1,8 @@
-﻿# 工作区虚拟环境与验收（优先 Conda）。部署时单独运行 scripts/link-agents.mjs。
-# 用法：powershell -ExecutionPolicy Bypass -File scripts/setup-env.ps1
+﻿# 工作区虚拟环境、验收与部署挂载（优先 Conda）。检测到 .targeted-resume-development 或传入 -SkipLink 时跳过全局技能挂载。
+# 用法：powershell -ExecutionPolicy Bypass -File scripts/setup-env.ps1 [-SkipLink]
+param(
+  [switch]$SkipLink
+)
 $ErrorActionPreference = 'Stop'
 $root = Split-Path -Parent $PSScriptRoot
 Set-Location $root
@@ -8,6 +11,7 @@ $env:CONDA_ENVS_PATH = Join-Path $root '.conda'
 $env:CONDA_PKGS_DIRS = Join-Path $root '.cache/conda-pkgs'
 $env:CONDA_REGISTER_ENVS = 'false'
 $env:npm_config_cache = Join-Path $root '.cache/npm'
+$isDevWorkspace = Test-Path (Join-Path $root '.targeted-resume-development')
 
 $conda = Get-Command conda -ErrorAction SilentlyContinue
 if ($conda) {
@@ -22,6 +26,11 @@ if ($conda) {
   conda run --no-capture-output -n targeted-resume node scripts/ensure-fonts.mjs
   conda run --no-capture-output -n targeted-resume node scripts/audit-copy.mjs
   conda run --no-capture-output -n targeted-resume node scripts/acceptance.mjs
+  if ($SkipLink -or $isDevWorkspace) {
+    Write-Host '检测到开发标记（.targeted-resume-development）或 -SkipLink，已跳过全局技能挂载与工作区指针注册。'
+  } else {
+    conda run --no-capture-output -n targeted-resume node scripts/link-agents.mjs
+  }
   Write-Host '工作区环境与验收已就绪。预览成品：conda run --no-capture-output -n targeted-resume npm.cmd run serve'
 } else {
   $node = Get-Command node -ErrorAction SilentlyContinue
@@ -33,5 +42,10 @@ if ($conda) {
   node scripts/ensure-fonts.mjs
   node scripts/audit-copy.mjs
   node scripts/acceptance.mjs
+  if ($SkipLink -or $isDevWorkspace) {
+    Write-Host '检测到开发标记（.targeted-resume-development）或 -SkipLink，已跳过全局技能挂载与工作区指针注册。'
+  } else {
+    node scripts/link-agents.mjs
+  }
   Write-Host '工作区环境与验收已就绪。预览成品：npm run serve'
 }

@@ -158,6 +158,17 @@ VERIFICATION.md 记录 2026-12-07 的 Codex CLI 与桌面聊天验收：真实�
 - 做一次真实部署后的开发/部署边界验收。
 - 维护者审阅实现和本次验收记录；后续宿主版本或接入方式变化时，按本报告复测并更新结果。
 
+## 7. v1.3.1 调理与修复落地状态
+
+结合本报告与 GitHub Issue #1 反馈，`v1.3.1` 在主线完成以下系统性修复与整理：
+
+1. **MCP 协议层增强（`scripts/agent-server.mjs`）**：在保留 HTTP/CORS 修复基础上，为 `initialize` 补充行为指引 `instructions`，新增 `prompts/list` 与 `prompts/get`（内置 `career-capture-policy` 与 `tailor-role-resume` 策略模板），在 `growth_manage` 与 `/api/v1/growth` 暴露幂等与暂停安全参数 `ifAbsent` / `skipIfPaused`，并新增可选脱敏调用日志（`--audit-log` / `TARGETED_RESUME_AUDIT_LOG`，仅写白名单关联元数据，不落盘密钥或履历正文），补足隧道客户端 0 字节 trace 缺口。
+2. **本地日历日期修复（`scripts/growth.mjs`）**：将 `capturedAt`、`updatedAt`、`mergedAt` 改为本地时区 `YYYY-MM-DD`，消除北京时间跨天记为 UTC 前一日的偏移。
+3. **在线宿主即贴策略卡与四层能力边界（`docs/multi-agent-connect.md`、`references/*/growth.md`）**：明确划分 L1（本地原生钩子）至 L4（显式 CLI/MCP/REST）四层收录边界，为 ChatGPT Dots 提供持久指令/记忆卡与已实测通过的会话规则卡，为豆包桌面端提供 HTTP 连接与收录策略卡。
+4. **本地钩子引擎升级（`scripts/prompt-capture.mjs`、`scripts/install-capture-hooks.mjs`）**：保留 Codex 向后兼容入口，将证据从单一本机绝对路径扩展为「本机存在文件 OR 干净的公开 `https://` 链接」，放宽句首寒暄过渡同时保持高信噪比负例过滤，并增加可选 Claude Code `UserPromptSubmit` 钩子安装（明确标示 Codex 已实测、Claude Code 需本机自验）。
+5. **纯轻链接架构与一键体验恢复（`scripts/link-agents.mjs`、`skills/targeted-resume/SKILL.md`、`scripts/setup-env.*`）**：将宿主挂载的 `SKILL.md` 收紧为 `<= 12` 行纯轻链接转发桩，把仓内完整版 `skills/targeted-resume/SKILL.md` 调理为工作区子目录与分册路由总索引；`setup-env.*` 恢复在普通部署目录验收通过后自动挂载，仅在检测到 `.targeted-resume-development` 或显式跳过参数时跳过。
+6. **待真实宿主复测项**：ChatGPT Dots 保存持久指令后在两条新对话的跨会话生效情况，以及豆包桌面端真实显式写入、普通聊天触发与网页历史可见性，仍需在对应宿主账号中按本报告第 6 节条件逐项复测。
+
 ## 参考
 
 - [多端互联指南](../multi-agent-connect.md)

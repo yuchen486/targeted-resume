@@ -47,3 +47,17 @@ Windows 上使用 Codex CLI 0.174.0 验证受信任的 `UserPromptSubmit` 钩子
 ## 2026-12-08 分支集成回归
 
 Windows，Node.js `v24.21.0`。`node scripts/ensure-fonts.mjs` 通过，中文使用 Microsoft YaHei，西文使用 Times New Roman。`node scripts/audit-copy.mjs` 的 8 份虚构与真实岗位版均零告警。`node scripts/acceptance.mjs` 的 27 项核心检查全部为 `true`，包括 Codex 对话钩子过滤、暂停、去重、重复安装、保留既有钩子、开发目录安装拦截、工作区注册边界及 MCP HTTP/CORS 回归。`node scripts/build.mjs` 成功生成 29 个静态文件。详细单项结果写入本机忽略目录 `out/acceptance/report.json`。
+
+## 2026-12-08 v1.3.1 套件系统性调理与发布验收
+
+Windows，Node.js `v24.16.0`。合并 `origin/docs/field-integration-findings` 至 `main` 后完成以下回归：
+
+- `node scripts/ensure-fonts.mjs`：通过（中文 Microsoft YaHei，西文 Times New Roman）。
+- `node scripts/audit-copy.mjs`：8 份虚构与真实岗位版均零告警通过。
+- `node scripts/acceptance.mjs`：**29 项**核心检查全部为 `true`，新增覆盖：
+  - 宿主纯轻链接 `SKILL.md` `<= 14` 行且路由至 `<WORKSPACE>/skills/targeted-resume/SKILL.md`；
+  - `setup-env.ps1` / `setup-env.sh` 具备 `.targeted-resume-development` 开发标记自动跳过与 `--skip-link` 参数，同时保留普通部署目录一键挂载；
+  - `growth.mjs` 本地日历日期 `formatLocalDate()`；
+  - `prompt-capture.mjs` + `install-capture-hooks.mjs`（Codex 与可选 Claude Code 钩子安装幂等、保留既有配置、开发目录拦截、本机存在文件与公开 `https://` 链接证据识别、私有聊天/内网/带密钥参数链接拦截）；
+  - `agent-server.mjs` 的 MCP `initialize.instructions`、`prompts/list` & `prompts/get`（`career-capture-policy`）、`growth_manage` 幂等与暂停安全（`ifAbsent`、`skipIfPaused`），以及 `--audit-log` 脱敏 JSONL 校验（确认零 API 密钥、零履历正文泄露）。
+- `node scripts/build.mjs` & `node scripts/release.mjs`：构建 29 个静态文件；生成 `targeted-resume-workspace-v1.3.1.zip`（78 个文件，约 190 KB，无 `private/` 与原始测试日志残留）与 `targeted-resume-static-v1.3.1.zip`（29 个文件）及 `SHA256SUMS.txt`。

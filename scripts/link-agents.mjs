@@ -35,8 +35,7 @@ export function renderForwardingSkill(workspaceRoot) {
     '# 职业经历库与岗位定制一页简历 / Targeted Résumé',
     '',
     `1. 解析专属工作区 \`<WORKSPACE>\`（优先级：\`--workspace\` → \`TARGETED_RESUME_WORKSPACE\` → \`~/.targeted-resume-workspace\` → \`${norm}\`）。`,
-    '2. 执行前先读取 `<WORKSPACE>/AGENTS.md` 与 `<WORKSPACE>/skills/targeted-resume/SKILL.md`，按语言加载 `<WORKSPACE>/skills/targeted-resume/references/{zh-CN,en}/` 下的 `positioning.md`、`workflow.md`、`schema.md` 与 `growth.md`，并启用 `no-negative-echo`。',
-    '3. 所有经历维护、反防御审计与单页 A4 导出均读写同一工作区 `<WORKSPACE>/private/`（调用 `node <WORKSPACE>/scripts/growth.mjs`、`audit-copy.mjs`、`export.mjs`、`inspect-pdf.mjs`），实现本机多 Agent 资产实时互通。',
+    '2. 执行前先读取完整版 `<WORKSPACE>/skills/targeted-resume/SKILL.md` 与 `<WORKSPACE>/AGENTS.md`，按其中工作区目录索引按需加载对应分册与脚本。',
     '',
   ].join('\n');
 }

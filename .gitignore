@@ -6,6 +6,7 @@ dist/
 out/
 private/
 /.targeted-resume-development
+targeted-resume-integration-logs-*.zip
 .env
 .env.*
 *.log

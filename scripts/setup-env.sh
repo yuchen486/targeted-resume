@@ -1,7 +1,14 @@
 #!/usr/bin/env bash
-# 工作区虚拟环境与验收（优先 Conda）。部署时单独运行 scripts/link-agents.mjs。
-# 用法：bash scripts/setup-env.sh
+# 工作区虚拟环境、验收与部署挂载（优先 Conda）。检测到 .targeted-resume-development 或传入 --skip-link 时跳过全局技能挂载。
+# 用法：bash scripts/setup-env.sh [--skip-link]
 set -euo pipefail
+skip_link=0
+for arg in "$@"; do
+  if [ "$arg" = "--skip-link" ]; then
+    skip_link=1
+  fi
+done
+
 root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$root"
 
@@ -9,6 +16,11 @@ export CONDA_ENVS_PATH="$root/.conda"
 export CONDA_PKGS_DIRS="$root/.cache/conda-pkgs"
 export CONDA_REGISTER_ENVS=false
 export npm_config_cache="$root/.cache/npm"
+
+is_dev_workspace=0
+if [ -e "$root/.targeted-resume-development" ]; then
+  is_dev_workspace=1
+fi
 
 if command -v conda >/dev/null 2>&1; then
   if [ ! -d "$CONDA_ENVS_PATH/targeted-resume" ]; then
@@ -21,6 +33,11 @@ if command -v conda >/dev/null 2>&1; then
   conda run --no-capture-output -n targeted-resume node scripts/ensure-fonts.mjs
   conda run --no-capture-output -n targeted-resume node scripts/audit-copy.mjs
   conda run --no-capture-output -n targeted-resume node scripts/acceptance.mjs
+  if [ "$skip_link" -eq 1 ] || [ "$is_dev_workspace" -eq 1 ]; then
+    echo '检测到开发标记（.targeted-resume-development）或 --skip-link，已跳过全局技能挂载与工作区指针注册。'
+  else
+    conda run --no-capture-output -n targeted-resume node scripts/link-agents.mjs
+  fi
   echo '工作区环境与验收已就绪。预览成品：conda run --no-capture-output -n targeted-resume npm run serve'
 else
   if ! command -v node >/dev/null 2>&1; then
@@ -39,5 +56,10 @@ else
   node scripts/ensure-fonts.mjs
   node scripts/audit-copy.mjs
   node scripts/acceptance.mjs
+  if [ "$skip_link" -eq 1 ] || [ "$is_dev_workspace" -eq 1 ]; then
+    echo '检测到开发标记（.targeted-resume-development）或 --skip-link，已跳过全局技能挂载与工作区指针注册。'
+  else
+    node scripts/link-agents.mjs
+  fi
   echo '工作区环境与验收已就绪。预览成品：npm run serve'
 fi

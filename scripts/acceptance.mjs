@@ -11,10 +11,11 @@ import { exportResume, readJson, renderDesktop } from './desktop.mjs';
 import { inspectPdfPages, withPdf } from './pdf-input.mjs';
 import { realCaseFiles, sourceFiles } from './public-files.mjs';
 import { auditRoleDifferentiation, auditVariantCopy } from './audit-copy.mjs';
-import { detectAndMountAgents, inspectMountedAgents } from './link-agents.mjs';
+import { detectAndMountAgents, inspectMountedAgents, renderForwardingSkill } from './link-agents.mjs';
 import { startAgentServer } from './agent-server.mjs';
 import {
   addGrowthEntry,
+  formatLocalDate,
   getGrowthStatus,
   initGrowthInbox,
   linkWorkspace,
@@ -352,10 +353,14 @@ assert.ok(mountedSmart.skipped.some((item) => item.id === 'windsurf'));
 await assert.rejects(() => readFile(join(fakeHome, '.codex', 'skills', 'targeted-resume', 'SKILL.md')), { code: 'ENOENT' });
 const inspectedSmart = await inspectMountedAgents({ home: fakeHome, workspace: fakeWs });
 assert.ok(inspectedSmart.filter((item) => item.mounted).every((item) => item.aligned));
+const thinStubLines = renderForwardingSkill(fakeWs).trimEnd().split('\n');
+assert.ok(thinStubLines.length <= 14, `宿主纯轻链接 SKILL.md 应 <= 14 行，实际 ${thinStubLines.length} 行。`);
+assert.ok(thinStubLines.some((line) => line.includes('<WORKSPACE>/skills/targeted-resume/SKILL.md')));
 for (const setupScript of ['scripts/setup-env.ps1', 'scripts/setup-env.sh']) {
   const source = await readFile(join(root, setupScript), 'utf8');
-  assert.doesNotMatch(source, /^.*\bnode(?:\.exe)?\s+scripts\/link-agents\.mjs\b.*$/gmu,
-    `${setupScript} 应只准备开发环境，不应登记运行工作区。`);
+  assert.match(source, /\.targeted-resume-development/u, `${setupScript} 应检测开发标记文件并在开发目录跳过挂载。`);
+  assert.match(source, /(?:-SkipLink|--skip-link)/u, `${setupScript} 应支持显式跳过挂载参数。`);
+  assert.match(source, /\bnode(?:\.exe)?\s+scripts\/link-agents\.mjs\b/u, `${setupScript} 应在普通部署目录验收通过后自动挂载。`);
 }
 const mountedAll = await detectAndMountAgents({
   home: fakeHome,
@@ -373,16 +378,23 @@ assert.equal((await readFile(fakePointer, 'utf8')).trim(), fakeWs);
 assert.ok((await inspectMountedAgents({ home: fakeHome, workspace: fakeWs })).every((item) => item.aligned));
 const blockedScripts = join(fakeDev, 'scripts');
 await mkdir(blockedScripts);
-await copyFile(join(root, 'scripts', 'install-codex-capture.mjs'), join(blockedScripts, 'install-codex-capture.mjs'));
-await copyFile(join(root, 'scripts', 'codex-capture.mjs'), join(blockedScripts, 'codex-capture.mjs'));
+for (const name of ['install-codex-capture.mjs', 'install-capture-hooks.mjs', 'codex-capture.mjs', 'prompt-capture.mjs']) {
+  await copyFile(join(root, 'scripts', name), join(blockedScripts, name));
+}
 const blockedHome = join(runtimeFixtures, 'blocked-codex-home');
 const blockedInstall = spawnSync(process.execPath, [join(blockedScripts, 'install-codex-capture.mjs')], {
   env: { ...process.env, CODEX_HOME: blockedHome }, encoding: 'utf8',
 });
 assert.notEqual(blockedInstall.status, 0);
 await assert.rejects(() => readFile(join(blockedHome, 'hooks.json')), { code: 'ENOENT' });
+const blockedClaudeDir = join(runtimeFixtures, 'blocked-claude-dir');
+const blockedClaudeInstall = spawnSync(process.execPath, [join(blockedScripts, 'install-capture-hooks.mjs'), '--host', 'claude'], {
+  env: { ...process.env, CLAUDE_CONFIG_DIR: blockedClaudeDir }, encoding: 'utf8',
+});
+assert.notEqual(blockedClaudeInstall.status, 0);
+await assert.rejects(() => readFile(join(blockedClaudeDir, 'settings.json')), { code: 'ENOENT' });
 
-// Exercise the deployed hook entry point with a fixture workspace and Codex's event shape.
+// Exercise the deployed hook entry points (Codex + Claude Code, local file + public URL, local date).
 const captureWs = join(runtimeFixtures, 'codex-capture');
 const captureScripts = join(captureWs, 'scripts');
 const capturePrivate = join(captureWs, 'private');
@@ -390,10 +402,11 @@ const captureInbox = join(capturePrivate, 'growth-inbox.json');
 const deliverable = join(captureWs, 'acceptance-report.txt');
 await mkdir(captureScripts, { recursive: true });
 await mkdir(capturePrivate, { recursive: true });
-for (const name of ['codex-capture.mjs', 'growth.mjs', 'install-codex-capture.mjs']) {
+for (const name of ['codex-capture.mjs', 'prompt-capture.mjs', 'growth.mjs', 'install-capture-hooks.mjs', 'install-codex-capture.mjs']) {
   await copyFile(join(root, 'scripts', name), join(captureScripts, name));
 }
 const hookInstaller = join(captureScripts, 'install-codex-capture.mjs');
+const multiHookInstaller = join(captureScripts, 'install-capture-hooks.mjs');
 const captureHome = join(captureWs, 'codex-home');
 const captureConfig = join(captureHome, 'hooks.json');
 const existingHooks = { hooks: {
@@ -410,10 +423,25 @@ const installedHooks = (await readJson(captureConfig)).hooks;
 assert.deepEqual(installedHooks.SessionStart, existingHooks.hooks.SessionStart);
 assert.deepEqual(installedHooks.UserPromptSubmit[0], existingHooks.hooks.UserPromptSubmit[0]);
 assert.equal(installedHooks.UserPromptSubmit[1].hooks.length, 1);
+
+const claudeDir = join(captureWs, 'claude-home');
+const claudeConfig = join(claudeDir, 'settings.json');
+const existingClaude = { theme: 'dark', hooks: { UserPromptSubmit: [{ hooks: [{ type: 'command', command: 'echo keep' }] }] } };
+await mkdir(claudeDir);
+await writeFile(claudeConfig, JSON.stringify(existingClaude));
+for (let repetition = 0; repetition < 2; repetition += 1) {
+  const install = spawnSync(process.execPath, [multiHookInstaller, '--host', 'claude', '--claude-dir', claudeDir], { encoding: 'utf8' });
+  assert.equal(install.status, 0, install.stderr);
+}
+const installedClaude = await readJson(claudeConfig);
+assert.equal(installedClaude.theme, 'dark');
+assert.equal(installedClaude.hooks.UserPromptSubmit.length, 2);
+
 await writeFile(join(capturePrivate, 'profile.json'), JSON.stringify(profile));
 await initGrowthInbox({ inboxPath: captureInbox });
 await writeFile(deliverable, 'Fixture report');
 const completedPrompt = '我完成了版本验收并整理了回归报告，文件在 ' + JSON.stringify(deliverable.replaceAll('\\', '/')) + '。';
+const publicUrlPrompt = '顺便同步一下，我刚发布了新版本 https://github.com/yuchen486/targeted-resume/releases/tag/v1.3.1 。';
 function testCapture(prompt, turn_id = 'qa-turn-1') {
   const result = spawnSync(process.execPath, [join(captureScripts, 'codex-capture.mjs')], {
     input: JSON.stringify({ hook_event_name: 'UserPromptSubmit', session_id: 'qa-session', turn_id, prompt }),
@@ -432,27 +460,45 @@ for (const input of [
   '他完成了版本验收，报告 ' + JSON.stringify(deliverable),
   '我完成了版本验收吗？' + JSON.stringify(deliverable),
   '我完成了回归报告，文件在 ' + JSON.stringify(deliverable + '.missing'),
+  '我完成了联调，链接在 https://chatgpt.com/dots/private-chat-id 。',
+  '我完成了部署，链接在 https://127.0.0.1/report.html 。',
+  '我完成了导出，链接在 https://example.org/doc?token=secret123 。',
 ]) testCapture(input);
 assert.equal((await listGrowthEntries({ inboxPath: captureInbox })).length, 0);
 testCapture(completedPrompt);
 testCapture(completedPrompt, 'qa-turn-2');
+testCapture(publicUrlPrompt, 'qa-turn-3');
+const claudeCapture = spawnSync(process.execPath, [join(captureScripts, 'prompt-capture.mjs'), '--host', 'claude', '--workspace', captureWs], {
+  input: JSON.stringify({
+    hook_event_name: 'UserPromptSubmit',
+    session_id: 'claude-session-1',
+    prompt: 'Update: I just merged the PR https://github.com/yuchen486/targeted-resume/pull/99',
+  }),
+  encoding: 'utf8',
+});
+assert.equal(claudeCapture.status, 0, claudeCapture.stderr);
 const captured = await listGrowthEntries({ inboxPath: captureInbox, status: 'pending' });
-assert.equal(captured.length, 1);
+assert.equal(captured.length, 3);
+assert.equal(captured[0].capturedAt, formatLocalDate());
 assert.match(captured[0].source, /qa-session.*qa-turn-1/u);
 assert.ok(captured[0].source.endsWith(deliverable));
+assert.ok(captured[1].source.includes('https://github.com/yuchen486/targeted-resume/releases/tag/v1.3.1'));
+assert.ok(captured[2].id.startsWith('claude-') && captured[2].source.includes('Claude Code 会话 claude-session-1'));
 assert.deepEqual(await readJson(join(capturePrivate, 'profile.json')), profile);
-console.log('通过  Codex 对话自动收录、过滤、去重、暂停及安装幂等');
+console.log('通过  Codex / Claude Code 对话自动收录、公开链接证据、本地日期、过滤去重及安装幂等');
 
-// Long-lived Agent Server: REST + OpenAPI 3.1 + Streamable HTTP MCP + HMAC-signed artifact URLs.
+// Long-lived Agent Server: REST + OpenAPI 3.1 + Streamable HTTP MCP + prompts + redacted audit log + HMAC URLs.
 const serverWs = join(runtimeFixtures, 'server-ws');
 await mkdir(serverWs, { recursive: true });
 const testApiKey = 'acceptance-secret-token-2026';
+const auditLogPath = join(serverWs, 'private', 'mcp-audit.jsonl');
 const agentSrv = await startAgentServer({
   host: '127.0.0.1',
   port: 0,
   workspace: serverWs,
   apiKey: testApiKey,
   autoEnsureFonts: false,
+  auditLogPath,
 });
 try {
   const healthRes = await fetch(`${agentSrv.baseUrl}/healthz`);
@@ -507,6 +553,8 @@ try {
   const { result: mcpInfo } = await mcpInit.json();
   assert.equal(mcpInfo.serverInfo.name, 'targeted-resume');
   assert.equal(mcpInfo.protocolVersion, '2025-03-26');
+  assert.ok(typeof mcpInfo.instructions === 'string' && mcpInfo.instructions.includes('growth_manage'));
+  assert.ok(mcpInfo.capabilities?.prompts);
   mcpHeaders['MCP-Protocol-Version'] = mcpInfo.protocolVersion;
 
   const preflight = await fetch(mcpUrl, {
@@ -535,6 +583,19 @@ try {
   assert.equal(tools.length, 6);
   assert.ok(tools.some(({ name }) => name === 'career_status'));
 
+  const mcpPrompts = await postMcp({ id: 20, method: 'prompts/list', params: {} });
+  assert.equal(mcpPrompts.status, 200);
+  const { result: { prompts } } = await mcpPrompts.json();
+  assert.ok(prompts.some(({ name }) => name === 'career-capture-policy'));
+  const mcpPromptGet = await postMcp({
+    id: 21,
+    method: 'prompts/get',
+    params: { name: 'career-capture-policy', arguments: { language: 'zh-CN', connector_name: 'Targeted Resume QA' } },
+  });
+  assert.equal(mcpPromptGet.status, 200);
+  const promptText = (await mcpPromptGet.json()).result.messages[0].content.text;
+  assert.ok(promptText.includes('Targeted Resume QA') && promptText.includes('ifAbsent=true'));
+
   const mcpStatus = await postMcp({
     id: 3, method: 'tools/call', params: { name: 'career_status', arguments: {} },
   });
@@ -549,16 +610,58 @@ try {
       arguments: {
         action: 'add', id: 'mcp-acceptance-milestone',
         source: 'fixture://mcp-acceptance', excerpt: 'Synthetic project delivery for the MCP transport test.',
+        ifAbsent: true, skipIfPaused: true,
       },
     },
   });
   assert.equal(mcpGrowth.status, 200);
   assert.equal((await mcpGrowth.json()).result.structuredContent.ok, true);
+  const mcpGrowthDup = await postMcp({
+    id: 41,
+    method: 'tools/call',
+    params: {
+      name: 'growth_manage',
+      arguments: {
+        action: 'add', id: 'mcp-acceptance-milestone',
+        source: 'fixture://mcp-acceptance', excerpt: 'Duplicate write should be skipped.',
+        ifAbsent: true, skipIfPaused: true,
+      },
+    },
+  });
+  const mcpGrowthDupData = (await mcpGrowthDup.json()).result.structuredContent;
+  assert.equal(mcpGrowthDupData.ok, true);
+  assert.equal(mcpGrowthDupData.skipped, true);
+  assert.equal(mcpGrowthDupData.reason, 'duplicate');
+  await postMcp({ id: 42, method: 'tools/call', params: { name: 'growth_manage', arguments: { action: 'pause' } } });
+  const mcpGrowthPaused = await postMcp({
+    id: 43,
+    method: 'tools/call',
+    params: {
+      name: 'growth_manage',
+      arguments: {
+        action: 'add', id: 'mcp-paused-item',
+        source: 'fixture://paused', excerpt: 'Should skip when paused.',
+        ifAbsent: true, skipIfPaused: true,
+      },
+    },
+  });
+  const mcpGrowthPausedData = (await mcpGrowthPaused.json()).result.structuredContent;
+  assert.equal(mcpGrowthPausedData.ok, true);
+  assert.equal(mcpGrowthPausedData.skipped, true);
+  assert.equal(mcpGrowthPausedData.reason, 'paused');
+  await postMcp({ id: 44, method: 'tools/call', params: { name: 'growth_manage', arguments: { action: 'resume' } } });
   const pendingGrowth = await listGrowthEntries({
     inboxPath: join(serverWs, 'private', 'growth-inbox.json'), status: 'pending',
   });
+  assert.equal(pendingGrowth.length, 1);
   assert.ok(pendingGrowth.some((entry) => entry.id === 'mcp-acceptance-milestone'
     && entry.source === 'fixture://mcp-acceptance'));
+
+  const auditRaw = await readFile(auditLogPath, 'utf8');
+  const auditRows = auditRaw.trim().split('\n').map((line) => JSON.parse(line));
+  assert.ok(auditRows.some((row) => row.toolName === 'growth_manage' && row.entryId === 'mcp-acceptance-milestone' && row.ok === true));
+  assert.ok(!auditRaw.includes(testApiKey), '脱敏审计日志不得包含 API 密钥。');
+  assert.ok(!auditRaw.includes('Synthetic project delivery'), '脱敏审计日志不得记录履历正文或摘录。');
 
   const mcpExport = await postMcp({
     id: 5,
@@ -717,7 +820,9 @@ const report = {
     multiAgentHarnessLinker: true,
     developmentDeploymentBoundary: true,
     codexPromptCapture: true,
+    localDateAndMultiHostHooks: true,
     agentServerRestOpenApiAndMcp: true,
+    mcpPromptsInstructionsAndAuditLog: true,
     repoDocsCleanRoomAudit: true,
     agentEntrypointsAndPromptParity: true,
     hanFontPriorityFallback: true,

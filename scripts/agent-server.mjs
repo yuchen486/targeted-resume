@@ -1,8 +1,8 @@
 import { createHash, createHmac, randomUUID, timingSafeEqual } from 'node:crypto';
 import { createReadStream } from 'node:fs';
-import { mkdir, readFile, realpath, stat, writeFile } from 'node:fs/promises';
+import { appendFile, mkdir, readFile, realpath, stat, writeFile } from 'node:fs/promises';
 import { createServer } from 'node:http';
-import { extname, join, resolve } from 'node:path';
+import { dirname, extname, join, resolve } from 'node:path';
 import { createInterface } from 'node:readline';
 import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
@@ -26,6 +26,105 @@ import {
 const repoRoot = fileURLToPath(new URL('../', import.meta.url));
 const pkgVersion = JSON.parse(await readFile(join(repoRoot, 'package.json'), 'utf8')).version;
 const MCP_PROTOCOL_VERSION = '2025-03-26';
+
+export const MCP_SERVER_INSTRUCTIONS = [
+  'Targeted Resume 职业经历库与一页 A4 简历 MCP 网关。',
+  '1. 当用户已授权收录且消息包含已完成、有明确出处的职业成果（项目上线、PR/Release、论文/专利、实测指标、教学/客户交付）时，调用 growth_manage(action="add", ifAbsent=true, skipIfPaused=true) 写入待核箱（pending），使用稳定 ID 与真实出处；不得自动合并进 profile.json。',
+  '2. 跳过计划、猜测、未完成事项、无来源表述、无关闲聊、敏感凭据/隐私信息，以及 capturePaused=true 状态。',
+  '3. 定制简历前先核对真实岗位要求并读取 profile_get，重构叙事后通过 resume_audit（保留页首直接联系方式、零防御弱化、非照抄底稿），再调用 resume_export 生成单页 A4 PDF 与离线 HTML。',
+  '4. 可通过 prompts/list 与 prompts/get 获取内置策略模板（career-capture-policy、tailor-role-resume）。',
+].join('\n');
+
+export const MCP_PROMPTS = [
+  {
+    name: 'career-capture-policy',
+    description: '获取跨会话/单会话职业成果自动收录策略模板，供 ChatGPT Dots、豆包或其他 MCP 宿主启用自然对话收录。(Get a verified milestone-capture policy prompt for Dots, Doubao, or other MCP hosts.)',
+    arguments: [
+      { name: 'language', description: '提示词语言：zh-CN（默认）或 en。', required: false },
+      { name: 'connector_name', description: '宿主中该连接器的显示名称（默认 Targeted Resume）。', required: false },
+    ],
+  },
+  {
+    name: 'tailor-role-resume',
+    description: '获取按目标岗位核对招聘原帖、执行反防御审计并导出单页 A4 简历的标准提示词。(Get the live-JD tailoring, copy-audit, and single-page A4 export prompt.)',
+    arguments: [
+      { name: 'target_role', description: '目标岗位与城市/方向（例如：合肥兼职数学教师 / AI Agent Engineer）。', required: true },
+      { name: 'language', description: '输出语言：zh-CN（默认）或 en。', required: false },
+    ],
+  },
+];
+
+export function renderMcpPrompt(name, args = {}) {
+  const lang = String(args?.language || 'zh-CN').toLowerCase().startsWith('en') ? 'en' : 'zh-CN';
+  const connector = String(args?.connector_name || 'Targeted Resume').trim() || 'Targeted Resume';
+  if (name === 'career-capture-policy') {
+    const text = lang === 'en'
+      ? [
+          `When our conversation mentions a completed, verifiable career milestone with a concrete source (shipped system, merged PR, release, paper/patent, benchmark, award, or client/teaching delivery), call ${connector}'s growth_manage(action="add", ifAbsent=true, skipIfPaused=true) using a stable kebab-case id, the real source, and a concise factual excerpt.`,
+          'Write to the pending inbox only; never auto-merge into profile.json. Skip plans, guesses, unsourced claims, casual chat, credentials/PII, and paused state. Briefly report the stored entry id, then answer my main question as usual.',
+        ].join('\n')
+      : [
+          `当我在对话中同步了已完成、有明确出处的职业成果（项目上线、代码合并/发布、论文/专利、实测指标、奖项、教学或交付成品）时，先调用 ${connector} 的 growth_manage(action="add", ifAbsent=true, skipIfPaused=true)，填入稳定短 ID、真实出处和简洁事实摘录。`,
+          '只写入待核箱（pending），不自动合并进正式底稿 profile.json。计划、猜测、无来源信息、无关闲聊、敏感凭据以及暂停状态（capturePaused=true）一律跳过。写入后简要回报条目 ID，再照常回答我的主要问题。',
+        ].join('\n');
+    return {
+      description: MCP_PROMPTS[0].description,
+      messages: [{ role: 'user', content: { type: 'text', text } }],
+    };
+  }
+  if (name === 'tailor-role-resume') {
+    const role = String(args?.target_role || '').trim() || (lang === 'en' ? 'target role' : '目标岗位');
+    const text = lang === 'en'
+      ? [
+          `Tailor a single-page A4 résumé for "${role}" using ${connector}.`,
+          '1. Verify live original job posts (deadline, evaluation format, hard qualifications) and extract 3-5 hiring criteria.',
+          '2. Read profile_get, select one top highlight.factId, reframe bullets for the role without copying raw profile prose or using defensive qualifiers, and preserve valid direct contact info.',
+          '3. Run resume_audit until zero warnings, then run resume_export and return the PDF/HTML links plus a high-leverage evidence upgrade checklist.',
+        ].join('\n')
+      : [
+          `请使用 ${connector} 针对「${role}」定制一份 13 号纯黑白单页 A4 简历。`,
+          '1. 核对真实招聘原帖（截止时间、考核/试讲形式、资格门槛与优先项），提炼 3–5 条录用硬判据。',
+          '2. 调用 profile_get 读取底稿，重构 headline、唯一置顶重点 highlight.factId 与条目动词焦点，禁止自曝短板或高比例照抄底稿，页首保留有效直接联系方式。',
+          '3. 先通过 resume_audit（零告警），再调用 resume_export 输出单页 A4 PDF 与离线 HTML，并附上投递前增分补料清单。',
+        ].join('\n');
+    return {
+      description: MCP_PROMPTS[1].description,
+      messages: [{ role: 'user', content: { type: 'text', text } }],
+    };
+  }
+  return null;
+}
+
+function createAuditLogger(auditLogPath) {
+  const target = auditLogPath ? resolve(auditLogPath) : '';
+  let dirReady = false;
+  return async function logAudit(record) {
+    if (!target) return;
+    const safe = {
+      timestamp: new Date().toISOString(),
+      transport: record.transport || 'unknown',
+      ...(record.rpcMethod ? { rpcMethod: String(record.rpcMethod) } : {}),
+      ...(record.httpMethod ? { httpMethod: String(record.httpMethod) } : {}),
+      ...(record.pathname ? { pathname: String(record.pathname) } : {}),
+      ...(record.toolName ? { toolName: String(record.toolName) } : {}),
+      ...(record.action ? { action: String(record.action) } : {}),
+      ...(record.entryId ? { entryId: String(record.entryId).slice(0, 128) } : {}),
+      ...(record.statusCode !== undefined ? { statusCode: Number(record.statusCode) } : {}),
+      ...(record.ok !== undefined ? { ok: Boolean(record.ok) } : {}),
+      ...(record.skipped !== undefined ? { skipped: Boolean(record.skipped) } : {}),
+      ...(record.errorCode ? { errorCode: String(record.errorCode) } : {}),
+    };
+    try {
+      if (!dirReady) {
+        await mkdir(dirname(target), { recursive: true });
+        dirReady = true;
+      }
+      await appendFile(target, JSON.stringify(safe) + '\n', 'utf8');
+    } catch {
+      // Optional audit logging must never break tool execution.
+    }
+  };
+}
 
 function sha256Buffer(text) {
   return createHash('sha256').update(String(text), 'utf8').digest();
@@ -104,6 +203,8 @@ export const MCP_TOOLS = [
         status: { type: 'string', enum: ['pending', 'merged', 'rejected'] },
         factPatch: { type: 'object', description: '符合 v1 fact 结构的补丁对象（add 可选，merge 必填其一）。' },
         force: { type: 'boolean' },
+        ifAbsent: { type: 'boolean', description: '同 ID 已存在时幂等跳过而不报错（自动收录建议设为 true）。' },
+        skipIfPaused: { type: 'boolean', description: '收录处于暂停状态时静默跳过而不报错（自动收录建议设为 true）。' },
       },
       additionalProperties: false,
     },
@@ -165,15 +266,44 @@ function createWorkspaceOperations({ workspace, signingSecret, getBaseUrl }) {
   }
 
   async function growthOp(params = {}) {
-    const { action, id, source, excerpt, status, factPatch, force = false } = params;
+    const {
+      action,
+      id,
+      source,
+      excerpt,
+      status,
+      factPatch,
+      force = false,
+      ifAbsent = false,
+      skipIfPaused = false,
+    } = params;
     if (action === 'init') return { ok: true, ...(await initGrowthInbox({ inboxPath })) };
     if (action === 'status') return statusOp();
     if (action === 'pause') return { ok: true, ...(await setGrowthPaused({ inboxPath, paused: true })) };
     if (action === 'resume') return { ok: true, ...(await setGrowthPaused({ inboxPath, paused: false })) };
     if (action === 'list') return { ok: true, entries: await listGrowthEntries({ inboxPath, status }) };
     if (action === 'add') {
-      const entry = await addGrowthEntry({ inboxPath, id, source, excerpt, factPatch, force });
-      return { ok: true, entry };
+      const entry = await addGrowthEntry({
+        inboxPath,
+        id,
+        source,
+        excerpt,
+        factPatch,
+        force,
+        ifAbsent,
+        skipIfPaused,
+      });
+      if (!entry) {
+        const current = await getGrowthStatus({ workspace, inboxPath, profilePath });
+        return {
+          ok: true,
+          skipped: true,
+          reason: current.capturePaused && !force ? 'paused' : 'duplicate',
+          id: id?.trim() || null,
+          entry: null,
+        };
+      }
+      return { ok: true, skipped: false, entry };
     }
     if (action === 'merge') {
       const merged = await mergeGrowthEntry({ inboxPath, profilePath, id, factPatch, force });
@@ -273,7 +403,7 @@ function createWorkspaceOperations({ workspace, signingSecret, getBaseUrl }) {
   return { exportsDir, statusOp, getProfileOp, putProfileOp, growthOp, auditOp, exportOp, callTool };
 }
 
-async function handleJsonRpcMessage(msg, ops, reqHost) {
+async function handleJsonRpcMessage(msg, ops, reqHost, { transport = 'http', auditLog } = {}) {
   if (!msg || typeof msg !== 'object' || msg.jsonrpc !== '2.0') {
     return { jsonrpc: '2.0', id: msg?.id ?? null, error: { code: -32600, message: 'Invalid JSON-RPC 2.0 request' } };
   }
@@ -282,30 +412,59 @@ async function handleJsonRpcMessage(msg, ops, reqHost) {
 
   try {
     if (method === 'notifications/initialized' || method?.startsWith('notifications/')) {
+      if (auditLog) await auditLog({ transport, rpcMethod: method, ok: true });
       return hasId ? { jsonrpc: '2.0', id, result: {} } : null;
     }
     if (method === 'ping') {
       return { jsonrpc: '2.0', id, result: {} };
     }
     if (method === 'initialize') {
+      if (auditLog) await auditLog({ transport, rpcMethod: method, ok: true });
       return {
         jsonrpc: '2.0',
         id,
         result: {
           protocolVersion: MCP_PROTOCOL_VERSION,
-          capabilities: { tools: {} },
+          capabilities: { tools: {}, prompts: {} },
           serverInfo: { name: 'targeted-resume', version: pkgVersion },
+          instructions: MCP_SERVER_INSTRUCTIONS,
         },
       };
     }
     if (method === 'tools/list') {
+      if (auditLog) await auditLog({ transport, rpcMethod: method, ok: true });
       return { jsonrpc: '2.0', id, result: { tools: MCP_TOOLS } };
+    }
+    if (method === 'prompts/list') {
+      if (auditLog) await auditLog({ transport, rpcMethod: method, ok: true });
+      return { jsonrpc: '2.0', id, result: { prompts: MCP_PROMPTS } };
+    }
+    if (method === 'prompts/get') {
+      const rendered = renderMcpPrompt(params?.name, params?.arguments);
+      if (!rendered) {
+        if (auditLog) await auditLog({ transport, rpcMethod: method, ok: false, errorCode: 'UNKNOWN_PROMPT' });
+        return { jsonrpc: '2.0', id: id ?? null, error: { code: -32602, message: `Unknown prompt: ${params?.name}` } };
+      }
+      if (auditLog) await auditLog({ transport, rpcMethod: method, action: params?.name, ok: true });
+      return { jsonrpc: '2.0', id, result: rendered };
     }
     if (method === 'tools/call') {
       const toolName = params?.name;
       const toolArgs = params?.arguments ?? {};
       const data = await ops.callTool(toolName, toolArgs, reqHost);
       const isError = data && data.ok === false;
+      if (auditLog) {
+        await auditLog({
+          transport,
+          rpcMethod: method,
+          toolName,
+          action: toolArgs?.action,
+          entryId: toolArgs?.id || data?.entry?.id,
+          ok: !isError,
+          skipped: data?.skipped,
+          errorCode: isError ? data?.error || 'TOOL_ERROR' : undefined,
+        });
+      }
       return {
         jsonrpc: '2.0',
         id,
@@ -318,6 +477,17 @@ async function handleJsonRpcMessage(msg, ops, reqHost) {
     }
     return { jsonrpc: '2.0', id: id ?? null, error: { code: -32601, message: `Method not found: ${method}` } };
   } catch (error) {
+    if (auditLog) {
+      await auditLog({
+        transport,
+        rpcMethod: method,
+        toolName: params?.name,
+        action: params?.arguments?.action,
+        entryId: params?.arguments?.id,
+        ok: false,
+        errorCode: 'EXCEPTION',
+      });
+    }
     if (method === 'tools/call' && hasId) {
       return {
         jsonrpc: '2.0',
@@ -398,6 +568,8 @@ export function buildOpenApiSpec(baseUrl) {
                     status: { type: 'string' },
                     factPatch: { type: 'object' },
                     force: { type: 'boolean' },
+                    ifAbsent: { type: 'boolean' },
+                    skipIfPaused: { type: 'boolean' },
                   },
                 },
               },
@@ -454,11 +626,11 @@ export function renderOnlineSkillGuide(baseUrl) {
     '',
     '## 协议入口',
     `- **OpenAPI 3.1 导入地址**：\`${baseUrl}/openapi.json\``,
-    `- **Streamable HTTP MCP 端点**：\`POST ${baseUrl}/mcp\`（JSON-RPC 2.0，工具：\`career_status\`、\`profile_get\`、\`profile_put\`、\`growth_manage\`、\`resume_audit\`、\`resume_export\`）`,
+    `- **Streamable HTTP MCP 端点**：\`POST ${baseUrl}/mcp\`（JSON-RPC 2.0，工具：\`career_status\`、\`profile_get\`、\`profile_put\`、\`growth_manage\`、\`resume_audit\`、\`resume_export\`；内置提示词：\`career-capture-policy\`、\`tailor-role-resume\`）`,
     `- **REST 接口**：\`GET ${baseUrl}/api/v1/status\`、\`GET|PUT ${baseUrl}/api/v1/profile\`、\`POST ${baseUrl}/api/v1/growth\`、\`POST ${baseUrl}/api/v1/audit\`、\`POST ${baseUrl}/api/v1/export\``,
     '',
     '## 执行准则',
-    '1. 建档与收录：从授权记录提取可核实事实，通过 `growth_manage`（`add` / `merge`）或 `profile_put` 维护稳定 `factId` / `detailId`，页首至少保留一项有效邮箱或电话。',
+    '1. 建档与收录：从授权记录提取可核实事实，通过 `growth_manage`（自动收录建议传 `ifAbsent: true, skipIfPaused: true`，仅入待核箱）或 `profile_put` 维护稳定 `factId` / `detailId`，页首至少保留一项有效邮箱或电话。',
     '2. 岗位定制：核对真实招聘原帖提炼 3–5 条硬判据，重构 `headline`、唯一重点 `highlight.factId` 与条目焦点，禁止使用自我拆台、免责套话或被动降级动词，禁止高比例逐字照抄底稿。',
     '3. 交付：调用 `resume_export`（或 `POST /api/v1/export`），将返回的 `pdfUrl` 与 `htmlUrl` 签名直链直接发给用户点击预览和下载。',
     '',
@@ -509,6 +681,7 @@ export async function startAgentServer({
   publicUrl = process.env.TARGETED_RESUME_PUBLIC_URL || '',
   allowLocalNoAuth = false,
   autoEnsureFonts = true,
+  auditLogPath = process.env.TARGETED_RESUME_AUDIT_LOG || '',
 } = {}) {
   const workspace = await resolveWorkspaceRoot({ workspace: explicitWorkspace });
   const inboxPath = join(workspace, 'private', 'growth-inbox.json');
@@ -519,6 +692,7 @@ export async function startAgentServer({
 
   const startedAt = Date.now();
   const signingSecret = apiKey || randomUUID();
+  const auditLog = createAuditLogger(auditLogPath);
   let boundPort = port;
 
   const getBaseUrl = (reqHostHeader) => {
@@ -629,10 +803,12 @@ export async function startAgentServer({
       if (req.method === 'POST' && pathname === '/mcp') {
         const payload = await readRequestBody(req);
         if (Array.isArray(payload)) {
-          const responses = (await Promise.all(payload.map((item) => handleJsonRpcMessage(item, ops, req.headers.host)))).filter(Boolean);
+          const responses = (
+            await Promise.all(payload.map((item) => handleJsonRpcMessage(item, ops, req.headers.host, { transport: 'http', auditLog })))
+          ).filter(Boolean);
           sendJson(res, 200, responses);
         } else {
-          const rpcRes = await handleJsonRpcMessage(payload, ops, req.headers.host);
+          const rpcRes = await handleJsonRpcMessage(payload, ops, req.headers.host, { transport: 'http', auditLog });
           if (!rpcRes) {
             res.writeHead(202, { 'Access-Control-Allow-Origin': '*' }).end();
           } else {
@@ -643,32 +819,60 @@ export async function startAgentServer({
       }
 
       if (req.method === 'GET' && pathname === '/api/v1/status') {
-        sendJson(res, 200, await ops.statusOp());
+        const result = await ops.statusOp();
+        await auditLog({ transport: 'http', httpMethod: 'GET', pathname, statusCode: 200, ok: true });
+        sendJson(res, 200, result);
         return;
       }
       if (req.method === 'GET' && pathname === '/api/v1/profile') {
-        sendJson(res, 200, await ops.getProfileOp());
+        const result = await ops.getProfileOp();
+        await auditLog({ transport: 'http', httpMethod: 'GET', pathname, statusCode: 200, ok: true });
+        sendJson(res, 200, result);
         return;
       }
       if (req.method === 'PUT' && pathname === '/api/v1/profile') {
         const body = await readRequestBody(req);
-        sendJson(res, 200, await ops.putProfileOp({ profile: body.profile ?? body }));
+        const result = await ops.putProfileOp({ profile: body.profile ?? body });
+        await auditLog({ transport: 'http', httpMethod: 'PUT', pathname, statusCode: 200, ok: true });
+        sendJson(res, 200, result);
         return;
       }
       if (req.method === 'POST' && pathname === '/api/v1/growth') {
         const body = await readRequestBody(req);
-        sendJson(res, 200, await ops.growthOp(body));
+        const result = await ops.growthOp(body);
+        await auditLog({
+          transport: 'http',
+          httpMethod: 'POST',
+          pathname,
+          action: body?.action,
+          entryId: body?.id || result?.entry?.id,
+          statusCode: 200,
+          ok: result?.ok !== false,
+          skipped: result?.skipped,
+        });
+        sendJson(res, 200, result);
         return;
       }
       if (req.method === 'POST' && pathname === '/api/v1/audit') {
         const body = await readRequestBody(req);
-        sendJson(res, 200, await ops.auditOp(body));
+        const result = await ops.auditOp(body);
+        await auditLog({ transport: 'http', httpMethod: 'POST', pathname, statusCode: 200, ok: result.ok });
+        sendJson(res, 200, result);
         return;
       }
       if (req.method === 'POST' && pathname === '/api/v1/export') {
         const body = await readRequestBody(req);
         const result = await ops.exportOp(body, req.headers.host);
-        sendJson(res, result.ok ? 200 : 422, result);
+        const statusCode = result.ok ? 200 : 422;
+        await auditLog({
+          transport: 'http',
+          httpMethod: 'POST',
+          pathname,
+          statusCode,
+          ok: result.ok,
+          errorCode: result.ok ? undefined : result.error,
+        });
+        sendJson(res, statusCode, result);
         return;
       }
 
@@ -698,11 +902,15 @@ export async function startAgentServer({
   return { server, port: boundPort, host, workspace, baseUrl: resolvedBaseUrl, close };
 }
 
-export async function runStdioMcpServer({ workspace: explicitWorkspace } = {}) {
+export async function runStdioMcpServer({
+  workspace: explicitWorkspace,
+  auditLogPath = process.env.TARGETED_RESUME_AUDIT_LOG || '',
+} = {}) {
   const workspace = await resolveWorkspaceRoot({ workspace: explicitWorkspace });
   const inboxPath = join(workspace, 'private', 'growth-inbox.json');
   await initGrowthInbox({ inboxPath });
   const ops = createWorkspaceOperations({ workspace, signingSecret: randomUUID(), getBaseUrl: () => null });
+  const auditLog = createAuditLogger(auditLogPath);
 
   const rl = createInterface({ input: process.stdin, crlfDelay: Infinity });
   for await (const line of rl) {
@@ -715,7 +923,7 @@ export async function runStdioMcpServer({ workspace: explicitWorkspace } = {}) {
       process.stdout.write(JSON.stringify({ jsonrpc: '2.0', id: null, error: { code: -32700, message: 'Parse error' } }) + '\n');
       continue;
     }
-    const response = await handleJsonRpcMessage(parsed, ops, null);
+    const response = await handleJsonRpcMessage(parsed, ops, null, { transport: 'stdio', auditLog });
     if (response) {
       process.stdout.write(JSON.stringify(response) + '\n');
     }
@@ -733,6 +941,7 @@ if (isMain) {
         workspace: { type: 'string' },
         'api-key': { type: 'string' },
         'public-url': { type: 'string' },
+        'audit-log': { type: 'string' },
         'allow-local-no-auth': { type: 'boolean', default: false },
         help: { type: 'boolean', short: 'h' },
       },
@@ -740,14 +949,17 @@ if (isMain) {
 
     if (values.help) {
       console.log([
-        'node scripts/agent-server.mjs --stdio [--workspace <目录>]',
-        'node scripts/agent-server.mjs [--host 0.0.0.0] [--port 4180] [--api-key <密钥>] [--public-url <外部URL>] [--allow-local-no-auth]',
+        'node scripts/agent-server.mjs --stdio [--workspace <目录>] [--audit-log <脱敏JSONL路径>]',
+        'node scripts/agent-server.mjs [--host 0.0.0.0] [--port 4180] [--api-key <密钥>] [--public-url <外部URL>] [--audit-log <脱敏JSONL路径>] [--allow-local-no-auth]',
       ].join('\n'));
       process.exit(0);
     }
 
     if (values.stdio) {
-      await runStdioMcpServer({ workspace: values.workspace });
+      await runStdioMcpServer({
+        workspace: values.workspace,
+        auditLogPath: values['audit-log'] || process.env.TARGETED_RESUME_AUDIT_LOG || '',
+      });
     } else {
       const started = await startAgentServer({
         host: values.host || process.env.HOST || '127.0.0.1',
@@ -755,6 +967,7 @@ if (isMain) {
         workspace: values.workspace,
         apiKey: values['api-key'] || process.env.TARGETED_RESUME_API_KEY || '',
         publicUrl: values['public-url'] || process.env.TARGETED_RESUME_PUBLIC_URL || '',
+        auditLogPath: values['audit-log'] || process.env.TARGETED_RESUME_AUDIT_LOG || '',
         allowLocalNoAuth: values['allow-local-no-auth'],
       });
       console.log(`Targeted Resume 常驻服务已启动  ${started.baseUrl}`);

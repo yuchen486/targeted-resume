@@ -8,6 +8,13 @@ import { parseArgs } from 'node:util';
 const repoRoot = fileURLToPath(new URL('../', import.meta.url));
 const defaultPointerFile = join(homedir(), '.targeted-resume-workspace');
 
+export function formatLocalDate(date = new Date()) {
+  const year = date.getFullYear();
+  const month = String(date.getMonth() + 1).padStart(2, '0');
+  const day = String(date.getDate()).padStart(2, '0');
+  return `${year}-${month}-${day}`;
+}
+
 const defaultInbox = () => ({
   schemaVersion: 1,
   kind: 'growth-inbox',
@@ -126,7 +133,7 @@ export async function setGrowthPaused({ inboxPath, paused }) {
   return withWorkspaceLock(inboxPath, async () => {
     const inbox = await readJsonOrDefault(inboxPath, defaultInbox);
     inbox.capturePaused = Boolean(paused);
-    inbox.updatedAt = new Date().toISOString().slice(0, 10);
+    inbox.updatedAt = formatLocalDate();
     await writeJson(inboxPath, inbox);
     return { inboxPath, capturePaused: inbox.capturePaused };
   });
@@ -158,7 +165,7 @@ export async function addGrowthEntry({
   id,
   source,
   excerpt,
-  capturedAt = new Date().toISOString().slice(0, 10),
+  capturedAt = formatLocalDate(),
   factPatch,
   force = false,
   ifAbsent = false,
@@ -232,7 +239,7 @@ export async function mergeGrowthEntry({ inboxPath, profilePath, id, factPatch, 
     }
 
     entry.status = 'merged';
-    entry.mergedAt = new Date().toISOString().slice(0, 10);
+    entry.mergedAt = formatLocalDate();
     entry.mergedFactId = patch.id;
     entry.previousSnapshot = previousSnapshot;
     await Promise.all([writeJson(profilePath, profile), writeJson(inboxPath, inbox)]);
@@ -300,6 +307,8 @@ if (isMain) {
         status: { type: 'string' },
         'fact-json': { type: 'string' },
         force: { type: 'boolean', default: false },
+        'if-absent': { type: 'boolean', default: false },
+        'skip-if-paused': { type: 'boolean', default: false },
         help: { type: 'boolean', short: 'h' },
       },
     });
@@ -345,8 +354,14 @@ if (isMain) {
           excerpt: values.excerpt,
           factPatch,
           force: values.force,
+          ifAbsent: values['if-absent'],
+          skipIfPaused: values['skip-if-paused'],
         });
-        console.log(`已收录  ${entry.id} (${entry.status}) · ${entry.capturedAt}`);
+        if (!entry) {
+          console.log(`已跳过  ${values.id}（已暂停或同 ID 已存在）`);
+        } else {
+          console.log(`已收录  ${entry.id} (${entry.status}) · ${entry.capturedAt}`);
+        }
       } else if (command === 'list') {
         const items = await listGrowthEntries({ inboxPath, status: values.status });
         if (!items.length) console.log('暂无收录条目。');

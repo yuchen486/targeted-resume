@@ -7,8 +7,8 @@
 1. **从对话、工作区或现有材料建档（Zero-to-One Profile Modeling）**：从宿主经授权可访问的本地/云端对话记录、指定项目工作区或简历/PDF/扫描件中提取并交叉核对职业事实，写入 `private/profile.json`（保留稳定 `factId` / `detailId` 与有效直接联系方式），多源口径差异记入 `private/evidence.md`。
 2. **核对真实岗位原帖并按岗出简历（Live Job Verification & Role-Targeted A4）**：优先调用博查（`bocha-web-search`）按公开关键词检索岗位并核对招聘原帖（截止日期、试讲/面试形式、资格门槛），提炼 3–5 条录用硬判据，置顶唯一核心履历 `highlight.factId`，通过 `audit-copy.mjs` 门禁后生成 13 号纯黑白单页 A4 PDF 与离线 HTML。
 3. **本地多端互通与云端长周期常驻（Deploy Once Locally or in Cloud）**：
-   - **本地互联**：`node scripts/link-agents.mjs` 自动探测挂载本机已装 Agent 技能目录并输出 `stdio` MCP 配置，通过跨进程文件锁共享同一 `private/` 目录。
-   - **云端常驻**：`docker compose up -d`（`scripts/agent-server.mjs`）单进程提供 Bearer REST API、`/openapi.json`（OpenAPI 3.1）、`POST /mcp`（Streamable HTTP MCP）、`/.well-known/agent-skill.md` 与短期 HMAC 签名成品下载直链，供具备对应连接器的在线智能体持续读写。豆包需核对账号的连接器入口并完成调用验收。
+   - **本地互联**：部署目录运行 `scripts/setup-env.*`（无开发标记时自动触发）或 `node scripts/link-agents.mjs` 挂载 `<= 12` 行的纯轻链接转发桩与 `stdio` MCP 配置，通过跨进程文件锁共享同一 `private/` 目录；Codex（已实测）与 Claude Code（可选）可通过 `node scripts/install-capture-hooks.mjs` 启用本地对话收录钩子。
+   - **云端常驻**：`docker compose up -d`（`scripts/agent-server.mjs`，可选 `--audit-log` 脱敏日志）单进程提供 Bearer REST API、`/openapi.json`（OpenAPI 3.1）、`POST /mcp`（Streamable HTTP MCP，含 `initialize.instructions`、`prompts` 与幂等写入参数）、`/.well-known/agent-skill.md` 与短期 HMAC 签名成品下载直链，配合 [docs/multi-agent-connect.md](docs/multi-agent-connect.md) 策略卡供具备对应连接器的在线智能体持续读写。
 
 ## Agent 检索与执行入口（Entrypoints for Agents）
 
@@ -16,9 +16,9 @@
 - [INSTALL_PROMPT.md](https://github.com/yuchen486/targeted-resume/blob/main/INSTALL_PROMPT.md)：独立中英双语一键安装与多端互联提示词
 - [docs/multi-agent-connect.md](https://github.com/yuchen486/targeted-resume/blob/main/docs/multi-agent-connect.md)：WorkBuddy、Qoder 本地互联及 Muse、小豆、Dots、Coze、Dify 云端常驻接入指南
 - [docs/field-testing/agent-integration-field-report-2026-12-08.md](https://github.com/yuchen486/targeted-resume/blob/main/docs/field-testing/agent-integration-field-report-2026-12-08.md)：Codex、豆包与 ChatGPT Dots 的实测结果、修复记录和待验收项
-- [docs/codex-automatic-capture.md](https://github.com/yuchen486/targeted-resume/blob/main/docs/codex-automatic-capture.md)：Codex 本地对话自动收录钩子的安装、范围与验收步骤
+- [docs/codex-automatic-capture.md](https://github.com/yuchen486/targeted-resume/blob/main/docs/codex-automatic-capture.md)：本地对话自动收录钩子（Codex 已实测、可选 Claude Code）的安装、证据范围与验收步骤
 - [AGENTS.md](https://github.com/yuchen486/targeted-resume/blob/main/AGENTS.md) / [CLAUDE.md](https://github.com/yuchen486/targeted-resume/blob/main/CLAUDE.md) / [.cursor/rules/targeted-resume.mdc](https://github.com/yuchen486/targeted-resume/blob/main/.cursor/rules/targeted-resume.mdc)：工作区规则入口
-- [skills/targeted-resume/SKILL.md](https://github.com/yuchen486/targeted-resume/blob/main/skills/targeted-resume/SKILL.md)：全局技能主入口（含 `agents/openai.yaml` 与 `delivery.json`）
+- [skills/targeted-resume/SKILL.md](https://github.com/yuchen486/targeted-resume/blob/main/skills/targeted-resume/SKILL.md)：工作区完整版技能总索引与分册路由枢纽（宿主侧挂载 `<= 12` 行纯轻链接转发桩）
 - [定位与防回潮规范（中文）](https://github.com/yuchen486/targeted-resume/blob/main/skills/targeted-resume/references/zh-CN/positioning.md) · [English Positioning](https://github.com/yuchen486/targeted-resume/blob/main/skills/targeted-resume/references/en/positioning.md)
 - [五步执行流程（中文）](https://github.com/yuchen486/targeted-resume/blob/main/skills/targeted-resume/references/zh-CN/workflow.md) · [English Workflow](https://github.com/yuchen486/targeted-resume/blob/main/skills/targeted-resume/references/en/workflow.md)
 - [v1 数据契约与命令速查（中文）](https://github.com/yuchen486/targeted-resume/blob/main/skills/targeted-resume/references/zh-CN/schema.md) · [English Schema & CLI](https://github.com/yuchen486/targeted-resume/blob/main/skills/targeted-resume/references/en/schema.md)
@@ -34,7 +34,8 @@ bash scripts/setup-env.sh                                        # macOS / Linux
 # 本地多 Agent 智能挂载与云端常驻服务
 node scripts/ensure-fonts.mjs
 node scripts/link-agents.mjs [--all] [--status] [--print-mcp]
-node scripts/agent-server.mjs --stdio                            # 本地 MCP
+node scripts/install-capture-hooks.mjs --host codex|claude|all
+node scripts/agent-server.mjs --stdio [--audit-log <脱敏JSONL路径>]
 TARGETED_RESUME_API_KEY="<密钥>" node scripts/agent-server.mjs   # 常驻 HTTP + OpenAPI + MCP
 docker compose up -d                                             # 云端长周期持久化部署
 
