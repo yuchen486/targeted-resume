@@ -3,11 +3,8 @@
 > 从对话建档、按岗定制单页 A4 简历、全生态 Agent 互联
 
 [![CI](https://github.com/yuchen486/targeted-resume/actions/workflows/ci.yml/badge.svg)](https://github.com/yuchen486/targeted-resume/actions/workflows/ci.yml)
-[![Release](https://img.shields.io/github/v/release/yuchen486/targeted-resume)](https://github.com/yuchen486/targeted-resume/releases)
-[![License](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](LICENSE)
-[![Live Demo](https://img.shields.io/badge/Demo-GitHub_Pages-111111)](https://yuchen486.github.io/targeted-resume/)
 
-[一键安装](#ai-native-一键安装提示词) · [真实案例](#真实案例与在线样张) · [本地与云端互联](#本地互联与云端常驻) · [AI 检索入口](#面向-agent-的检索与执行入口) · [命令与目录](#环境与常用命令) · [llms.txt](llms.txt)
+[产品官网](https://yuchen486.github.io/targeted-resume/) · [版本发布 (Releases)](https://github.com/yuchen486/targeted-resume/releases) · [一键安装](#ai-native-一键安装提示词) · [真实案例](#真实案例与在线样张) · [本地与云端互联](#本地互联与云端常驻) · [AI 检索入口](#面向-agent-的检索与执行入口) · [llms.txt](llms.txt) · [Apache-2.0](LICENSE)
 
 ---
 
@@ -24,7 +21,7 @@
 | **郭雨辰 · 兼职数学教师** | OpenAI Codex 从 161 个历史对话沉淀 **14 条经历 / 23 个事实要点**，核对合肥与南京教培招聘原帖试讲要求，置顶 12 页微课与配音成品 | [完整对话截图与单页成品](docs/cases/codex-math-tutor/README.md) | [案例说明](docs/cases/codex-math-tutor/README.md) |
 | **缪雨轩 · 前沿部署 / AI Agent** | 同一 `profile.json` 面向前沿部署与 AI Agent 岗位重构置顶重点与工程指标 | [中文页](https://yuchen486.github.io/targeted-resume/yuxuan-miao-zh-CN.html)（[PDF](https://yuchen486.github.io/targeted-resume/yuxuan-miao-zh-CN.pdf)） · [English](https://yuchen486.github.io/targeted-resume/yuxuan-miao-en.html)（[PDF](https://yuchen486.github.io/targeted-resume/yuxuan-miao-en.pdf)） | [EVIDENCE.md](examples/yuxuan-miao/EVIDENCE.md) |
 | **缪雨轩 · AI4S 科学计算仿真** | 同一 `profile.json` 面向科学计算与物理仿真岗位跨赛道重构叙事 | [中文页](https://yuchen486.github.io/targeted-resume/yuxuan-miao-ai4s-zh-CN.html)（[PDF](https://yuchen486.github.io/targeted-resume/yuxuan-miao-ai4s-zh-CN.pdf)） · [English](https://yuchen486.github.io/targeted-resume/yuxuan-miao-ai4s-en.html)（[PDF](https://yuchen486.github.io/targeted-resume/yuxuan-miao-ai4s-en.pdf)） | [EVIDENCE.md](examples/yuxuan-miao/EVIDENCE.md) |
-| **默认虚构基线** | 仓库内置双岗位虚构样例，用于离线工作台演示与自动化回归验收 | [在线样张](https://yuchen486.github.io/targeted-resume/)（[PDF](https://yuchen486.github.io/targeted-resume/sample-resume.pdf)） | [REWRITE_EVIDENCE.md](examples/REWRITE_EVIDENCE.md) |
+| **默认虚构基线** | 仓库内置双岗位虚构样例，用于离线工作台演示与自动化回归验收 | [在线样张](https://yuchen486.github.io/targeted-resume/sample-resume.html)（[PDF](https://yuchen486.github.io/targeted-resume/sample-resume.pdf)） | [REWRITE_EVIDENCE.md](examples/REWRITE_EVIDENCE.md) |
 
 ## AI-native 一键安装提示词
 
@@ -139,6 +136,7 @@ powershell -ExecutionPolicy Bypass -File scripts/setup-env.ps1
 
 - **[yuchen486（郭雨辰）](https://github.com/yuchen486)**：项目发起者与共同维护者，负责整体架构、纯黑白单页 A4 排版与字体回退引擎、AI-native 安装入口、从历史对话建档与招聘原帖核验工作流及[兼职数学教师真实案例](docs/cases/codex-math-tutor/README.md)。
 - **[yuxuan6426（缪雨轩 · Yuxuan Miao）](https://github.com/yuxuan6426)**：共同维护者，负责竞争力文案与照抄率审计（`audit:copy`）、跨会话经历 CLI（`growth`）、多岗位条目覆写、跨平台字体自愈、纯轻链接与全生态 Agent 互联架构（`link-agents` / `agent-server` / `llms.txt` / `schema.md`）及[跨赛道双岗位真实案例](examples/yuxuan-miao/EVIDENCE.md)（[个人主页](https://www.yuxuan.wiki/)）。
+- **[Monica-423（何亦婷）](https://github.com/Monica-423)**：共同维护者，负责 Codex 日常对话自动收录钩子（`UserPromptSubmit`）、开发/部署工作区隔离守卫（`.targeted-resume-development`）、Streamable HTTP MCP 兼容修复以及 Codex / 豆包 / ChatGPT Dots 跨宿主集成实测与[实测报告](docs/field-testing/agent-integration-field-report-2026-12-08.md)。
 - **AI 协作代理**：OpenAI Codex 与 Antigravity / Google DeepMind。
 
 ## 许可与贡献

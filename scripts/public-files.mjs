@@ -25,7 +25,10 @@ export const staticInputs = new Map([
   ...realCaseFiles.map((file) => [file, file]),
 ]);
 
-export const staticFiles = [...staticInputs.keys(), 'index.html', 'sample-resume.pdf',
+export const staticFiles = [...staticInputs.keys(), 'index.html', 'sample-resume.html', 'sample-resume.pdf',
+  'previews/sample-resume.png',
+  'previews/yuxuan-miao-zh-CN.png', 'previews/yuxuan-miao-en.png',
+  'previews/yuxuan-miao-ai4s-zh-CN.png', 'previews/yuxuan-miao-ai4s-en.png',
   'yuxuan-miao-zh-CN.pdf', 'yuxuan-miao-zh-CN.html',
   'yuxuan-miao-en.pdf', 'yuxuan-miao-en.html',
   'yuxuan-miao-ai4s-zh-CN.pdf', 'yuxuan-miao-ai4s-zh-CN.html',
@@ -47,7 +50,7 @@ export const sourceFiles = [
   ...['acceptance.mjs', 'agent-server.mjs', 'audit-copy.mjs', 'build.mjs', 'delivery.mjs',
     'desktop.mjs', 'ensure-fonts.mjs', 'export.mjs', 'growth.mjs', 'inspect-pdf.mjs',
     'codex-capture.mjs', 'install-capture-hooks.mjs', 'install-codex-capture.mjs',
-    'link-agents.mjs', 'pdf-input.mjs', 'prompt-capture.mjs',
+    'landing-page.mjs', 'link-agents.mjs', 'pdf-input.mjs', 'prompt-capture.mjs',
     'public-files.mjs', 'release.mjs', 'serve.mjs',
     'setup-env.ps1', 'setup-env.sh'].map((file) => 'scripts/' + file),
   ...['SKILL.md', 'agents/openai.yaml', 'delivery.json',

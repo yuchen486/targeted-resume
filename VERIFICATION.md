@@ -70,3 +70,11 @@ Windows，Node.js `v24.16.0`。在 `develop` 完成以下改动与回归：
 - `src/release-styles.mjs` 与 `scripts/desktop.mjs` 将内部默认版式标识改为语义名 `mono-highlight-a4`，公开文档、技能总索引、`llms.txt` 与安装提示词全面清除「13 号」「Style 13」「小豆」及内部纠偏术语；
 - 重构 `README.md` 顶部徽章、锚点快链与案例/AI 入口/CLI/目录对齐表格，并与 `INSTALL_PROMPT.md` 保持中英双语逐字同步；
 - `node scripts/ensure-fonts.mjs`、`node scripts/audit-copy.mjs`（8 份样例零告警）、`node scripts/acceptance.mjs`（29 项核心检查 + 活跃公开文档旧术语防回流门禁与统一命名校验全通）、`node scripts/build.mjs`（29 个静态文件）与 `node scripts/release.mjs`（`v1.3.2` 源码与静态归档及 `SHA256SUMS.txt`）全部通过。
+
+## 2026-12-08 v1.3.3 标杆产品官网、README 徽章净化与维护者补齐验收
+
+Windows，Node.js `v24.16.0`。
+
+- 在 `README.md` 去除不稳定第三方 `img.shields.io` 徽章（仅保留 GitHub 原生 CI 徽章与直链导航），正式补齐共同维护者 `Monica-423（何亦婷）`；
+- 新增 `scripts/landing-page.mjs` 并接入 `scripts/build.mjs`，将 GitHub Pages 首页升级为中英双语切换、交互式四段技术链动画、真实高清双岗 A4 对比预览（带点击放大灯箱）与同步自 `INSTALL_PROMPT.md` 的一键复制安装台，原虚构基线样例迁至 `sample-resume.html`；
+- `node scripts/ensure-fonts.mjs`、`node scripts/audit-copy.mjs`、`node scripts/acceptance.mjs`（含产品页、共同维护者与零 `img.shields.io` 校验）、`node scripts/build.mjs`（35 个静态文件，含 5 张高清预览图与 `sample-resume.html`）与 `node scripts/release.mjs`（`v1.3.3` 归档）全部通过，并完成本地浏览器渲染、双语切换、灯箱与交互实检。

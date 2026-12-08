@@ -13,6 +13,7 @@ import { inspectPdfPages, withPdf } from './pdf-input.mjs';
 import { realCaseFiles, sourceFiles } from './public-files.mjs';
 import { auditRoleDifferentiation, auditVariantCopy } from './audit-copy.mjs';
 import { detectAndMountAgents, inspectMountedAgents, renderForwardingSkill } from './link-agents.mjs';
+import { extractInstallPrompts, renderLandingPage } from './landing-page.mjs';
 import { startAgentServer } from './agent-server.mjs';
 import {
   addGrowthEntry,
@@ -723,7 +724,20 @@ for (const relDoc of [...docPathsToScan, ...optionalCaseDocs]) {
 }
 const readmeRaw = await readFile(join(root, 'README.md'), 'utf8');
 assert.match(readmeRaw, /OpenAI Codex/u, 'README.md 应完整保留 OpenAI Codex 协作署名。');
+assert.match(readmeRaw, /Monica-423/u, 'README.md 应包含共同维护者 Monica-423（何亦婷）。');
+assert.doesNotMatch(readmeRaw, /img\.shields\.io/u, 'README.md 不应依赖易超时的第三方 img.shields.io 徽章。');
 assert.equal(defaultStyleId, 'mono-highlight-a4', '默认版式 ID 应为语义名 mono-highlight-a4。');
+
+const landingPreviewHtml = renderLandingPage({
+  version: (await readJson(join(root, 'package.json'))).version,
+  prompts: extractInstallPrompts(await readFile(join(root, 'INSTALL_PROMPT.md'), 'utf8')),
+});
+for (const token of ['Targeted Resume', 'yuchen486', 'yuxuan6426', 'Monica-423', 'previews/yuxuan-miao-zh-CN.png', 'sample-resume.html']) {
+  assert.ok(landingPreviewHtml.includes(token), `产品页 HTML 应包含关键元素：${token}`);
+}
+const inlineScriptMatch = /<script>([\s\S]*?)<\/script>/u.exec(landingPreviewHtml);
+assert.ok(inlineScriptMatch, '产品页应包含内联交互脚本。');
+assert.doesNotThrow(() => new Function(inlineScriptMatch[1]), '产品页内联交互脚本必须通过语法解析。');
 
 // Active public & AI-readable docs clean-room check: canonical display name and zero legacy numbering/alias.
 const activePublicDocs = [
