@@ -5,6 +5,7 @@ import { access, readFile, writeFile, mkdir, copyFile, mkdtemp } from 'node:fs/p
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseResume } from '../src/data.mjs';
+import { defaultStyleId } from '../src/release-styles.mjs';
 import pdfMake from 'pdfmake';
 import { OPS } from 'pdfjs-dist/legacy/build/pdf.mjs';
 import { exportResume, readJson, renderDesktop } from './desktop.mjs';
@@ -722,6 +723,27 @@ for (const relDoc of [...docPathsToScan, ...optionalCaseDocs]) {
 }
 const readmeRaw = await readFile(join(root, 'README.md'), 'utf8');
 assert.match(readmeRaw, /OpenAI Codex/u, 'README.md 应完整保留 OpenAI Codex 协作署名。');
+assert.equal(defaultStyleId, 'mono-highlight-a4', '默认版式 ID 应为语义名 mono-highlight-a4。');
+
+// Active public & AI-readable docs clean-room check: canonical display name and zero legacy numbering/alias.
+const activePublicDocs = [
+  'README.md', 'INSTALL_PROMPT.md', 'AGENTS.md', 'CLAUDE.md', 'PROJECT_BRIEF.md',
+  'CONTRIBUTING.md', 'llms.txt', 'docs/multi-agent-connect.md',
+  'skills/targeted-resume/SKILL.md', 'skills/targeted-resume/agents/openai.yaml',
+  'skills/targeted-resume/references/zh-CN/workflow.md', 'skills/targeted-resume/references/en/workflow.md',
+  'scripts/link-agents.mjs', 'scripts/agent-server.mjs',
+];
+const legacyPublicPatterns = [/13\s*号/u, /\bStyle\s*13\b/iu, /版式编号为\s*13/u, /小豆/u];
+for (const relDoc of activePublicDocs) {
+  const text = await readFile(join(root, relDoc), 'utf8');
+  for (const pat of legacyPublicPatterns) {
+    assert.doesNotMatch(text, pat, `${relDoc} 仍含有旧版编号或旧称呼：${pat}`);
+  }
+}
+for (const canonicalDoc of ['README.md', 'llms.txt', 'skills/targeted-resume/SKILL.md', 'skills/targeted-resume/agents/openai.yaml']) {
+  const text = await readFile(join(root, canonicalDoc), 'utf8');
+  assert.ok(text.includes('Targeted Resume｜职业经历库'), `${canonicalDoc} 应与统一展示名「Targeted Resume｜职业经历库」保持一致。`);
+}
 
 // Agent entrypoints, skill delivery manifest, and install-prompt parity.
 const pkg = await readJson(join(root, 'package.json'));

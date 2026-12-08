@@ -1,25 +1,25 @@
-# Targeted Resume · 职业经历库与全生态 Agent 单页简历引擎
+# Targeted Resume｜职业经历库
 
-> 面向全生态本地与在线 Agent（本地：WorkBuddy / Qoder / Codex / Claude Code / Antigravity / Cursor / Windsurf / Trae；在线：Muse / 小豆 / Dots / Coze / Dify / ChatGPT Actions）的可溯源个人职业经历库与 13 号纯黑白单页 A4 简历引擎（Apache-2.0）。支持一句话从授权历史对话与工作区项目建档、核对真实招聘原帖、反防御文案门禁审计、本地一次部署多 Agent 共享及云端容器长生命周期常驻运行。
+> 从对话建档、按岗定制单页 A4 简历、全生态 Agent 互联（Apache-2.0）。支持本地桌面与编程 Agent（WorkBuddy / Qoder / Codex / Claude Code / Antigravity / Cursor / Windsurf / Trae）纯轻链接互通，以及云端容器常驻对接在线 Agent（Muse / 豆包 / Dots / Coze / Dify / ChatGPT Actions）。
 
 ## 核心能力闭环（Three Core Loops & Multi-Agent Hub）
 
-1. **从对话、工作区或现有材料建档（Zero-to-One Profile Modeling）**：从宿主经授权可访问的本地/云端对话记录、指定项目工作区或简历/PDF/扫描件中提取并交叉核对职业事实，写入 `private/profile.json`（保留稳定 `factId` / `detailId` 与有效直接联系方式），多源口径差异记入 `private/evidence.md`。
-2. **核对真实岗位原帖并按岗出简历（Live Job Verification & Role-Targeted A4）**：优先调用博查（`bocha-web-search`）按公开关键词检索岗位并核对招聘原帖（截止日期、试讲/面试形式、资格门槛），提炼 3–5 条录用硬判据，置顶唯一核心履历 `highlight.factId`，通过 `audit-copy.mjs` 门禁后生成 13 号纯黑白单页 A4 PDF 与离线 HTML。
+1. **从对话、工作区或材料建档（Zero-to-One Profile Modeling）**：从宿主经授权可访问的本地/云端对话记录、指定项目工作区或简历/PDF/扫描件中提取并交叉核对职业事实，写入 `private/profile.json`（保留稳定 `factId` / `detailId` 与有效直接联系方式），多源口径差异记入 `private/evidence.md`。
+2. **核对真实招聘原帖并按岗出简历（Live Job Verification & Role-Targeted A4）**：优先调用博查（`bocha-web-search`）按公开关键词检索岗位并核对招聘原帖（截止日期、试讲/面试形式、资格门槛），提炼 3–5 条录用硬判据，置顶唯一核心履历 `highlight.factId`，通过 `audit-copy.mjs` 竞争力与联系方式门禁后输出 `mono-highlight-a4` 纯黑白单页 A4 PDF 与离线 HTML。
 3. **本地多端互通与云端长周期常驻（Deploy Once Locally or in Cloud）**：
    - **本地互联**：部署目录运行 `scripts/setup-env.*`（无开发标记时自动触发）或 `node scripts/link-agents.mjs` 挂载 `<= 12` 行的纯轻链接转发桩与 `stdio` MCP 配置，通过跨进程文件锁共享同一 `private/` 目录；Codex（已实测）与 Claude Code（可选）可通过 `node scripts/install-capture-hooks.mjs` 启用本地对话收录钩子。
-   - **云端常驻**：`docker compose up -d`（`scripts/agent-server.mjs`，可选 `--audit-log` 脱敏日志）单进程提供 Bearer REST API、`/openapi.json`（OpenAPI 3.1）、`POST /mcp`（Streamable HTTP MCP，含 `initialize.instructions`、`prompts` 与幂等写入参数）、`/.well-known/agent-skill.md` 与短期 HMAC 签名成品下载直链，配合 [docs/multi-agent-connect.md](docs/multi-agent-connect.md) 策略卡供具备对应连接器的在线智能体持续读写。
+   - **云端常驻**：`docker compose up -d`（`scripts/agent-server.mjs`，可选 `--audit-log` 脱敏日志）单进程提供 Bearer REST API、`/openapi.json`（OpenAPI 3.1）、`POST /mcp`（Streamable HTTP MCP，含 `initialize.instructions`、`prompts` 与幂等写入参数）、`/.well-known/agent-skill.md` 与短期 HMAC 签名成品下载直链，配合 [docs/multi-agent-connect.md](docs/multi-agent-connect.md) 策略卡供在线智能体持续读写。
 
 ## Agent 检索与执行入口（Entrypoints for Agents）
 
-- [README.md](https://github.com/yuchen486/targeted-resume/blob/main/README.md)：项目总览、中英双语一键安装提示词与环境说明
+- [README.md](https://github.com/yuchen486/targeted-resume/blob/main/README.md)：项目总览、真实案例、中英双语一键安装提示词与工作区结构
 - [INSTALL_PROMPT.md](https://github.com/yuchen486/targeted-resume/blob/main/INSTALL_PROMPT.md)：独立中英双语一键安装与多端互联提示词
-- [docs/multi-agent-connect.md](https://github.com/yuchen486/targeted-resume/blob/main/docs/multi-agent-connect.md)：WorkBuddy、Qoder 本地互联及 Muse、小豆、Dots、Coze、Dify 云端常驻接入指南
-- [docs/field-testing/agent-integration-field-report-2026-12-08.md](https://github.com/yuchen486/targeted-resume/blob/main/docs/field-testing/agent-integration-field-report-2026-12-08.md)：Codex、豆包与 ChatGPT Dots 的实测结果、修复记录和待验收项
-- [docs/codex-automatic-capture.md](https://github.com/yuchen486/targeted-resume/blob/main/docs/codex-automatic-capture.md)：本地对话自动收录钩子（Codex 已实测、可选 Claude Code）的安装、证据范围与验收步骤
-- [AGENTS.md](https://github.com/yuchen486/targeted-resume/blob/main/AGENTS.md) / [CLAUDE.md](https://github.com/yuchen486/targeted-resume/blob/main/CLAUDE.md) / [.cursor/rules/targeted-resume.mdc](https://github.com/yuchen486/targeted-resume/blob/main/.cursor/rules/targeted-resume.mdc)：工作区规则入口
 - [skills/targeted-resume/SKILL.md](https://github.com/yuchen486/targeted-resume/blob/main/skills/targeted-resume/SKILL.md)：工作区完整版技能总索引与分册路由枢纽（宿主侧挂载 `<= 12` 行纯轻链接转发桩）
-- [定位与防回潮规范（中文）](https://github.com/yuchen486/targeted-resume/blob/main/skills/targeted-resume/references/zh-CN/positioning.md) · [English Positioning](https://github.com/yuchen486/targeted-resume/blob/main/skills/targeted-resume/references/en/positioning.md)
+- [docs/multi-agent-connect.md](https://github.com/yuchen486/targeted-resume/blob/main/docs/multi-agent-connect.md)：本地 WorkBuddy / Qoder / Codex / Claude 互联及云端 Muse / 豆包 / Dots / Coze / Dify 接入与策略卡
+- [docs/codex-automatic-capture.md](https://github.com/yuchen486/targeted-resume/blob/main/docs/codex-automatic-capture.md)：本地对话自动收录钩子（Codex 已实测、可选 Claude Code）的安装、证据范围与验收步骤
+- [docs/field-testing/agent-integration-field-report-2026-12-08.md](https://github.com/yuchen486/targeted-resume/blob/main/docs/field-testing/agent-integration-field-report-2026-12-08.md)：Codex、豆包与 ChatGPT Dots 的实测结果、修复落地与待复测项
+- [AGENTS.md](https://github.com/yuchen486/targeted-resume/blob/main/AGENTS.md) / [CLAUDE.md](https://github.com/yuchen486/targeted-resume/blob/main/CLAUDE.md) / [.cursor/rules/targeted-resume.mdc](https://github.com/yuchen486/targeted-resume/blob/main/.cursor/rules/targeted-resume.mdc)：工作区规则入口
+- [岗位定位与竞争力改写规范（中文）](https://github.com/yuchen486/targeted-resume/blob/main/skills/targeted-resume/references/zh-CN/positioning.md) · [English Positioning](https://github.com/yuchen486/targeted-resume/blob/main/skills/targeted-resume/references/en/positioning.md)
 - [五步执行流程（中文）](https://github.com/yuchen486/targeted-resume/blob/main/skills/targeted-resume/references/zh-CN/workflow.md) · [English Workflow](https://github.com/yuchen486/targeted-resume/blob/main/skills/targeted-resume/references/en/workflow.md)
 - [v1 数据契约与命令速查（中文）](https://github.com/yuchen486/targeted-resume/blob/main/skills/targeted-resume/references/zh-CN/schema.md) · [English Schema & CLI](https://github.com/yuchen486/targeted-resume/blob/main/skills/targeted-resume/references/en/schema.md)
 - [跨会话自增长契约（中文）](https://github.com/yuchen486/targeted-resume/blob/main/skills/targeted-resume/references/zh-CN/growth.md) · [English Growth Contract](https://github.com/yuchen486/targeted-resume/blob/main/skills/targeted-resume/references/en/growth.md)
@@ -31,7 +31,7 @@
 powershell -ExecutionPolicy Bypass -File scripts/setup-env.ps1   # Windows
 bash scripts/setup-env.sh                                        # macOS / Linux
 
-# 本地多 Agent 智能挂载与云端常驻服务
+# 本地多 Agent 挂载、对话钩子与云端常驻服务
 node scripts/ensure-fonts.mjs
 node scripts/link-agents.mjs [--all] [--status] [--print-mcp]
 node scripts/install-capture-hooks.mjs --host codex|claude|all
@@ -41,7 +41,7 @@ docker compose up -d                                             # 云端长周�
 
 # 经历库跨会话维护、文案审计与单页 A4 导出
 node scripts/growth.mjs status | init | pause | resume
-node scripts/growth.mjs add --id <factId> --source "<来源>" --excerpt "<摘录>" [--fact-json <JSON或文件>]
+node scripts/growth.mjs add --id <factId> --source "<来源>" --excerpt "<摘录>" [--if-absent] [--skip-if-paused]
 node scripts/growth.mjs merge --id <factId> [--fact-json <JSON或文件>]
 node scripts/growth.mjs revert --id <factId>
 node scripts/audit-copy.mjs --profile private/profile.json --variant private/<target>/<lang>/variant.json

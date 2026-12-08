@@ -102,7 +102,7 @@ export async function exportResume({ profile, variant, out, htmlOut, styleId = d
   if (extname(pdfPath).toLowerCase() !== '.pdf' || extname(htmlPath).toLowerCase() !== '.html') {
     throw new Error('PDF 和成品页的输出路径应分别以 .pdf 和 .html 结尾。');
   }
-  if (styleId !== defaultStyleId) throw new Error('最终版式编号为 13。');
+  if (styleId !== defaultStyleId) throw new Error(`仅支持默认版式：${defaultStyleId}（纯黑白单页 A4）。`);
   const readSelection = typeof variant === 'string' || variant instanceof URL ? readJson(variant) : variant;
   const [facts, selection] = await Promise.all([readJson(profile), readSelection]);
   const resume = parseResume(facts, selection);

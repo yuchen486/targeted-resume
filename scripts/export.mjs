@@ -13,7 +13,7 @@ try {
     },
   });
   if (values.help || !values.profile || !values.variant || !values.out) {
-    console.log('npm run export -- --profile <底稿.json> --variant <岗位版.json> --out <简历.pdf> [--html-out <成品.html>] [--style <版式编号>]');
+    console.log('node scripts/export.mjs --profile <底稿.json> --variant <岗位版.json> --out <简历.pdf> [--html-out <成品.html>] [--style mono-highlight-a4]');
     process.exitCode = values.help ? 0 : 1;
   } else {
     const result = await exportResume({

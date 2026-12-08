@@ -17,7 +17,7 @@
 ## 开发约定
 
 - 事实与岗位版分离：`profile.json` 维护稳定 ID 原子事实，`variant.json` 面向目标岗位重构选材与改写，每条 bullet 回溯 `factId` / `detailId`，并按需覆写有底稿支撑的 `title` / `subtitle` / `badge`（字段规则见 `skills/targeted-resume/references/zh-CN/schema.md`）。
-- 版式固定 13 号：A4 单页、纯黑白、按平台优先级嵌入字体子集（中文微软雅黑 → 宋体+黑体 → SIL OFL Noto Sans CJK SC；西文 Times New Roman → Liberation Serif）。
+- 版式规格固定为 `mono-highlight-a4`：A4 纵向单页、纯黑白、按平台优先级嵌入字体子集（中文微软雅黑 → 宋体+黑体 → SIL OFL Noto Sans CJK SC；西文 Times New Roman → Liberation Serif）。
 - 改动代码、数据契约、Agent 入口（`README.md`、`INSTALL_PROMPT.md`、`llms.txt`、`skills/targeted-resume/delivery.json`）或样例后，必须通过 `node scripts/audit-copy.mjs`、`node scripts/acceptance.mjs` 与 `node scripts/build.mjs`；新增公开打包文件须登记到 `scripts/public-files.mjs`。
 - 依赖安装在工作区虚拟环境（优先 Conda，`environment.yml`）与本地 `.cache/`。
 

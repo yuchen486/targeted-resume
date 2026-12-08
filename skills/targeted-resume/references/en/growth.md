@@ -35,6 +35,6 @@ After user authorization, local and online hosts maintain `private/growth-inbox.
 ## Operating Boundaries
 
 - Capture only completed, verifiable facts relevant to career positioning or delivery proof; skip plans, guesses, unrelated chatter, and credentials/PII.
-- Automated capture writes only to `pending` and never auto-merges into `private/profile.json`; run `node scripts/audit-copy.mjs` before export to enforce anti-defensive tone, direct contact info, and non-verbatim rewriting.
+- Automated capture writes only to `pending` and never auto-merges into `private/profile.json`; run `node scripts/audit-copy.mjs` before export to enforce direct contact info, competitive direct phrasing, and non-verbatim rewriting.
 - Without consent or while `capturePaused: true`, do not capture automatically across sessions; `private/` stays local and Git-ignored.
 - Send only public company, role, city, or domain keywords when researching job listings.

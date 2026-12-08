@@ -1,1 +1,1 @@
-export const defaultStyleId = '13';
+export const defaultStyleId = 'mono-highlight-a4';

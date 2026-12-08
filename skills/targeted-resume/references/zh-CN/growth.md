@@ -35,6 +35,6 @@
 ## 运行边界
 
 - 只收录与职业建档、能力证明和岗位交付直接相关的已完成、可核实事实；跳过计划、猜测、无关闲聊与敏感凭据/隐私数据。
-- 自动收录只进入 `pending` 待核箱，不得自动合并进 `private/profile.json`；导出前必须执行 `node scripts/audit-copy.mjs` 校验反防御表达、直接联系方式与非照抄改写。
+- 自动收录只进入 `pending` 待核箱，不得自动合并进 `private/profile.json`；导出前必须执行 `node scripts/audit-copy.mjs` 校验直接联系方式、岗位竞争力改写与非照抄底稿。
 - 未经授权或处于 `capturePaused: true` 时不主动跨会话收录；`private/` 留在本地工作区且 Git 忽略，不进入公开发布包。
 - 检索岗位要求时只发送公开公司、岗位、地区或业务关键词。

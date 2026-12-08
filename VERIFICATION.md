@@ -61,3 +61,12 @@ Windows，Node.js `v24.16.0`。合并 `origin/docs/field-integration-findings` �
   - `prompt-capture.mjs` + `install-capture-hooks.mjs`（Codex 与可选 Claude Code 钩子安装幂等、保留既有配置、开发目录拦截、本机存在文件与公开 `https://` 链接证据识别、私有聊天/内网/带密钥参数链接拦截）；
   - `agent-server.mjs` 的 MCP `initialize.instructions`、`prompts/list` & `prompts/get`（`career-capture-policy`）、`growth_manage` 幂等与暂停安全（`ifAbsent`、`skipIfPaused`），以及 `--audit-log` 脱敏 JSONL 校验（确认零 API 密钥、零履历正文泄露）。
 - `node scripts/build.mjs` & `node scripts/release.mjs`：构建 29 个静态文件；生成 `targeted-resume-workspace-v1.3.1.zip`（78 个文件，约 190 KB，无 `private/` 与原始测试日志残留）与 `targeted-resume-static-v1.3.1.zip`（29 个文件）及 `SHA256SUMS.txt`。
+
+## 2026-12-08 v1.3.2 命名统一、视觉重构、语义版式与净室门禁验收
+
+Windows，Node.js `v24.16.0`。在 `develop` 完成以下改动与回归：
+
+- 统一全仓对外与技能展示名为 `Targeted Resume｜职业经历库`（技术标识保持 `targeted-resume`）；
+- `src/release-styles.mjs` 与 `scripts/desktop.mjs` 将内部默认版式标识改为语义名 `mono-highlight-a4`，公开文档、技能总索引、`llms.txt` 与安装提示词全面清除「13 号」「Style 13」「小豆」及内部纠偏术语；
+- 重构 `README.md` 顶部徽章、锚点快链与案例/AI 入口/CLI/目录对齐表格，并与 `INSTALL_PROMPT.md` 保持中英双语逐字同步；
+- `node scripts/ensure-fonts.mjs`、`node scripts/audit-copy.mjs`（8 份样例零告警）、`node scripts/acceptance.mjs`（29 项核心检查 + 活跃公开文档旧术语防回流门禁与统一命名校验全通）、`node scripts/build.mjs`（29 个静态文件）与 `node scripts/release.mjs`（`v1.3.2` 源码与静态归档及 `SHA256SUMS.txt`）全部通过。

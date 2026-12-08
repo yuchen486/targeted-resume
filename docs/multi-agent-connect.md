@@ -155,8 +155,8 @@ if ($LASTEXITCODE -ne 0) { throw '隧道客户端配置或诊断失败。' }
 ### 4. 小红书 RED Skill 及个人搭子智能体
 发布或自用 **RED Skill** 口令卡时，可直接挂载仓库安装口令（本地 Agent 用）或云端实例口令（在线 Agent 用）：
 ```text
-【Skill 名称】Targeted Resume · 职业经历库与一页 A4 简历引擎
-【在线接入】读取 https://<你的域名>/.well-known/agent-skill.md ，携带 Authorization: Bearer <你的密钥> 调用 /mcp 或 /api/v1/* 接口，支持一句话建档、核对招聘原帖与导出 13 号纯黑白单页 A4 PDF。
+【Skill 名称】Targeted Resume｜职业经历库
+【在线接入】读取 https://<你的域名>/.well-known/agent-skill.md ，携带 Authorization: Bearer <你的密钥> 调用 /mcp 或 /api/v1/* 接口，支持一句话建档、核对招聘原帖与导出纯黑白单页 A4 PDF。
 【本地接入】克隆 https://github.com/yuchen486/targeted-resume，在部署目录运行 scripts/setup-env.ps1（或 .sh）完成验收与纯轻链接挂载，自动打通本机 WorkBuddy / Qoder / Codex / Claude / Cursor。
 ```
 

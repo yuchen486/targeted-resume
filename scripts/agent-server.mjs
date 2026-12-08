@@ -28,10 +28,10 @@ const pkgVersion = JSON.parse(await readFile(join(repoRoot, 'package.json'), 'ut
 const MCP_PROTOCOL_VERSION = '2025-03-26';
 
 export const MCP_SERVER_INSTRUCTIONS = [
-  'Targeted Resume 职业经历库与一页 A4 简历 MCP 网关。',
+  'Targeted Resume｜职业经历库 MCP 网关。',
   '1. 当用户已授权收录且消息包含已完成、有明确出处的职业成果（项目上线、PR/Release、论文/专利、实测指标、教学/客户交付）时，调用 growth_manage(action="add", ifAbsent=true, skipIfPaused=true) 写入待核箱（pending），使用稳定 ID 与真实出处；不得自动合并进 profile.json。',
   '2. 跳过计划、猜测、未完成事项、无来源表述、无关闲聊、敏感凭据/隐私信息，以及 capturePaused=true 状态。',
-  '3. 定制简历前先核对真实岗位要求并读取 profile_get，重构叙事后通过 resume_audit（保留页首直接联系方式、零防御弱化、非照抄底稿），再调用 resume_export 生成单页 A4 PDF 与离线 HTML。',
+  '3. 定制简历前先核对真实岗位要求并读取 profile_get，重构叙事后通过 resume_audit（校验直接联系方式、岗位竞争力改写与非照抄底稿），再调用 resume_export 生成纯黑白单页 A4 PDF 与离线 HTML。',
   '4. 可通过 prompts/list 与 prompts/get 获取内置策略模板（career-capture-policy、tailor-role-resume）。',
 ].join('\n');
 
@@ -82,9 +82,9 @@ export function renderMcpPrompt(name, args = {}) {
           '3. Run resume_audit until zero warnings, then run resume_export and return the PDF/HTML links plus a high-leverage evidence upgrade checklist.',
         ].join('\n')
       : [
-          `请使用 ${connector} 针对「${role}」定制一份 13 号纯黑白单页 A4 简历。`,
+          `请使用 ${connector} 针对「${role}」定制一份纯黑白单页 A4 简历。`,
           '1. 核对真实招聘原帖（截止时间、考核/试讲形式、资格门槛与优先项），提炼 3–5 条录用硬判据。',
-          '2. 调用 profile_get 读取底稿，重构 headline、唯一置顶重点 highlight.factId 与条目动词焦点，禁止自曝短板或高比例照抄底稿，页首保留有效直接联系方式。',
+          '2. 调用 profile_get 读取底稿，重构 headline、唯一置顶重点 highlight.factId 与条目动词焦点，用直接可核实的成果表达竞争力并保留页首直接联系方式。',
           '3. 先通过 resume_audit（零告警），再调用 resume_export 输出单页 A4 PDF 与离线 HTML，并附上投递前增分补料清单。',
         ].join('\n');
     return {
@@ -211,7 +211,7 @@ export const MCP_TOOLS = [
   },
   {
     name: 'resume_audit',
-    description: '对岗位定制版 variant.json 执行反防御表达、直接联系方式与底稿照抄率门禁审计。(Run anti-defensive phrasing, contact presence, and verbatim-copy audit.)',
+    description: '对岗位定制版 variant.json 执行竞争力改写、直接联系方式与底稿照抄率门禁审计。(Run direct-phrasing, contact-presence, and verbatim-copy audit.)',
     inputSchema: {
       type: 'object',
       required: ['variant'],
@@ -224,7 +224,7 @@ export const MCP_TOOLS = [
   },
   {
     name: 'resume_export',
-    description: '先执行反防御文案审计，通过后编译生成 13 号纯黑白单页 A4 PDF 与离线 HTML，返回本地路径及可点击下载链接。(Audit and compile a single-page A4 résumé PDF + offline HTML.)',
+    description: '先执行岗位竞争力文案审计，通过后编译生成纯黑白单页 A4 PDF 与离线 HTML，返回本地路径及可点击下载链接。(Audit and compile a monochrome single-page A4 résumé PDF + offline HTML.)',
     inputSchema: {
       type: 'object',
       required: ['variant'],
@@ -581,7 +581,7 @@ export function buildOpenApiSpec(baseUrl) {
       '/api/v1/audit': {
         post: {
           operationId: 'auditResumeVariant',
-          summary: '运行反防御表达、直接联系方式与照抄率审计',
+          summary: '运行岗位竞争力改写、直接联系方式与照抄率审计',
           requestBody: {
             required: true,
             content: { 'application/json': { schema: { type: 'object', required: ['variant'], properties: { variant: { type: 'object' }, profile: { type: 'object' } } } } },
@@ -592,7 +592,7 @@ export function buildOpenApiSpec(baseUrl) {
       '/api/v1/export': {
         post: {
           operationId: 'exportResumeA4',
-          summary: '编译生成 13 号纯黑白单页 A4 PDF 与离线 HTML，返回短期签名直链',
+          summary: '编译生成纯黑白单页 A4 PDF 与离线 HTML，返回短期签名直链',
           requestBody: {
             required: true,
             content: {
@@ -614,7 +614,7 @@ export function buildOpenApiSpec(baseUrl) {
 
 export function renderOnlineSkillGuide(baseUrl) {
   return [
-    '# Targeted Resume · 在线与多端 Agent 接入契约',
+    '# Targeted Resume｜职业经历库 · 在线与多端 Agent 接入契约',
     '',
     `服务基地址（Base URL）：\`${baseUrl}\``,
     '鉴权方式：`Authorization: Bearer <TARGETED_RESUME_API_KEY>`',
@@ -631,7 +631,7 @@ export function renderOnlineSkillGuide(baseUrl) {
     '',
     '## 执行准则',
     '1. 建档与收录：从授权记录提取可核实事实，通过 `growth_manage`（自动收录建议传 `ifAbsent: true, skipIfPaused: true`，仅入待核箱）或 `profile_put` 维护稳定 `factId` / `detailId`，页首至少保留一项有效邮箱或电话。',
-    '2. 岗位定制：核对真实招聘原帖提炼 3–5 条硬判据，重构 `headline`、唯一重点 `highlight.factId` 与条目焦点，禁止使用自我拆台、免责套话或被动降级动词，禁止高比例逐字照抄底稿。',
+    '2. 岗位定制：核对真实招聘原帖提炼 3–5 条硬判据，重构 `headline`、唯一重点 `highlight.factId` 与条目焦点，通过 `resume_audit` 校验直接联系方式与岗位竞争力改写。',
     '3. 交付：调用 `resume_export`（或 `POST /api/v1/export`），将返回的 `pdfUrl` 与 `htmlUrl` 签名直链直接发给用户点击预览和下载。',
     '',
   ].join('\n');
