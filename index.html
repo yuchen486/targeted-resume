@@ -3,10 +3,10 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>Targeted Resume｜职业经历库 — 从对话建档、按岗定制单页 A4 简历、全生态 Agent 互联</title>
-  <meta name="description" content="Targeted Resume｜职业经历库：从对话与项目建档、核对招聘原帖定制纯黑白单页 A4 简历，支持本地多 Agent 纯轻链接共享与云端 MCP/OpenAPI 常驻。">
+  <title>Targeted Resume｜职业经历库 — 平时跟 AI 干活，履历自己长好；投什么岗，一页 A4 刚好拿去投</title>
+  <meta name="description" content="Targeted Resume｜职业经历库：平时跟 AI 协作时自动沉淀带出处的个人履历，随时一句话撤回；投递时核对真实招聘要求，定制打印级纯黑白单页 A4 简历。">
   <meta property="og:title" content="Targeted Resume｜职业经历库">
-  <meta property="og:description" content="从对话建档、按岗定制纯黑白单页 A4 简历、全生态 Agent 互联（Apache-2.0）。">
+  <meta property="og:description" content="平时跟 AI 干活，履历自己长好；投什么岗，一页 A4 刚好拿去投（Apache-2.0 开源）。">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://yuchen486.github.io/targeted-resume/">
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -38,9 +38,8 @@
 
     *, *::before, *::after { box-sizing: border-box; }
     html { scroll-behavior: smooth; background: var(--bg); color: var(--ink); font-family: var(--font-sans); -webkit-font-smoothing: antialiased; }
-    body { margin: 0; overflow-x: hidden; line-height: 1.6; }
+    body { margin: 0; overflow-x: hidden; line-height: 1.65; }
 
-    /* Architectural subtle paper dot-grid background */
     .canvas-bg {
       position: fixed;
       inset: 0;
@@ -49,24 +48,23 @@
       background-color: var(--bg);
       background-image:
         radial-gradient(circle at 50% -10%, rgba(37, 99, 235, 0.07), transparent 52%),
-        radial-gradient(rgba(10, 10, 10, 0.085) 1px, transparent 1px);
+        radial-gradient(rgba(10, 10, 10, 0.08) 1px, transparent 1px);
       background-size: 100% 100%, 24px 24px;
       mask-image: linear-gradient(to bottom, rgba(0,0,0,0.95) 0%, rgba(0,0,0,0.5) 55%, rgba(0,0,0,0.18) 100%);
     }
 
     a { color: inherit; text-decoration: none; }
     button { font: inherit; color: inherit; cursor: pointer; }
-
     .container { width: min(1120px, calc(100% - 32px)); margin-inline: auto; }
 
-    /* Sticky glass navigation */
+    /* Navigation */
     .nav-wrap {
       position: sticky;
       top: 0;
       z-index: 50;
       backdrop-filter: saturate(180%) blur(14px);
       -webkit-backdrop-filter: saturate(180%) blur(14px);
-      background: rgba(250, 250, 250, 0.82);
+      background: rgba(250, 250, 250, 0.84);
       border-bottom: 1px solid var(--line);
     }
     .nav {
@@ -97,11 +95,7 @@
       box-shadow: 0 2px 8px rgba(0, 0, 0, 0.16);
     }
     .brand-sep { color: var(--ink-3); font-weight: 400; }
-    .nav-links {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-    }
+    .nav-links { display: flex; align-items: center; gap: 4px; }
     .nav-links a {
       font-size: 0.88rem;
       font-weight: 500;
@@ -150,9 +144,9 @@
     }
     .nav-gh:hover { background: #262626; transform: translateY(-1px); }
 
-    /* Centered Hero */
+    /* Hero */
     .hero {
-      padding: clamp(56px, 9vw, 104px) 0 clamp(44px, 6vw, 72px);
+      padding: clamp(56px, 8.5vw, 96px) 0 clamp(40px, 5vw, 64px);
       text-align: center;
     }
     .hero-pill {
@@ -196,24 +190,18 @@
     .hero h1 {
       margin: 0 auto 20px;
       max-width: 980px;
-      font-size: clamp(2.15rem, 5vw, 3.65rem);
-      line-height: 1.12;
+      font-size: clamp(2.05rem, 4.6vw, 3.5rem);
+      line-height: 1.16;
+      letter-spacing: -0.03em;
       font-weight: 800;
-      letter-spacing: -0.035em;
       color: var(--ink);
-    }
-    .hero h1 .muted-accent {
-      background: linear-gradient(120deg, #0a0a0a 15%, #2563eb 95%);
-      -webkit-background-clip: text;
-      background-clip: text;
-      color: transparent;
     }
     .hero-sub {
       margin: 0 auto 32px;
-      max-width: 680px;
-      font-size: clamp(1rem, 1.8vw, 1.15rem);
+      max-width: 720px;
+      font-size: clamp(1rem, 1.45vw, 1.12rem);
       color: var(--ink-2);
-      line-height: 1.72;
+      line-height: 1.75;
     }
     .hero-cta {
       display: flex;
@@ -228,355 +216,421 @@
       justify-content: center;
       gap: 8px;
       padding: 12px 22px;
-      border-radius: 12px;
-      font-size: 0.94rem;
+      border-radius: 999px;
       font-weight: 600;
+      font-size: 0.94rem;
       border: 1px solid transparent;
-      transition: transform 0.22s var(--ease), box-shadow 0.22s var(--ease), background 0.22s var(--ease), border-color 0.22s var(--ease);
+      transition: all 0.22s var(--ease);
     }
     .btn-primary {
       background: var(--ink);
       color: #fff;
       box-shadow: 0 6px 20px -6px rgba(0, 0, 0, 0.35);
     }
-    .btn-primary:hover { background: #1f1f23; transform: translateY(-2px); box-shadow: 0 12px 26px -8px rgba(0, 0, 0, 0.4); }
+    .btn-primary:hover { background: #1f1f1f; transform: translateY(-2px); }
     .btn-secondary {
       background: var(--surface);
       color: var(--ink);
       border-color: var(--line-strong);
       box-shadow: var(--shadow-sm);
     }
-    .btn-secondary:hover { border-color: var(--ink); transform: translateY(-2px); box-shadow: var(--shadow-md); }
+    .btn-secondary:hover { border-color: var(--ink); transform: translateY(-2px); }
 
-    .proof-strip {
+    /* 4 User-Value Cards */
+    .value-grid {
       display: grid;
-      grid-template-columns: repeat(4, minmax(0, 1fr));
+      grid-template-columns: repeat(4, 1fr);
+      gap: 14px;
+      text-align: left;
+    }
+    .value-card {
       background: var(--surface);
       border: 1px solid var(--line);
-      border-radius: var(--radius-lg);
+      border-radius: var(--radius-md);
+      padding: 20px;
       box-shadow: var(--shadow-sm);
-      overflow: hidden;
+      transition: transform 0.24s var(--ease), border-color 0.24s var(--ease), box-shadow 0.24s var(--ease);
     }
-    .proof-item {
-      padding: 20px 18px;
-      text-align: center;
-      border-right: 1px solid var(--line);
-      transition: background 0.25s var(--ease);
+    .value-card:hover {
+      transform: translateY(-3px);
+      border-color: var(--line-strong);
+      box-shadow: var(--shadow-md);
     }
-    .proof-item:last-child { border-right: 0; }
-    .proof-item:hover { background: #fcfcfd; }
-    .proof-val {
-      font-family: var(--font-mono);
-      font-size: 1.25rem;
-      font-weight: 700;
-      letter-spacing: -0.02em;
+    .value-num {
+      font-size: 1.45rem;
+      font-weight: 800;
+      letter-spacing: -0.03em;
       color: var(--ink);
-      margin-bottom: 4px;
+      margin-bottom: 6px;
     }
-    .proof-label {
-      font-size: 0.82rem;
-      color: var(--ink-3);
+    .value-title {
+      font-size: 0.96rem;
+      font-weight: 700;
+      margin-bottom: 6px;
+      color: var(--ink);
+    }
+    .value-desc {
+      font-size: 0.85rem;
+      color: var(--ink-2);
+      margin: 0;
+      line-height: 1.55;
     }
 
-    /* Section framing */
-    section.block { padding: clamp(44px, 6.5vw, 76px) 0; }
+    /* Section chrome */
+    section { padding: clamp(52px, 7vw, 88px) 0; }
     .section-head {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
+      max-width: 820px;
+      margin: 0 auto 36px;
       text-align: center;
-      margin-bottom: 34px;
     }
     .eyebrow {
-      font-family: var(--font-mono);
-      font-size: 0.76rem;
-      font-weight: 600;
+      display: inline-block;
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
       text-transform: uppercase;
-      letter-spacing: 0.1em;
       color: var(--accent);
       background: var(--accent-soft);
-      padding: 4px 10px;
+      padding: 4px 12px;
       border-radius: 999px;
       margin-bottom: 12px;
     }
     .section-head h2 {
-      margin: 0 0 10px;
-      font-size: clamp(1.55rem, 3.2vw, 2.25rem);
+      margin: 0 0 12px;
+      font-size: clamp(1.6rem, 3.2vw, 2.35rem);
       letter-spacing: -0.03em;
-      line-height: 1.2;
+      line-height: 1.24;
+      font-weight: 800;
+      text-wrap: balance;
     }
     .section-head p {
       margin: 0;
-      max-width: 640px;
-      color: var(--ink-2);
       font-size: 0.98rem;
+      color: var(--ink-2);
     }
 
-    /* Card base & scroll reveal */
-    .card {
+    /* 4-Step User Experience Stage */
+    .exp-shell {
       background: var(--surface);
       border: 1px solid var(--line);
       border-radius: var(--radius-lg);
-      box-shadow: var(--shadow-sm);
-      transition: transform 0.3s var(--ease), box-shadow 0.3s var(--ease), border-color 0.3s var(--ease);
-    }
-    .card:hover { border-color: var(--line-strong); box-shadow: var(--shadow-md); }
-
-    .reveal {
-      opacity: 1;
-      transform: none;
-      transition: opacity 0.65s var(--ease), transform 0.65s var(--ease);
-    }
-    .js-anim .reveal {
-      opacity: 0;
-      transform: translateY(22px);
-    }
-    .js-anim .reveal.in-view { opacity: 1; transform: translateY(0); }
-
-    /* Interactive 4-Stage Technical Pipeline */
-    .pipeline-shell { padding: 28px; }
-    .pipeline-track {
-      position: relative;
-      display: grid;
-      grid-template-columns: repeat(4, minmax(0, 1fr));
-      gap: 14px;
-      margin-bottom: 22px;
-    }
-    .pipeline-beam {
-      position: absolute;
-      top: 34px;
-      left: 6%;
-      right: 6%;
-      height: 2px;
-      background: linear-gradient(90deg, rgba(10,10,10,0.08), rgba(37,99,235,0.22), rgba(10,10,10,0.08));
+      box-shadow: var(--shadow-md);
       overflow: hidden;
-      z-index: 0;
     }
-    .pipeline-beam::after {
+    .exp-tabs {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      border-bottom: 1px solid var(--line);
+      background: var(--surface-subtle);
+    }
+    .exp-tab {
+      border: 0;
+      background: transparent;
+      padding: 16px 14px;
+      text-align: left;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      border-right: 1px solid var(--line);
+      position: relative;
+      transition: background 0.2s var(--ease);
+    }
+    .exp-tab:last-child { border-right: 0; }
+    .exp-tab:hover { background: rgba(10, 10, 10, 0.025); }
+    .exp-tab.active { background: var(--surface); }
+    .exp-tab.active::after {
       content: '';
       position: absolute;
-      top: 0;
-      left: -30%;
-      width: 30%;
-      height: 100%;
-      background: linear-gradient(90deg, transparent, var(--accent), var(--ink), transparent);
-      animation: flowBeam 3.2s linear infinite;
-    }
-    @keyframes flowBeam {
-      0% { left: -30%; }
-      100% { left: 100%; }
-    }
-    .pipe-node {
-      position: relative;
-      z-index: 1;
-      text-align: left;
-      padding: 16px;
-      border-radius: var(--radius-md);
-      background: var(--bg);
-      border: 1px solid var(--line);
-      transition: all 0.28s var(--ease);
-    }
-    .pipe-node:hover { background: var(--surface); transform: translateY(-2px); border-color: var(--line-strong); }
-    .pipe-node.active {
+      left: 0;
+      right: 0;
+      bottom: -1px;
+      height: 2.5px;
       background: var(--ink);
-      color: #fff;
-      border-color: var(--ink);
-      box-shadow: 0 14px 28px -12px rgba(0, 0, 0, 0.45);
-      transform: translateY(-3px);
     }
-    .pipe-step {
-      font-family: var(--font-mono);
+    .exp-tab-badge {
       font-size: 0.74rem;
       font-weight: 700;
+      color: var(--ink-3);
+      letter-spacing: 0.02em;
+    }
+    .exp-tab.active .exp-tab-badge { color: var(--accent); }
+    .exp-tab-label {
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: var(--ink);
+      line-height: 1.35;
+    }
+
+    .exp-stage {
+      padding: clamp(22px, 3.2vw, 36px);
+      display: grid;
+      grid-template-columns: 1fr 1.15fr;
+      gap: 24px;
+      align-items: stretch;
+    }
+    .exp-prompt-box {
+      background: #111113;
+      color: #f4f4f5;
+      border-radius: var(--radius-md);
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 18px;
+    }
+    .exp-box-tag {
+      font-size: 0.76rem;
+      font-weight: 600;
+      color: #a1a1aa;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .exp-prompt-quote {
+      margin: 0;
+      font-size: clamp(1.06rem, 1.7vw, 1.24rem);
+      line-height: 1.6;
+      font-weight: 600;
+      color: #ffffff;
+    }
+    .exp-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      width: fit-content;
+      padding: 5px 12px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.1);
+      color: #e4e4e7;
+      font-size: 0.8rem;
+      font-weight: 500;
+    }
+
+    .exp-result-box {
+      background: var(--bg);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-md);
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 12px;
+    }
+    .exp-result-tag {
+      font-size: 0.76rem;
+      font-weight: 700;
       color: var(--accent);
-      margin-bottom: 8px;
+    }
+    .exp-result-box h3 {
+      margin: 0;
+      font-size: 1.18rem;
+      letter-spacing: -0.02em;
+      line-height: 1.35;
+    }
+    .exp-result-list {
+      margin: 4px 0 0;
+      padding: 0;
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .exp-result-list li {
+      position: relative;
+      padding-left: 22px;
+      font-size: 0.92rem;
+      color: var(--ink-2);
+      line-height: 1.55;
+    }
+    .exp-result-list li::before {
+      content: '✓';
+      position: absolute;
+      left: 0;
+      top: 0;
+      color: var(--ok);
+      font-weight: 800;
+    }
+
+    /* Cases & A4 Previews */
+    .dual-banner {
       display: flex;
       align-items: center;
       justify-content: space-between;
-    }
-    .pipe-node.active .pipe-step { color: #93c5fd; }
-    .pipe-title { font-weight: 700; font-size: 0.96rem; margin-bottom: 4px; }
-    .pipe-mini { font-size: 0.8rem; color: var(--ink-3); line-height: 1.45; }
-    .pipe-node.active .pipe-mini { color: rgba(255, 255, 255, 0.76); }
-
-    .pipe-detail {
-      border-radius: var(--radius-md);
-      background: #0b0c10;
-      color: #f4f4f5;
-      padding: 22px 24px;
-      display: grid;
-      grid-template-columns: 1.35fr 1fr;
-      gap: 24px;
-      align-items: center;
-      transition: opacity 0.25s var(--ease);
-    }
-    .pipe-detail h3 { margin: 0 0 8px; font-size: 1.08rem; color: #fff; }
-    .pipe-detail p { margin: 0 0 14px; font-size: 0.9rem; color: #d4d4d8; line-height: 1.65; }
-    .chip-row { display: flex; flex-wrap: wrap; gap: 8px; }
-    .code-chip {
-      font-family: var(--font-mono);
-      font-size: 0.76rem;
-      padding: 4px 10px;
-      border-radius: 8px;
-      background: rgba(255, 255, 255, 0.08);
-      border: 1px solid rgba(255, 255, 255, 0.14);
-      color: #e4e4e7;
-    }
-    .pipe-terminal {
-      font-family: var(--font-mono);
-      font-size: 0.79rem;
-      line-height: 1.65;
-      background: rgba(255, 255, 255, 0.04);
-      border: 1px solid rgba(255, 255, 255, 0.1);
-      border-radius: 12px;
-      padding: 14px 16px;
-      color: #a1a1aa;
-      overflow-x: auto;
-    }
-    .pipe-terminal .cmd { color: #93c5fd; }
-    .pipe-terminal .ok { color: #34d399; }
-
-    /* Case Showcase */
-    .case-controls {
-      display: flex;
-      justify-content: center;
-      margin-bottom: 24px;
-    }
-    .seg-control {
-      display: inline-flex;
-      padding: 4px;
-      border-radius: 12px;
+      flex-wrap: wrap;
+      gap: 12px;
       background: var(--surface);
-      border: 1px solid var(--line-strong);
-      box-shadow: var(--shadow-sm);
-      gap: 4px;
-    }
-    .seg-control button {
-      border: 0;
-      background: transparent;
-      padding: 7px 16px;
-      border-radius: 9px;
-      font-size: 0.85rem;
-      font-weight: 600;
-      color: var(--ink-3);
-      transition: all 0.22s var(--ease);
-    }
-    .seg-control button.active {
-      background: var(--ink);
-      color: #fff;
-    }
-
-    .case-grid-2 {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 20px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius-md);
+      padding: 16px 20px;
       margin-bottom: 20px;
+      box-shadow: var(--shadow-sm);
     }
-    .case-card { padding: 24px; display: flex; flex-direction: column; gap: 16px; }
-    .case-meta { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
-    .role-badge {
-      font-family: var(--font-mono);
+    .dual-banner strong { font-size: 0.96rem; }
+    .dual-banner span { font-size: 0.86rem; color: var(--ink-2); }
+
+    .case-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 22px;
+      margin-bottom: 22px;
+    }
+    .case-card {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-lg);
+      padding: 22px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      transition: transform 0.25s var(--ease), box-shadow 0.25s var(--ease);
+    }
+    .case-card:hover { transform: translateY(-3px); box-shadow: var(--shadow-md); }
+    .case-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .case-badge {
+      display: inline-block;
       font-size: 0.74rem;
-      font-weight: 600;
-      padding: 4px 10px;
+      font-weight: 700;
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: var(--surface-subtle);
+      color: var(--ink-2);
+      margin-bottom: 6px;
+    }
+    .case-card h3 {
+      margin: 0;
+      font-size: 1.14rem;
+      letter-spacing: -0.02em;
+      line-height: 1.3;
+    }
+    .case-desc {
+      margin: 0;
+      font-size: 0.89rem;
+      color: var(--ink-2);
+      line-height: 1.6;
+    }
+    .mini-switch {
+      display: inline-flex;
+      padding: 3px;
       border-radius: 999px;
       background: var(--surface-subtle);
       border: 1px solid var(--line);
-      color: var(--ink);
+      flex-shrink: 0;
     }
-    .case-title { margin: 0; font-size: 1.15rem; font-weight: 700; letter-spacing: -0.02em; }
-    .case-desc { margin: 0; font-size: 0.9rem; color: var(--ink-2); }
-    .metric-tags { display: flex; flex-wrap: wrap; gap: 8px; }
-    .metric-tag {
-      font-family: var(--font-mono);
+    .mini-switch button {
+      border: 0;
+      background: transparent;
+      padding: 4px 10px;
+      border-radius: 999px;
       font-size: 0.76rem;
       font-weight: 600;
-      padding: 4px 10px;
-      border-radius: 8px;
-      background: var(--accent-soft);
-      color: var(--accent);
+      color: var(--ink-3);
     }
-    .paper-stage {
+    .mini-switch button.active {
+      background: var(--surface);
+      color: var(--ink);
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.1);
+    }
+
+    .paper-frame {
       position: relative;
+      background: #f0f0f2;
       border-radius: var(--radius-md);
-      background: linear-gradient(180deg, #f3f4f6 0%, #e5e7eb 100%);
-      padding: 18px;
+      padding: 16px;
       display: grid;
       place-items: center;
-      overflow: hidden;
       cursor: zoom-in;
+      overflow: hidden;
+      border: 1px solid var(--line);
     }
-    .paper-sheet {
-      width: min(100%, 360px);
+    .paper-frame img {
+      width: 100%;
+      max-width: 380px;
       aspect-ratio: 210 / 297;
+      object-fit: cover;
+      object-position: top;
       background: #fff;
       border-radius: 4px;
       box-shadow: var(--shadow-paper);
-      overflow: hidden;
-      transition: transform 0.35s var(--ease), box-shadow 0.35s var(--ease);
+      transition: transform 0.35s var(--ease);
     }
-    .paper-stage:hover .paper-sheet {
-      transform: translateY(-4px) scale(1.015);
-      box-shadow: 0 22px 44px -14px rgba(0, 0, 0, 0.24), 0 0 0 1px rgba(10, 10, 10, 0.12);
-    }
-    .paper-sheet img { display: block; width: 100%; height: 100%; object-fit: cover; }
+    .paper-frame:hover img { transform: scale(1.02); }
     .zoom-hint {
       position: absolute;
       right: 12px;
       bottom: 12px;
-      font-size: 0.74rem;
-      font-weight: 600;
-      padding: 4px 10px;
-      border-radius: 999px;
       background: rgba(10, 10, 10, 0.78);
       color: #fff;
+      font-size: 0.74rem;
+      font-weight: 600;
+      padding: 5px 10px;
+      border-radius: 999px;
       backdrop-filter: blur(6px);
-      opacity: 0;
-      transform: translateY(4px);
-      transition: all 0.25s var(--ease);
     }
-    .paper-stage:hover .zoom-hint { opacity: 1; transform: translateY(0); }
-
-    .case-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: auto; }
-    .mini-btn {
+    .case-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: auto;
+    }
+    .chip-link {
       display: inline-flex;
       align-items: center;
       gap: 6px;
-      padding: 8px 14px;
-      border-radius: 10px;
-      font-size: 0.84rem;
+      padding: 7px 13px;
+      border-radius: 999px;
+      font-size: 0.82rem;
       font-weight: 600;
       border: 1px solid var(--line-strong);
       background: var(--surface);
       transition: all 0.2s var(--ease);
     }
-    .mini-btn:hover { border-color: var(--ink); transform: translateY(-1px); }
-    .mini-btn.solid { background: var(--ink); color: #fff; border-color: var(--ink); }
-    .mini-btn.solid:hover { background: #27272a; }
+    .chip-link:hover { border-color: var(--ink); background: var(--surface-subtle); }
+    .chip-link.primary { background: var(--ink); color: #fff; border-color: var(--ink); }
+    .chip-link.primary:hover { background: #262626; }
 
-    /* Secondary cases row */
-    .case-secondary {
+    /* Story + Baseline row */
+    .story-grid {
       display: grid;
-      grid-template-columns: 1.25fr 1fr;
-      gap: 20px;
+      grid-template-columns: 1.25fr 0.95fr;
+      gap: 22px;
     }
-    .story-card { padding: 24px; display: flex; flex-direction: column; justify-content: space-between; gap: 16px; }
-    .story-stats {
+    .story-card {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-lg);
+      padding: 24px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 16px;
+    }
+    .story-metrics {
       display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
+      grid-template-columns: repeat(3, 1fr);
       gap: 10px;
     }
     .story-stat {
-      padding: 12px;
-      border-radius: 12px;
       background: var(--bg);
       border: 1px solid var(--line);
+      border-radius: var(--radius-sm);
+      padding: 12px;
     }
-    .story-stat strong { display: block; font-family: var(--font-mono); font-size: 1.05rem; }
+    .story-stat strong { display: block; font-size: 1.15rem; font-weight: 800; }
     .story-stat span { font-size: 0.78rem; color: var(--ink-3); }
 
     .baseline-card {
-      padding: 24px;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-lg);
+      padding: 22px;
+      box-shadow: var(--shadow-sm);
       display: grid;
       grid-template-columns: 112px 1fr;
       gap: 18px;
@@ -587,172 +641,201 @@
       aspect-ratio: 210 / 297;
       border-radius: 6px;
       overflow: hidden;
-      box-shadow: var(--shadow-paper);
+      border: 1px solid var(--line-strong);
+      box-shadow: var(--shadow-sm);
       cursor: zoom-in;
-      transition: transform 0.28s var(--ease);
     }
-    .baseline-thumb:hover { transform: scale(1.04); }
-    .baseline-thumb img { display: block; width: 100%; height: 100%; object-fit: cover; }
+    .baseline-thumb img { width: 100%; height: 100%; object-fit: cover; object-position: top; display: block; }
 
-    /* Ecosystem Hub */
-    .eco-grid {
+    /* Multi-Assistant Section */
+    .assist-grid {
       display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
+      grid-template-columns: repeat(2, 1fr);
       gap: 20px;
     }
-    .eco-card { padding: 26px; display: flex; flex-direction: column; gap: 16px; }
-    .eco-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
-    .eco-head h3 { margin: 0; font-size: 1.12rem; }
-    .eco-diagram {
-      padding: 14px 16px;
-      border-radius: 12px;
-      background: var(--bg);
-      border: 1px dashed var(--line-strong);
-      font-family: var(--font-mono);
-      font-size: 0.78rem;
-      line-height: 1.65;
-      color: var(--ink-2);
+    .assist-card {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-lg);
+      padding: 26px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
     }
-    .eco-diagram strong { color: var(--ink); }
-    .pill-cloud { display: flex; flex-wrap: wrap; gap: 8px; }
-    .host-pill {
+    .assist-card h3 { margin: 0; font-size: 1.15rem; letter-spacing: -0.02em; }
+    .assist-card p { margin: 0; font-size: 0.92rem; color: var(--ink-2); }
+    .pill-list { display: flex; flex-wrap: wrap; gap: 8px; }
+    .pill-tag {
       padding: 5px 11px;
       border-radius: 999px;
       font-size: 0.8rem;
-      font-weight: 500;
+      font-weight: 600;
       background: var(--surface-subtle);
       border: 1px solid var(--line);
-      color: var(--ink-2);
-      transition: all 0.2s var(--ease);
+      color: var(--ink);
     }
-    .host-pill:hover { background: var(--ink); color: #fff; border-color: var(--ink); }
 
-    /* One-Click Install Workbench */
-    .workbench { overflow: hidden; }
-    .wb-bar {
+    /* Install Workbench */
+    .install-shell {
+      background: #0d0d0f;
+      color: #f4f4f5;
+      border-radius: var(--radius-lg);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      box-shadow: 0 24px 60px -20px rgba(0, 0, 0, 0.4);
+      overflow: hidden;
+    }
+    .install-bar {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 12px;
       flex-wrap: wrap;
-      padding: 14px 18px;
-      background: #14151a;
-      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      gap: 12px;
+      padding: 14px 20px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+      background: rgba(255, 255, 255, 0.03);
     }
-    .wb-tabs { display: flex; gap: 6px; flex-wrap: wrap; }
-    .wb-tab {
-      border: 0;
-      padding: 7px 13px;
-      border-radius: 9px;
-      font-size: 0.83rem;
-      font-weight: 600;
+    .install-tabs { display: flex; flex-wrap: wrap; gap: 6px; }
+    .install-tabs button {
+      border: 1px solid transparent;
       background: transparent;
       color: #a1a1aa;
+      padding: 6px 13px;
+      border-radius: 999px;
+      font-size: 0.84rem;
+      font-weight: 600;
       transition: all 0.2s var(--ease);
     }
-    .wb-tab:hover { color: #fff; background: rgba(255, 255, 255, 0.06); }
-    .wb-tab.active { background: #fff; color: #0a0a0a; }
+    .install-tabs button.active {
+      background: #ffffff;
+      color: #0a0a0a;
+    }
     .copy-btn {
       display: inline-flex;
       align-items: center;
-      gap: 7px;
-      border: 1px solid rgba(255, 255, 255, 0.16);
+      gap: 6px;
+      padding: 7px 16px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.22);
       background: rgba(255, 255, 255, 0.08);
       color: #fff;
-      padding: 7px 14px;
-      border-radius: 9px;
-      font-size: 0.83rem;
+      font-size: 0.84rem;
       font-weight: 600;
       transition: all 0.2s var(--ease);
     }
     .copy-btn:hover { background: rgba(255, 255, 255, 0.16); }
     .copy-btn.copied { background: var(--ok); border-color: var(--ok); color: #052e16; }
-    .wb-body {
+
+    .install-code {
       margin: 0;
-      padding: 20px 22px;
-      background: #0b0c10;
-      color: #e4e4e7;
+      padding: 22px;
+      max-height: 360px;
+      overflow: auto;
       font-family: var(--font-mono);
       font-size: 0.82rem;
-      line-height: 1.68;
+      line-height: 1.65;
+      color: #e4e4e7;
       white-space: pre-wrap;
       word-break: break-word;
-      max-height: 390px;
-      overflow: auto;
     }
-
-    /* Maintainers & Footer */
-    .team-grid {
-      display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 16px;
-      margin-bottom: 32px;
-    }
-    .member-card { padding: 20px; display: flex; flex-direction: column; gap: 8px; }
-    .member-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-    .member-name { font-weight: 700; font-size: 0.98rem; }
-    .member-handle { font-family: var(--font-mono); font-size: 0.78rem; color: var(--accent); }
-    .member-role { font-size: 0.84rem; color: var(--ink-2); line-height: 1.55; margin: 0; }
-
-    footer.site-footer {
-      border-top: 1px solid var(--line);
-      padding: 28px 0 48px;
-      color: var(--ink-3);
-      font-size: 0.84rem;
-    }
-    .footer-inner {
+    .install-foot {
+      padding: 14px 22px;
+      border-top: 1px solid rgba(255, 255, 255, 0.09);
       display: flex;
-      flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
-      gap: 14px;
+      flex-wrap: wrap;
+      gap: 12px;
+      font-size: 0.84rem;
+      color: #a1a1aa;
+      background: rgba(255, 255, 255, 0.02);
     }
-    .footer-links { display: flex; flex-wrap: wrap; gap: 14px; }
-    .footer-links a { font-weight: 500; transition: color 0.2s; }
-    .footer-links a:hover { color: var(--ink); }
+    .install-foot strong { color: #ffffff; }
 
-    /* Lightbox modal */
+    /* Team */
+    .team-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 18px;
+    }
+    .team-card {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-md);
+      padding: 22px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .team-head { display: flex; align-items: center; gap: 12px; }
+    .avatar {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      background: var(--ink);
+      color: #fff;
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 0.92rem;
+      flex-shrink: 0;
+    }
+    .team-name { font-weight: 700; font-size: 0.98rem; line-height: 1.25; }
+    .team-handle { font-size: 0.8rem; color: var(--ink-3); }
+    .team-card p { margin: 0; font-size: 0.87rem; color: var(--ink-2); line-height: 1.58; }
+
+    /* Footer */
+    footer {
+      border-top: 1px solid var(--line);
+      padding: 32px 0 44px;
+      font-size: 0.84rem;
+      color: var(--ink-3);
+    }
+    .foot-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 16px;
+    }
+    .foot-links { display: flex; flex-wrap: wrap; gap: 16px; }
+    .foot-links a:hover { color: var(--ink); }
+
+    /* Lightbox */
     .lightbox {
       position: fixed;
       inset: 0;
       z-index: 100;
-      background: rgba(10, 10, 10, 0.82);
+      background: rgba(10, 10, 10, 0.84);
       backdrop-filter: blur(8px);
-      display: flex;
+      display: none;
       align-items: center;
       justify-content: center;
       padding: 24px;
-      opacity: 0;
-      pointer-events: none;
-      transition: opacity 0.25s var(--ease);
     }
-    .lightbox.open { opacity: 1; pointer-events: auto; }
+    .lightbox.open { display: flex; }
     .lightbox-panel {
-      position: relative;
-      max-width: min(760px, 100%);
+      max-width: min(900px, 96vw);
       max-height: 92vh;
       display: flex;
       flex-direction: column;
       gap: 12px;
       align-items: center;
-      transform: scale(0.96);
-      transition: transform 0.28s var(--ease);
     }
-    .lightbox.open .lightbox-panel { transform: scale(1); }
-    .lightbox-img {
+    .lightbox-panel img {
       max-height: 82vh;
       max-width: 100%;
-      width: auto;
+      border-radius: 8px;
       background: #fff;
-      border-radius: 6px;
-      box-shadow: 0 28px 64px rgba(0, 0, 0, 0.55);
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.5);
     }
     .lightbox-bar {
       display: flex;
       align-items: center;
-      gap: 10px;
+      gap: 12px;
       color: #fff;
-      font-size: 0.86rem;
+      font-size: 0.88rem;
     }
     .lightbox-close {
       border: 1px solid rgba(255, 255, 255, 0.25);
@@ -763,44 +846,28 @@
       font-weight: 600;
     }
 
-    /* Toast */
-    .toast {
-      position: fixed;
-      left: 50%;
-      bottom: 24px;
-      transform: translate(-50%, 16px);
-      z-index: 110;
-      background: var(--ink);
-      color: #fff;
-      padding: 10px 18px;
-      border-radius: 999px;
-      font-size: 0.86rem;
-      font-weight: 600;
-      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.28);
+    /* Progressive scroll reveal */
+    html.js-anim .reveal {
       opacity: 0;
-      pointer-events: none;
-      transition: all 0.28s var(--ease);
+      transform: translateY(16px);
+      transition: opacity 0.6s var(--ease), transform 0.6s var(--ease);
     }
-    .toast.show { opacity: 1; transform: translate(-50%, 0); }
+    html.js-anim .reveal.in {
+      opacity: 1;
+      transform: translateY(0);
+    }
 
-    @media (max-width: 920px) {
+    @media (max-width: 960px) {
       .nav-links { display: none; }
-      .proof-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-      .proof-item:nth-child(2) { border-right: 0; }
-      .proof-item:nth-child(1), .proof-item:nth-child(2) { border-bottom: 1px solid var(--line); }
-      .pipeline-track { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-      .pipeline-beam { display: none; }
-      .pipe-detail, .case-grid-2, .case-secondary, .eco-grid, .team-grid { grid-template-columns: 1fr; }
+      .value-grid { grid-template-columns: repeat(2, 1fr); }
+      .exp-tabs { grid-template-columns: repeat(2, 1fr); }
+      .exp-stage { grid-template-columns: 1fr; }
+      .case-grid, .story-grid, .assist-grid, .team-grid { grid-template-columns: 1fr; }
     }
     @media (max-width: 560px) {
+      .value-grid { grid-template-columns: 1fr; }
       .baseline-card { grid-template-columns: 1fr; }
-      .baseline-thumb { margin-inline: auto; }
-      .story-stats { grid-template-columns: 1fr; }
-      .pipeline-track { grid-template-columns: 1fr; }
-    }
-    @media (prefers-reduced-motion: reduce) {
-      *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
-      .reveal { opacity: 1; transform: none; }
+      .baseline-thumb { width: 150px; }
     }
   </style>
 </head>
@@ -811,31 +878,27 @@
     <div class="container nav">
       <a class="brand" href="#top">
         <span class="brand-mark" aria-hidden="true">
-          <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
-            <rect x="2.5" y="1.5" width="11" height="13" rx="1.8" stroke="currentColor" stroke-width="1.4"/>
-            <line x1="5" y1="5" x2="11" y2="5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
-            <line x1="5" y1="8.2" x2="11" y2="8.2" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" opacity=".75"/>
-            <line x1="5" y1="11" x2="8.8" y2="11" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" opacity=".75"/>
-          </svg>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="13" y2="17"/></svg>
         </span>
         <span>Targeted Resume</span>
-        <span class="brand-sep">｜</span>
-        <span data-i18n="brandSub">职业经历库</span>
+        <span class="brand-sep" data-zh="｜职业经历库" data-en="">｜职业经历库</span>
       </a>
-      <nav class="nav-links" aria-label="Primary">
-        <a href="#pipeline" data-i18n="navPipeline">技术链</a>
-        <a href="#cases" data-i18n="navCases">真实案例</a>
-        <a href="#ecosystem" data-i18n="navEco">多端互联</a>
-        <a href="#install" data-i18n="navInstall">一键安装</a>
-        <a href="llms.txt">llms.txt</a>
+
+      <nav class="nav-links" aria-label="主导航">
+        <a href="#experience" data-zh="使用体验" data-en="How It Works">使用体验</a>
+        <a href="#cases" data-zh="真实成品" data-en="Real Outputs">真实成品</a>
+        <a href="#assistants" data-zh="多 AI 互通" data-en="Works Everywhere">多 AI 互通</a>
+        <a href="#install" data-zh="一键安装" data-en="Install">一键安装</a>
+        <a href="#team" data-zh="维护者" data-en="Maintainers">维护者</a>
       </nav>
+
       <div class="nav-actions">
-        <div class="lang-switch" role="group" aria-label="Language">
-          <button type="button" id="btnLangZh" class="active">中文</button>
-          <button type="button" id="btnLangEn">EN</button>
+        <div class="lang-switch" role="group" aria-label="Language switch">
+          <button type="button" class="active" data-set-lang="zh">中文</button>
+          <button type="button" data-set-lang="en">EN</button>
         </div>
         <a class="nav-gh" href="https://github.com/yuchen486/targeted-resume" target="_blank" rel="noopener">
-          <svg width="15" height="15" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.57.1.78-.25.78-.55 0-.27-.01-1.16-.02-2.1-3.2.69-3.87-1.36-3.87-1.36-.52-1.33-1.28-1.69-1.28-1.69-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.71 1.26 3.37.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.69 0-1.26.45-2.29 1.19-3.1-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.18 1.18a11.03 11.03 0 0 1 5.79 0c2.21-1.49 3.18-1.18 3.18-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.84 1.19 3.1 0 4.42-2.69 5.39-5.26 5.68.42.36.79 1.07.79 2.16 0 1.56-.01 2.82-.01 3.2 0 .31.21.66.79.55A11.51 11.51 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5z"/></svg>
           <span>GitHub</span>
         </a>
       </div>
@@ -847,194 +910,157 @@
       <div class="container">
         <a class="hero-pill" href="https://github.com/yuchen486/targeted-resume/releases" target="_blank" rel="noopener">
           <span class="pulse-dot" aria-hidden="true"></span>
-          <span>v1.3.3</span>
-          <span>·</span>
-          <span data-i18n="heroPill">Apache-2.0 · 纯轻链接本地互通 + 云端 MCP 常驻</span>
+          <span data-zh="v2.0.0 开源 · 你的履历随日常工作自动生长" data-en="v2.0.0 Open Source · Your Career Store Grows While You Work">v2.0.0 开源 · 你的履历随日常工作自动生长</span>
         </a>
-        <h1>
-          <span data-i18n="heroTitle1">一句话沉淀职业经历，</span><br>
-          <span class="muted-accent" data-i18n="heroTitle2">按真实岗位交付单页 A4</span>
-        </h1>
-        <p class="hero-sub" data-i18n="heroSub">
-          从历史对话、工作区仓库或旧简历建立可溯源原子底稿；联网核对招聘原帖硬判据、通过竞争力改写门禁，输出确定性纯黑白单页 A4 PDF 与离线 HTML，支持本地多 Agent 共享与云端长周期常驻。
-        </p>
+
+        <h1 data-zh-html="平时跟 AI 干活，履历自己长好；<br>投什么岗，一页 A4 刚好拿去投。" data-en-html="Your Résumé Grows While You Work.<br>Tailored Single-Page A4 for Every Role.">平时跟 AI 干活，履历自己长好；<br>投什么岗，一页 A4 刚好拿去投。</h1>
+
+        <p class="hero-sub" data-zh="告别求职季通宵翻聊天记录、对着空白文档硬凑字数。日常做完的项目、论文、课例和业绩顺手沉淀进个人经历库，每条都清清楚楚记着出处——写偏了一句话撤回；投递时核对真实招聘要求，把最打动面试官的成果排到第一眼，导出打印级纯黑白单页 A4。" data-en="Stop digging through months of chats the night before a deadline. Turn finished projects, papers, lessons, and wins into a living personal career store—with clear provenance and instant one-line undo—then match real hiring criteria to export a print-ready monochrome single-page A4 résumé.">告别求职季通宵翻聊天记录、对着空白文档硬凑字数。日常做完的项目、论文、课例和业绩顺手沉淀进个人经历库，每条都清清楚楚记着出处——写偏了一句话撤回；投递时核对真实招聘要求，把最打动面试官的成果排到第一眼，导出打印级纯黑白单页 A4。</p>
+
         <div class="hero-cta">
-          <button type="button" class="btn btn-primary" id="heroCopyBtn">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
-            <span data-i18n="ctaCopy">一键复制 AI 安装提示词</span>
-          </button>
-          <a class="btn btn-secondary" href="#cases" data-i18n="ctaCases">查看双岗真实成品 ↓</a>
-          <a class="btn btn-secondary" href="https://github.com/yuchen486/targeted-resume" target="_blank" rel="noopener" data-i18n="ctaRepo">访问 GitHub 仓库 ↗</a>
+          <a class="btn btn-primary" href="#install" data-zh="30 秒接入你的 AI" data-en="Set Up in 30 Seconds">30 秒接入你的 AI</a>
+          <a class="btn btn-secondary" href="#cases" data-zh="看同一档案的跨赛道成品" data-en="Explore Real A4 Samples">看同一档案的跨赛道成品</a>
         </div>
 
-        <div class="proof-strip reveal">
-          <div class="proof-item">
-            <div class="proof-val">1 → N</div>
-            <div class="proof-label" data-i18n="proof1">同底稿跨赛道重构单页 A4</div>
+        <div class="value-grid reveal">
+          <div class="value-card">
+            <div class="value-num">0</div>
+            <div class="value-title" data-zh="手工整理简历底稿" data-en="Manual Résumé Maintenance">手工整理简历底稿</div>
+            <p class="value-desc" data-zh="平时跟 AI 做完一个项目，成果自动进化进档案，不再临到投递才满世界翻记录。" data-en="Real wins from everyday AI collaboration grow directly into your profile—no last-minute scrambling.">平时跟 AI 做完一个项目，成果自动进化进档案，不再临到投递才满世界翻记录。</p>
           </div>
-          <div class="proof-item">
-            <div class="proof-val">&le; 12 lines</div>
-            <div class="proof-label" data-i18n="proof2">纯轻链接互通 8+ 本地 Agent</div>
+          <div class="value-card">
+            <div class="value-num">1 → N</div>
+            <div class="value-title" data-zh="一份档案，投遍不同赛道" data-en="One Profile, Every Track">一份档案，投遍不同赛道</div>
+            <p class="value-desc" data-zh="核对真实招聘原帖硬要求，自动重排重点与叙述视角，彻底告别千人一面的海投版。" data-en="Reads live hiring criteria and rebuilds headline, highlight, and bullets for each target role.">核对真实招聘原帖硬要求，自动重排重点与叙述视角，彻底告别千人一面的海投版。</p>
           </div>
-          <div class="proof-item">
-            <div class="proof-val">MCP + OpenAPI</div>
-            <div class="proof-label" data-i18n="proof3">单容器云端常驻 + 签名直链</div>
+          <div class="value-card">
+            <div class="value-num" data-zh="1 页 A4" data-en="1 Page A4">1 页 A4</div>
+            <div class="value-title" data-zh="打印级纯黑白直出" data-en="Print-Ready Monochrome">打印级纯黑白直出</div>
+            <p class="value-desc" data-zh="克制耐看、阅读动线清晰，页首保留有效联系方式，导出 PDF 与离线页跨设备不跑版。" data-en="Sharp black-and-white layout with direct contact info on top—consistent across screens and printers.">克制耐看、阅读动线清晰，页首保留有效联系方式，导出 PDF 与离线页跨设备不跑版。</p>
           </div>
-          <div class="proof-item">
-            <div class="proof-val">29 checks</div>
-            <div class="proof-label" data-i18n="proof4">字体、门禁与跨宿主自动验收</div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- 1. Technical Pipeline -->
-    <section class="block" id="pipeline">
-      <div class="container">
-        <div class="section-head reveal">
-          <span class="eyebrow" data-i18n="pipeEyebrow">Deterministic Architecture</span>
-          <h2 data-i18n="pipeTitle">四段式确定性技术链</h2>
-          <p data-i18n="pipeSub">事实底稿与岗位叙事解耦，每一步都有清晰的 JSON 契约、门禁校验与可复跑脚本。点击任意环节查看机制与命令。</p>
-        </div>
-
-        <div class="card pipeline-shell reveal">
-          <div class="pipeline-track" role="tablist" aria-label="Pipeline stages">
-            <div class="pipeline-beam" aria-hidden="true"></div>
-            <button type="button" class="pipe-node active" role="tab" aria-selected="true" data-stage="0">
-              <div class="pipe-step"><span>STAGE 01</span><span>JSON v1</span></div>
-              <div class="pipe-title" data-i18n="s0Title">原子建档与溯源</div>
-              <div class="pipe-mini" data-i18n="s0Mini">对话、项目与 PDF 扫描件抽取为稳定 factId / detailId</div>
-            </button>
-            <button type="button" class="pipe-node" role="tab" aria-selected="false" data-stage="1">
-              <div class="pipe-step"><span>STAGE 02</span><span>AUDIT GATE</span></div>
-              <div class="pipe-title" data-i18n="s1Title">原帖核验与竞争力门禁</div>
-              <div class="pipe-mini" data-i18n="s1Mini">博查核对招聘原帖，提炼 3–5 条硬判据并零告警过审</div>
-            </button>
-            <button type="button" class="pipe-node" role="tab" aria-selected="false" data-stage="2">
-              <div class="pipe-step"><span>STAGE 03</span><span>MONO A4</span></div>
-              <div class="pipe-title" data-i18n="s2Title">确定性单页 A4 渲染</div>
-              <div class="pipe-mini" data-i18n="s2Mini">mono-highlight-a4 版式、字体自愈、PDF/HTML 字节一致</div>
-            </button>
-            <button type="button" class="pipe-node" role="tab" aria-selected="false" data-stage="3">
-              <div class="pipe-step"><span>STAGE 04</span><span>MULTI-AGENT</span></div>
-              <div class="pipe-title" data-i18n="s3Title">多端互通与跨会话增长</div>
-              <div class="pipe-mini" data-i18n="s3Mini">本地纯轻链接 + 对话钩子 + 云端 MCP / 策略卡</div>
-            </button>
-          </div>
-
-          <div class="pipe-detail" id="pipeDetail" role="tabpanel">
-            <div>
-              <h3 id="stageHeading"></h3>
-              <p id="stageBody"></p>
-              <div class="chip-row" id="stageChips"></div>
-            </div>
-            <pre class="pipe-terminal" id="stageCode"></pre>
+          <div class="value-card">
+            <div class="value-num" data-zh="1 句话" data-en="1 Line">1 句话</div>
+            <div class="value-title" data-zh="随时撤回、查清每条出处" data-en="Instant Undo & Provenance">随时撤回、查清每条出处</div>
+            <p class="value-desc" data-zh="每段履历记录来源项目、AI 助手与模型；写偏了说一句「撤回上一条」立刻恢复原样。" data-en="Every entry remembers its project, assistant, and model—say undo anytime to revert cleanly.">每段履历记录来源项目、AI 助手与模型；写偏了说一句「撤回上一条」立刻恢复原样。</p>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- 2. Real-World Cases -->
-    <section class="block" id="cases">
+    <section id="experience">
       <div class="container">
         <div class="section-head reveal">
-          <span class="eyebrow" data-i18n="caseEyebrow">Verified Real-World Output</span>
-          <h2 data-i18n="caseTitle">真实实证：同一份底稿，面向不同岗位完全重构</h2>
-          <p data-i18n="caseSub">下方全部样张由仓库公开的真实授权底稿直接编译生成。点击任意 A4 预览图可放大审阅印刷细节。</p>
+          <span class="eyebrow" data-zh="真实使用体验" data-en="Everyday Experience">真实使用体验</span>
+          <h2 data-zh="不用学复杂工具，像平时聊天一样把履历养大" data-en="No dashboards to learn — grow your résumé through natural conversation">不用学复杂工具，像平时聊天一样把履历养大</h2>
+          <p data-zh="点一点下面四个常见瞬间，看看你只需要说一句话，AI 会帮你把哪一步做到位。" data-en="Click through four everyday moments to see how one plain sentence turns real work into an interview-ready résumé.">点一点下面四个常见瞬间，看看你只需要说一句话，AI 会帮你把哪一步做到位。</p>
         </div>
 
-        <div class="case-controls reveal">
-          <div class="seg-control" role="group" aria-label="Sample language">
-            <button type="button" id="sampleZh" class="active" data-i18n="sampleZhBtn">中文单页成品</button>
-            <button type="button" id="sampleEn" data-i18n="sampleEnBtn">English A4 Output</button>
+        <div class="exp-shell reveal">
+          <div class="exp-tabs" id="expTabs" role="tablist"></div>
+          <div class="exp-stage" id="expStage" role="tabpanel"></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="cases">
+      <div class="container">
+        <div class="section-head reveal">
+          <span class="eyebrow" data-zh="真实交付成品" data-en="Real-World Outputs">真实交付成品</span>
+          <h2 data-zh="同一份真实履历，面向两个赛道拿出完全不同的说服力" data-en="One Real Career Store. Two Distinct Winning Narratives.">同一份真实履历，面向两个赛道拿出完全不同的说服力</h2>
+          <p data-zh="以下样张均由真实公开履历直出，点击任意一页 A4 预览图可放大细看排版密度与行文力度。" data-en="Generated directly from real published profiles. Click any A4 sheet to inspect typography, spacing, and role-specific framing.">以下样张均由真实公开履历直出，点击任意一页 A4 预览图可放大细看排版密度与行文力度。</p>
+        </div>
+
+        <div class="dual-banner reveal">
+          <div>
+            <strong data-zh="缪雨轩（Yuxuan Miao）· 同一底稿双赛道对照" data-en="Yuxuan Miao · Same Profile, Two Target Tracks">缪雨轩（Yuxuan Miao）· 同一底稿双赛道对照</strong>
+            <span data-zh=" — 零编造，同一套事实面向「AI Agent 工程」与「AI4S 科学计算」完全重排核心重点与中英文表达。" data-en=" — Same verified facts reframed into two completely different tracks in both Chinese and English."> — 零编造，同一套事实面向「AI Agent 工程」与「AI4S 科学计算」完全重排核心重点与中英文表达。</span>
           </div>
+          <a class="chip-link" href="https://github.com/yuchen486/targeted-resume/blob/main/examples/yuxuan-miao/EVIDENCE.md" target="_blank" rel="noopener" data-zh="查看来源对照 →" data-en="View Evidence →">查看来源对照 →</a>
         </div>
 
-        <div class="case-grid-2 reveal">
-          <article class="card case-card">
-            <div class="case-meta">
-              <span class="role-badge" data-i18n="c1Badge">TRACK A · 前沿部署 / AI AGENT</span>
-              <span class="role-badge">mono-highlight-a4</span>
-            </div>
-            <h3 class="case-title" data-i18n="c1Title">缪雨轩 · 前沿部署与 AI Agent 工程岗</h3>
-            <p class="case-desc" data-i18n="c1Desc">从共享底稿中置顶 EdgeInfer-Optimizer 推理加速闭环与系统工程指标，突出多端协议集成与端到端交付。</p>
-            <div class="metric-tags">
-              <span class="metric-tag">EdgeInfer-Optimizer</span>
-              <span class="metric-tag">37.8%+ Latency Cut</span>
-              <span class="metric-tag">3.02× Speedup</span>
-            </div>
-            <div class="paper-stage" data-lightbox-target="c1">
-              <div class="paper-sheet">
-                <img id="imgC1" src="previews/yuxuan-miao-zh-CN.png" alt="缪雨轩 AI Agent 单页 A4 简历预览" loading="lazy">
+        <div class="case-grid reveal">
+          <article class="case-card" data-role-card="eng">
+            <div class="case-top">
+              <div>
+                <span class="case-badge" data-zh="赛道 A · 工程与产品落地" data-en="Track A · AI Engineering">赛道 A · 工程与产品落地</span>
+                <h3 data-zh="前沿部署 / AI Agent 工程师" data-en="Forward Deployed / AI Agent Engineer">前沿部署 / AI Agent 工程师</h3>
               </div>
-              <span class="zoom-hint" data-i18n="zoomHint">点击放大审阅</span>
+              <div class="mini-switch" role="group" aria-label="Track A language">
+                <button type="button" class="active" data-card-lang="zh-CN">中文</button>
+                <button type="button" data-card-lang="en">EN</button>
+              </div>
+            </div>
+            <p class="case-desc" data-zh="置顶多 Agent 协作系统与开源工具链交付，突出真实工程吞吐、工具闭环与上线结果。" data-en="Leads with multi-agent systems and shipped open-source toolchains, highlighting real delivery speed and engineering outcomes.">置顶多 Agent 协作系统与开源工具链交付，突出真实工程吞吐、工具闭环与上线结果。</p>
+            <div class="paper-frame" data-lightbox-trigger="eng">
+              <img src="previews/yuxuan-miao-zh-CN.png" alt="缪雨轩 AI Agent 工程师单页 A4 简历预览" loading="lazy">
+              <span class="zoom-hint" data-zh="点击放大 A4 细节" data-en="Click to zoom A4">点击放大 A4 细节</span>
             </div>
             <div class="case-actions">
-              <a class="mini-btn solid" id="htmlC1" href="yuxuan-miao-zh-CN.html" target="_blank" rel="noopener" data-i18n="openHtml">全屏预览 HTML</a>
-              <a class="mini-btn" id="pdfC1" href="yuxuan-miao-zh-CN.pdf" target="_blank" rel="noopener" data-i18n="downloadPdf">下载单页 PDF</a>
-              <a class="mini-btn" href="https://github.com/yuchen486/targeted-resume/blob/main/examples/yuxuan-miao/EVIDENCE.md" target="_blank" rel="noopener" data-i18n="viewEvidence">来源对照</a>
+              <a class="chip-link primary" data-role-html href="yuxuan-miao-zh-CN.html" target="_blank" rel="noopener" data-zh="打开离线预览页" data-en="Open HTML Preview">打开离线预览页</a>
+              <a class="chip-link" data-role-pdf href="yuxuan-miao-zh-CN.pdf" target="_blank" rel="noopener" data-zh="下载单页 PDF" data-en="Download PDF">下载单页 PDF</a>
             </div>
           </article>
 
-          <article class="card case-card">
-            <div class="case-meta">
-              <span class="role-badge" data-i18n="c2Badge">TRACK B · AI4S 科学计算仿真</span>
-              <span class="role-badge">mono-highlight-a4</span>
-            </div>
-            <h3 class="case-title" data-i18n="c2Title">缪雨轩 · AI4S 科学计算与物理仿真岗</h3>
-            <p class="case-desc" data-i18n="c2Desc">同一份 profile.json 跨赛道重构：置顶 Thermal PDE Audit 物理场代理模型、数值误差审计与加速基准。</p>
-            <div class="metric-tags">
-              <span class="metric-tag">Thermal PDE Audit</span>
-              <span class="metric-tag">30× Solver Speedup</span>
-              <span class="metric-tag">&lt; 1e-4 Residual</span>
-            </div>
-            <div class="paper-stage" data-lightbox-target="c2">
-              <div class="paper-sheet">
-                <img id="imgC2" src="previews/yuxuan-miao-ai4s-zh-CN.png" alt="缪雨轩 AI4S 科学计算单页 A4 简历预览" loading="lazy">
+          <article class="case-card" data-role-card="ai4s">
+            <div class="case-top">
+              <div>
+                <span class="case-badge" data-zh="赛道 B · 科研与计算仿真" data-en="Track B · Scientific Computing">赛道 B · 科研与计算仿真</span>
+                <h3 data-zh="AI4S 科学计算与交互仿真" data-en="AI4S Scientific Computing & Simulation">AI4S 科学计算与交互仿真</h3>
               </div>
-              <span class="zoom-hint" data-i18n="zoomHint">点击放大审阅</span>
+              <div class="mini-switch" role="group" aria-label="Track B language">
+                <button type="button" class="active" data-card-lang="zh-CN">中文</button>
+                <button type="button" data-card-lang="en">EN</button>
+              </div>
+            </div>
+            <p class="case-desc" data-zh="从同一份档案中重构科研主线，将物理建模、数值仿真与可视化交互成果提到最显眼的位置。" data-en="Reframes the exact same profile around physics modeling, numerical simulation, and interactive scientific visualization.">从同一份档案中重构科研主线，将物理建模、数值仿真与可视化交互成果提到最显眼的位置。</p>
+            <div class="paper-frame" data-lightbox-trigger="ai4s">
+              <img src="previews/yuxuan-miao-ai4s-zh-CN.png" alt="缪雨轩 AI4S 科学计算单页 A4 简历预览" loading="lazy">
+              <span class="zoom-hint" data-zh="点击放大 A4 细节" data-en="Click to zoom A4">点击放大 A4 细节</span>
             </div>
             <div class="case-actions">
-              <a class="mini-btn solid" id="htmlC2" href="yuxuan-miao-ai4s-zh-CN.html" target="_blank" rel="noopener" data-i18n="openHtml">全屏预览 HTML</a>
-              <a class="mini-btn" id="pdfC2" href="yuxuan-miao-ai4s-zh-CN.pdf" target="_blank" rel="noopener" data-i18n="downloadPdf">下载单页 PDF</a>
-              <a class="mini-btn" href="https://github.com/yuchen486/targeted-resume/blob/main/examples/yuxuan-miao/EVIDENCE.md" target="_blank" rel="noopener" data-i18n="viewEvidence">来源对照</a>
+              <a class="chip-link primary" data-role-html href="yuxuan-miao-ai4s-zh-CN.html" target="_blank" rel="noopener" data-zh="打开离线预览页" data-en="Open HTML Preview">打开离线预览页</a>
+              <a class="chip-link" data-role-pdf href="yuxuan-miao-ai4s-zh-CN.pdf" target="_blank" rel="noopener" data-zh="下载单页 PDF" data-en="Download PDF">下载单页 PDF</a>
             </div>
           </article>
         </div>
 
-        <div class="case-secondary reveal">
-          <article class="card story-card">
+        <div class="story-grid reveal">
+          <article class="story-card">
             <div>
-              <div class="case-meta" style="margin-bottom:10px;">
-                <span class="role-badge" data-i18n="c3Badge">ZERO-TO-ONE · OPENAI CODEX 实测</span>
-                <span class="role-badge" data-i18n="c3Role">兼职数学教师</span>
-              </div>
-              <h3 class="case-title" style="margin-bottom:8px;" data-i18n="c3Title">郭雨辰 · 两句指令从 161 个历史对话建档到试讲简历</h3>
-              <p class="case-desc" data-i18n="c3Desc">
-                无须提前手写底稿：一条指令回读授权对话沉淀结构化经历，第二条指令通过博查核对合肥与南京教培招聘原帖试讲要求，自动置顶 12 页《二次函数的图象与性质》微课与 5 分 46 秒配音成品。
-              </p>
+              <span class="case-badge" data-zh="零起手真实故事 · 教育兼职" data-en="Zero-to-One Story · Education">零起手真实故事 · 教育兼职</span>
+              <h3 data-zh="郭雨辰：两句话翻完 161 段历史对话，直接交出一页数学教师简历" data-en="Yuchen Guo: 161 Past Chats Turned Into a Tailored Math Tutor Résumé">郭雨辰：两句话翻完 161 段历史对话，直接交出一页数学教师简历</h3>
+              <p class="case-desc" style="margin-top:8px" data-zh="没有现成 Word 简历，也不想从头回忆。只用两句自然语言指令，AI 帮她从 161 段历史对话里挖出 14 段真实经历，核对合肥与南京教培机构真实试讲要求，把 12 页数学微课与近 6 分钟配音成品推到简历最醒目的位置。" data-en="Starting with no résumé draft at all, two plain prompts mined 161 past conversations into 14 real experiences, checked live math tutoring job requirements, and placed her 12-slide math lesson and voiceover demo front and center.">没有现成 Word 简历，也不想从头回忆。只用两句自然语言指令，AI 帮她从 161 段历史对话里挖出 14 段真实经历，核对合肥与南京教培机构真实试讲要求，把 12 页数学微课与近 6 分钟配音成品推到简历最醒目的位置。</p>
             </div>
-            <div class="story-stats">
-              <div class="story-stat"><strong>161</strong><span data-i18n="c3s1">回读历史对话</span></div>
-              <div class="story-stat"><strong>14 / 23</strong><span data-i18n="c3s2">经历 / 核实要点</span></div>
-              <div class="story-stat"><strong>2 prompts</strong><span data-i18n="c3s3">完成建档与定制</span></div>
+            <div class="story-metrics">
+              <div class="story-stat">
+                <strong>161</strong>
+                <span data-zh="回读历史对话" data-en="Chats mined">回读历史对话</span>
+              </div>
+              <div class="story-stat">
+                <strong>14 / 23</strong>
+                <span data-zh="沉淀经历 / 要点" data-en="Facts / Bullets">沉淀经历 / 要点</span>
+              </div>
+              <div class="story-stat">
+                <strong>1 页 A4</strong>
+                <span data-zh="核对原帖直出" data-en="Live-post matched">核对原帖直出</span>
+              </div>
             </div>
             <div class="case-actions">
-              <a class="mini-btn solid" href="https://github.com/yuchen486/targeted-resume/blob/main/docs/cases/codex-math-tutor/README.md" target="_blank" rel="noopener" data-i18n="c3Btn">查看完整对话截图与成品 ↗</a>
+              <a class="chip-link primary" href="https://github.com/yuchen486/targeted-resume/blob/main/docs/cases/codex-math-tutor/README.md" target="_blank" rel="noopener" data-zh="查看完整对话与成品截图 →" data-en="Read Full Case Story →">查看完整对话与成品截图 →</a>
             </div>
           </article>
 
-          <article class="card baseline-card">
-            <div class="baseline-thumb" data-lightbox-target="baseline">
-              <img src="previews/sample-resume.png" alt="默认虚构基线样例预览" loading="lazy">
+          <article class="baseline-card">
+            <div class="baseline-thumb" data-lightbox-static="previews/sample-resume.png" data-lightbox-caption="默认体验样张 · 单页纯黑白 A4">
+              <img src="previews/sample-resume.png" alt="默认体验样张预览" loading="lazy">
             </div>
-            <div style="display:flex;flex-direction:column;gap:10px;">
-              <span class="role-badge" style="width:fit-content;" data-i18n="baseBadge">BASELINE · 回归基线</span>
-              <h3 class="case-title" style="font-size:1.05rem;" data-i18n="baseTitle">默认虚构基线（林予安）</h3>
-              <p class="case-desc" data-i18n="baseDesc">仓库内置双岗位虚构样例，用于本地预览与 29 项自动化验收回归。</p>
+            <div style="display:flex;flex-direction:column;gap:10px">
+              <span class="case-badge" style="width:fit-content" data-zh="体验样张" data-en="Baseline Sample">体验样张</span>
+              <h3 style="margin:0;font-size:1.06rem" data-zh="标准纯黑白 A4 样张" data-en="Standard Monochrome A4 Sample">标准纯黑白 A4 样张</h3>
+              <p class="case-desc" data-zh="内置完整示例档案，装好就能先体验一次预览和导出效果，所见即所得。" data-en="Included out of the box so you can preview the exact monochrome single-page layout immediately.">内置完整示例档案，装好就能先体验一次预览和导出效果，所见即所得。</p>
               <div class="case-actions">
-                <a class="mini-btn solid" href="sample-resume.html" target="_blank" rel="noopener" data-i18n="openHtml">全屏预览 HTML</a>
-                <a class="mini-btn" href="sample-resume.pdf" target="_blank" rel="noopener" data-i18n="downloadPdf">下载单页 PDF</a>
+                <a class="chip-link primary" href="sample-resume.html" target="_blank" rel="noopener" data-zh="在线预览" data-en="Preview">在线预览</a>
+                <a class="chip-link" href="sample-resume.pdf" target="_blank" rel="noopener" data-zh="PDF" data-en="PDF">PDF</a>
               </div>
             </div>
           </article>
@@ -1042,593 +1068,334 @@
       </div>
     </section>
 
-    <!-- 3. Ecosystem -->
-    <section class="block" id="ecosystem">
+    <section id="assistants">
       <div class="container">
         <div class="section-head reveal">
-          <span class="eyebrow" data-i18n="ecoEyebrow">Local + Cloud Multi-Agent Hub</span>
-          <h2 data-i18n="ecoTitle">一次部署，本地多端共享、云端长周期常驻</h2>
-          <p data-i18n="ecoSub">以纯轻链接消除宿主副本漂移，用跨进程原子锁与无状态多协议网关打通桌面编程与在线个人智能体。</p>
+          <span class="eyebrow" data-zh="不绑定单一平台" data-en="Works Across Your AIs">不绑定单一平台</span>
+          <h2 data-zh="换了 AI 助手，你的职业经历照样跟着你" data-en="Switch AI Assistants Anytime — Your Career Store Stays With You">换了 AI 助手，你的职业经历照样跟着你</h2>
+          <p data-zh="今天用编程助手写代码，明天用桌面助手写方案，通勤路上用手机 AI 复盘——所有助手共用你这一份个人经历库，数据永远掌握在你手里。" data-en="Write code in one assistant, draft docs in another, and recap on mobile—every assistant shares one living career store that belongs 100% to you.">今天用编程助手写代码，明天用桌面助手写方案，通勤路上用手机 AI 复盘——所有助手共用你这一份个人经历库，数据永远掌握在你手里。</p>
         </div>
 
-        <div class="eco-grid reveal">
-          <article class="card eco-card">
-            <div class="eco-head">
-              <h3 data-i18n="ecoLocalTitle">本地互联 · 纯轻链接 + 对话钩子</h3>
-              <span class="role-badge">stdio MCP + Hooks</span>
+        <div class="assist-grid reveal">
+          <div class="assist-card">
+            <span class="case-badge" style="width:fit-content" data-zh="桌面与编程助手" data-en="Desktop & Coding Assistants">桌面与编程助手</span>
+            <h3 data-zh="本机装一次，主流 AI 助手全部自动认识你的经历库" data-en="Install Once Locally — Every Desktop AI Connects Automatically">本机装一次，主流 AI 助手全部自动认识你的经历库</h3>
+            <p data-zh="日常干完活自动帮你把新项目写进履历，并针对 ChatGPT / Codex 做了专属沟通调校，直截了当出结果、不说废话。" data-en="Captures finished work as you build, with dedicated behavior tuning for ChatGPT and Codex so responses stay direct and distraction-free.">日常干完活自动帮你把新项目写进履历，并针对 ChatGPT / Codex 做了专属沟通调校，直截了当出结果、不说废话。</p>
+            <div class="pill-list">
+              <span class="pill-tag">OpenAI Codex</span>
+              <span class="pill-tag">Claude Code</span>
+              <span class="pill-tag">Antigravity</span>
+              <span class="pill-tag">WorkBuddy</span>
+              <span class="pill-tag">Qoder</span>
+              <span class="pill-tag">Cursor</span>
+              <span class="pill-tag">Windsurf</span>
+              <span class="pill-tag">Trae</span>
             </div>
-            <p class="case-desc" data-i18n="ecoLocalDesc">
-              部署目录运行 setup-env 验收通过后自动写入 &le; 12 行纯轻链接转发桩与 mcp-config.json，所有本地宿主读写同一 private/ 目录；开发目录放 .targeted-resume-development 自动隔离。
-            </p>
-            <div class="eco-diagram">
-              <strong>~/.agents/skills/targeted-resume/SKILL.md</strong> (&le; 12 lines)<br>
-              &nbsp;&nbsp;&rarr; <strong>&lt;WORKSPACE&gt;/skills/targeted-resume/SKILL.md</strong> (Hub)<br>
-              &nbsp;&nbsp;&rarr; <strong>private/{profile,growth-inbox}.json</strong> (Atomic Lock)
-            </div>
-            <div class="pill-cloud">
-              <span class="host-pill">WorkBuddy</span>
-              <span class="host-pill">Qoder</span>
-              <span class="host-pill">Qwen Code</span>
-              <span class="host-pill">OpenAI Codex (Hook ✓)</span>
-              <span class="host-pill">Claude Code</span>
-              <span class="host-pill">Antigravity</span>
-              <span class="host-pill">Cursor</span>
-              <span class="host-pill">Windsurf</span>
-              <span class="host-pill">Trae</span>
-            </div>
-          </article>
-
-          <article class="card eco-card">
-            <div class="eco-head">
-              <h3 data-i18n="ecoCloudTitle">云端常驻 · REST / OpenAPI / Streamable MCP</h3>
-              <span class="role-badge">Docker + HMAC</span>
-            </div>
-            <p class="case-desc" data-i18n="ecoCloudDesc">
-              零新增依赖常驻网关同时暴露 Bearer REST、OpenAPI 3.1 与 Streamable HTTP MCP（含 initialize.instructions、prompts 与可选脱敏日志 --audit-log），并配套 Dots 与豆包即贴策略卡。
-            </p>
-            <div class="eco-diagram">
-              <strong>POST /mcp</strong> &middot; 6 Tools + 2 Built-in Prompts + CORS 405<br>
-              <strong>GET /openapi.json</strong> &middot; OpenAPI 3.1 &middot; <strong>/.well-known/agent-skill.md</strong><br>
-              <strong>GET /artifacts/*.pdf?exp=&amp;sig=</strong> &middot; HMAC Signed Direct Link
-            </div>
-            <div class="pill-cloud">
-              <span class="host-pill">Muse</span>
-              <span class="host-pill">豆包桌面端</span>
-              <span class="host-pill">ChatGPT Dots (Tunnel)</span>
-              <span class="host-pill">Coze</span>
-              <span class="host-pill">Dify</span>
-              <span class="host-pill">ChatGPT Actions</span>
-            </div>
-          </article>
-        </div>
-      </div>
-    </section>
-
-    <!-- 4. One-Click Install Workbench -->
-    <section class="block" id="install">
-      <div class="container">
-        <div class="section-head reveal">
-          <span class="eyebrow" data-i18n="instEyebrow">AI-Native Onboarding</span>
-          <h2 data-i18n="instTitle">复制发给任意 Agent，一次完成搭建与互联</h2>
-          <p data-i18n="instSub">下方提示词在静态站构建时直接从仓库 INSTALL_PROMPT.md 同步，与 README 保持逐字一致。</p>
-        </div>
-
-        <div class="card workbench reveal">
-          <div class="wb-bar">
-            <div class="wb-tabs" role="tablist">
-              <button type="button" class="wb-tab active" data-wb="zh" data-i18n="tabZh">中文一键安装提示词</button>
-              <button type="button" class="wb-tab" data-wb="en" data-i18n="tabEn">English Install Prompt</button>
-              <button type="button" class="wb-tab" data-wb="cli">CLI / Docker / MCP</button>
-            </div>
-            <button type="button" class="copy-btn" id="wbCopyBtn">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
-              <span id="wbCopyLabel" data-i18n="copyBtn">复制当前内容</span>
-            </button>
           </div>
-          <pre class="wb-body" id="wbCode"></pre>
+
+          <div class="assist-card">
+            <span class="case-badge" style="width:fit-content" data-zh="手机与云端个人搭子" data-en="Mobile & Cloud Personal Agents">手机与云端个人搭子</span>
+            <h3 data-zh="部署到自己的云端空间，手机聊天也能随时更履历、拿 PDF" data-en="Self-Host Once — Update Your Résumé From Phone or Web">部署到自己的云端空间，手机聊天也能随时更履历、拿 PDF</h3>
+            <p data-zh="把经历库放到你自己的轻量云服务器，随时随地跟个人 AI 聊完一个成果就自动入库，需要投递时直接把一页 PDF 链接发到手机上。" data-en="Run your personal hub on any lightweight server so mobile and web assistants can save milestones and send you a signed PDF download link on the go.">把经历库放到你自己的轻量云服务器，随时随地跟个人 AI 聊完一个成果就自动入库，需要投递时直接把一页 PDF 链接发到手机上。</p>
+            <div class="pill-list">
+              <span class="pill-tag">Muse</span>
+              <span class="pill-tag">豆包桌面端</span>
+              <span class="pill-tag">ChatGPT Dots</span>
+              <span class="pill-tag">Coze</span>
+              <span class="pill-tag">Dify</span>
+              <span class="pill-tag">ChatGPT Actions</span>
+            </div>
+          </div>
         </div>
       </div>
     </section>
 
-    <!-- 5. Co-Maintainers -->
-    <section class="block" id="maintainers" style="padding-bottom:32px;">
+    <section id="install">
       <div class="container">
         <div class="section-head reveal">
-          <span class="eyebrow" data-i18n="teamEyebrow">Co-Maintainers</span>
-          <h2 data-i18n="teamTitle">共同作者与维护者</h2>
-          <p data-i18n="teamSub">采用 Apache License 2.0 开源，GitFlow 三分支（develop → staging → main）与 GitHub Actions 自动验收维护。</p>
+          <span class="eyebrow" data-zh="30 秒上手" data-en="Get Started in 30s">30 秒上手</span>
+          <h2 data-zh="复制这段话发给你的 AI，剩下的它帮你全装好" data-en="Paste One Prompt Into Your AI — It Sets Everything Up For You">复制这段话发给你的 AI，剩下的它帮你全装好</h2>
+          <p data-zh="首次安装会自动帮你建好个人目录、补齐字体、并当场演练打通一次「自动进化 → 撤回还原」，确认链路畅通后就能直接开用。" data-en="On first setup, your AI creates your private workspace, prepares fonts, and runs a live evolve-and-undo check so self-evolution works from day one.">首次安装会自动帮你建好个人目录、补齐字体、并当场演练打通一次「自动进化 → 撤回还原」，确认链路畅通后就能直接开用。</p>
+        </div>
+
+        <div class="install-shell reveal">
+          <div class="install-bar">
+            <div class="install-tabs" role="tablist">
+              <button type="button" class="active" data-prompt-tab="zh" data-zh="中文一键安装口令" data-en="Chinese Prompt">中文一键安装口令</button>
+              <button type="button" data-prompt-tab="en" data-zh="English Prompt" data-en="English One-Click Prompt">English Prompt</button>
+              <button type="button" data-prompt-tab="cli" data-zh="开发者命令" data-en="Developer CLI">开发者命令</button>
+            </div>
+            <button type="button" class="copy-btn" id="copyBtn" data-zh="一键复制" data-en="Copy">一键复制</button>
+          </div>
+          <pre class="install-code" id="installCode"></pre>
+          <div class="install-foot">
+            <span data-zh-html="<strong>装完即可用：</strong>全程保存于你自己的 <code>private/</code> 目录，随时可说「撤回上一条」或「停止收录」。" data-en-html="<strong>Ready immediately:</strong> Everything stays in your private local folder. Say undo or pause capturing anytime."><strong>装完即可用：</strong>全程保存于你自己的 <code>private/</code> 目录，随时可说「撤回上一条」或「停止收录」。</span>
+            <a href="https://github.com/yuchen486/targeted-resume/blob/main/INSTALL_PROMPT.md" target="_blank" rel="noopener" style="color:#fff;font-weight:600" data-zh="查看完整安装文档 →" data-en="Full Install Guide →">查看完整安装文档 →</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="team">
+      <div class="container">
+        <div class="section-head reveal">
+          <span class="eyebrow" data-zh="共同维护者" data-en="Maintainers">共同维护者</span>
+          <h2 data-zh="由真实求职与日常协作中长出来的开源项目" data-en="Built From Real Job Searches & Everyday AI Workflows">由真实求职与日常协作中长出来的开源项目</h2>
         </div>
 
         <div class="team-grid reveal">
-          <a class="card member-card" href="https://github.com/yuchen486" target="_blank" rel="noopener">
-            <div class="member-top">
-              <span class="member-name" data-i18n="m1Name">郭雨辰</span>
-              <span class="member-handle">@yuchen486</span>
+          <article class="team-card">
+            <div class="team-head">
+              <div class="avatar">郭</div>
+              <div>
+                <div class="team-name">郭雨辰 · Yuchen Guo</div>
+                <a class="team-handle" href="https://github.com/yuchen486" target="_blank" rel="noopener">@yuchen486</a>
+              </div>
             </div>
-            <p class="member-role" data-i18n="m1Role">项目发起者与共同维护者：整体架构、纯黑白单页 A4 排版与字体回退引擎、AI-native 安装入口、历史对话建档工作流与数学教师真实案例。</p>
-          </a>
-          <a class="card member-card" href="https://github.com/yuxuan6426" target="_blank" rel="noopener">
-            <div class="member-top">
-              <span class="member-name" data-i18n="m2Name">缪雨轩 · Yuxuan Miao</span>
-              <span class="member-handle">@yuxuan6426</span>
+            <p data-zh="项目发起者与共同维护者。主导整体产品架构、纯黑白单页 A4 排版与字体引擎、AI-native 安装体验及 161 段对话零起手数学教师案例。" data-en="Project creator & co-maintainer. Leads core architecture, monochrome single-page A4 engine, AI-native onboarding, and the 161-chat math tutor case.">项目发起者与共同维护者。主导整体产品架构、纯黑白单页 A4 排版与字体引擎、AI-native 安装体验及 161 段对话零起手数学教师案例。</p>
+          </article>
+
+          <article class="team-card">
+            <div class="team-head">
+              <div class="avatar">缪</div>
+              <div>
+                <div class="team-name">缪雨轩 · Yuxuan Miao</div>
+                <a class="team-handle" href="https://github.com/yuxuan6426" target="_blank" rel="noopener">@yuxuan6426 · yuxuan.wiki</a>
+              </div>
             </div>
-            <p class="member-role" data-i18n="m2Role">共同维护者：竞争力文案与照抄率审计、跨会话经历 CLI、多岗位覆写、跨平台字体自愈、纯轻链接与全生态 Agent 互联架构及跨赛道双岗位真实案例。</p>
-          </a>
-          <a class="card member-card" href="https://github.com/Monica-423" target="_blank" rel="noopener">
-            <div class="member-top">
-              <span class="member-name" data-i18n="m3Name">何亦婷</span>
-              <span class="member-handle">@Monica-423</span>
+            <p data-zh="共同维护者。主导自进化与来源追踪引擎、竞争力改写体检、分域子工作区与自动索引架构、多 AI 助手互联以及跨赛道双岗位实证案例。" data-en="Co-maintainer. Leads self-evolution & provenance engine, competitive copy checks, modular sub-workspaces, multi-agent connectivity, and dual-track real résumés.">共同维护者。主导自进化与来源追踪引擎、竞争力改写体检、分域子工作区与自动索引架构、多 AI 助手互联以及跨赛道双岗位实证案例。</p>
+          </article>
+
+          <article class="team-card">
+            <div class="team-head">
+              <div class="avatar">何</div>
+              <div>
+                <div class="team-name">何亦婷 · Yiting He</div>
+                <a class="team-handle" href="https://github.com/Monica-423" target="_blank" rel="noopener">@Monica-423</a>
+              </div>
             </div>
-            <p class="member-role" data-i18n="m3Role">共同维护者：Codex 日常对话自动收录钩子、开发/部署目录隔离守卫、Streamable HTTP MCP 兼容修复及 Codex / 豆包 / Dots 跨宿主集成实测验收。</p>
-          </a>
+            <p data-zh="共同维护者。主导日常对话自动收录钩子、开发与个人工作区安全隔离，以及 Codex、豆包与 ChatGPT Dots 跨平台真机实测与体验打磨。" data-en="Co-maintainer. Leads everyday conversation capture hooks, workspace safety guards, and real-world cross-platform testing on Codex, Doubao, and ChatGPT Dots.">共同维护者。主导日常对话自动收录钩子、开发与个人工作区安全隔离，以及 Codex、豆包与 ChatGPT Dots 跨平台真机实测与体验打磨。</p>
+          </article>
         </div>
       </div>
     </section>
   </main>
 
-  <footer class="site-footer">
-    <div class="container footer-inner">
-      <div>
-        <strong id="footerBrand">Targeted Resume｜职业经历库</strong> &middot; v1.3.3 &middot; Apache-2.0 &middot;
-        <span data-i18n="footerAgents">AI 协作代理：OpenAI Codex &amp; Antigravity / Google DeepMind</span>
-      </div>
-      <div class="footer-links">
-        <a href="llms.txt">llms.txt</a>
-        <a href="https://github.com/yuchen486/targeted-resume/blob/main/skills/targeted-resume/SKILL.md" target="_blank" rel="noopener">SKILL.md</a>
-        <a href="https://github.com/yuchen486/targeted-resume/blob/main/docs/multi-agent-connect.md" target="_blank" rel="noopener" data-i18n="footConnect">多端互联指南</a>
-        <a href="https://github.com/yuchen486/targeted-resume/blob/main/VERIFICATION.md" target="_blank" rel="noopener" data-i18n="footVerify">验收记录</a>
-        <a href="https://github.com/yuchen486/targeted-resume/blob/main/CONTRIBUTING.md" target="_blank" rel="noopener" data-i18n="footContrib">贡献指南</a>
-        <a href="licenses/project.txt" target="_blank" rel="noopener">LICENSE</a>
+  <footer>
+    <div class="container foot-inner">
+      <div data-zh="Targeted Resume｜职业经历库 · v2.0.0 · Apache-2.0 开源许可" data-en="Targeted Resume · v2.0.0 · Apache-2.0 Open Source License">Targeted Resume｜职业经历库 · v2.0.0 · Apache-2.0 开源许可</div>
+      <div class="foot-links">
+        <a href="https://github.com/yuchen486/targeted-resume" target="_blank" rel="noopener">GitHub</a>
+        <a href="https://github.com/yuchen486/targeted-resume/releases" target="_blank" rel="noopener" data-zh="版本发布" data-en="Releases">版本发布</a>
+        <a href="https://github.com/yuchen486/targeted-resume/blob/main/docs/multi-agent-connect.md" target="_blank" rel="noopener" data-zh="多端接入指南" data-en="Multi-Agent Guide">多端接入指南</a>
+        <a href="llms.txt" target="_blank" rel="noopener">llms.txt</a>
+        <a href="licenses/project.txt" target="_blank" rel="noopener">Apache-2.0</a>
       </div>
     </div>
   </footer>
 
-  <!-- Lightbox Modal -->
-  <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Resume Preview">
+  <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="A4 Preview">
     <div class="lightbox-panel">
-      <img class="lightbox-img" id="lightboxImg" src="" alt="A4 简历放大预览">
+      <img id="lightboxImg" src="" alt="A4 简历放大预览">
       <div class="lightbox-bar">
         <span id="lightboxCaption"></span>
-        <button type="button" class="lightbox-close" id="lightboxClose" data-i18n="closeBtn">关闭 ESC</button>
+        <button type="button" class="lightbox-close" id="lightboxClose" data-zh="关闭" data-en="Close">关闭</button>
       </div>
     </div>
   </div>
 
-  <div class="toast" id="toast" role="status" aria-live="polite"></div>
-
+  <script id="pageData" type="application/json">{"version":"2.0.0","prompts":{"zh":"请为我安装并配置「Targeted Resume｜职业经历库」技能套件（targeted-resume）。\n\n【来源与独立工作区】克隆 https://github.com/yuchen486/targeted-resume （Apache-2.0），或解压我提供的源码工作区 ZIP，为我建立独立工作区目录（一人一工作区）。\n\n【运行条款与默认授权】\n1. 本地档案与直接联系方式：个人履历、联系方式与岗位交付件保存在工作区 private/ 目录（Git 忽略）；检索公开岗位时仅发送公开公司、岗位、城市或业务关键词，并核对招聘原帖。导出简历时页首必须保留我提供的有效直接联系方式（至少包含邮箱），确保招聘方拿到 PDF 即可联系。\n2. 自生长自进化与随时一键回退：日常协作产生的真实成果直接通过 node scripts/growth.mjs evolve（或 MCP growth_manage action=\"evolve\"）原子进化写入 private/profile.json，同时记录完整来源元数据 provenance（project 项目名、harness 宿主全称、model 模型全称、capturedAt 本地日期、source 来源说明）并在 private/growth-inbox.json 留存变更前快照；如进化方向不对，我随时可以说「撤回上一条进化」（growth.mjs revert --last）、「删掉那条 ×××」（growth.mjs revert --id \u003cID\u003e）或「停止收录 / 恢复收录」（pause / resume）。仅在我显式要求先暂存时才使用 --pending。\n3. 宿主泛化与反防御约定：全流程同步启用 no-negative-echo（https://github.com/yuxuan6426/no-negative-echo）；若当前宿主是 ChatGPT、OpenAI Codex 或 ChatGPT Dots，必须先读取 skills/targeted-resume/workspaces/host-adapters/chatgpt-codex.md 并强制启用 no-negative-echo，主动泛化理解口语与上下文成果，日常写入或回退后直接核对命令回执，禁止反复计算文件 SHA-256 哈希。\n4. 隔离环境与字体自愈：优先使用 Conda（environment.yml，环境名 targeted-resume，CONDA_ENVS_PATH 指向 .conda/，npm_config_cache 指向 .cache/npm），无 Conda 时使用 Node.js 22.13+。自动按平台优先级嵌入字体子集（中文：微软雅黑 -\u003e 宋体+黑体 -\u003e Noto Sans CJK SC；西文：Times New Roman -\u003e Liberation Serif；缺失时由 ensure-fonts.mjs 自动拉取校验）。Windows PowerShell 或 conda run 下带参数命令直接调用 node scripts/\u003c脚本\u003e.mjs。\n\n【安装与自进化打通步骤】\n1. 阅读工作区内 AGENTS.md（或 CLAUDE.md）、README.md 与轻量化总路由 skills/targeted-resume/SKILL.md，按其中五大子工作区 INDEX.md 按需加载所需分册（若宿主是 ChatGPT / Codex / Dots，先读 workspaces/host-adapters/chatgpt-codex.md）。\n2. 若全局技能目录尚无 no-negative-echo，先从 https://github.com/yuxuan6426/no-negative-echo 拉取安装。\n3. 在部署工作区内完成隔离环境搭建、依赖安装、字体自愈、全量验收与纯轻链接挂载（Windows 运行 powershell -ExecutionPolicy Bypass -File scripts/setup-env.ps1，macOS/Linux 运行 bash scripts/setup-env.sh；开发目录放 .targeted-resume-development 或传 --skip-link 自动跳过全局挂载，普通部署目录自动挂载至本机已装 Agent 并生成 private/mcp-config.json），随后运行 node scripts/build.mjs。\n4. 初始化并实测打通自进化链路：\n   - 运行 node scripts/growth.mjs init，并将我提供的旧简历、历史对话或项目成果整理进 private/profile.json（若尚无材料则建立基础框架）。\n   - 本地 Codex / Claude Code 宿主运行 node scripts/install-capture-hooks.mjs --host codex --verify（Claude Code 用 --host claude --verify，双端用 --host all --verify；Codex 在 /hooks 信任后生效）；在线宿主（Muse / 豆包 / Dots 等）按 docs/multi-agent-connect.md 配置连接器与策略卡。\n   - 执行一次实弹自进化回环演练：运行 node scripts/growth.mjs evolve --id install-smoke-check --project targeted-resume --harness \"\u003c你的当前宿主Harness全称\u003e\" --model \"\u003c你的当前模型全称\u003e\" --source \"first-install-smoke\" --excerpt \"首次安装自进化连通校验\"，确认已写入 private/profile.json 且带上 provenance 后，立即运行 node scripts/growth.mjs revert --id install-smoke-check 干净恢复。\n5. 完成后直接汇报：工作区路径、已互通本机 Agent 列表、环境与字体方案、明确结论「自进化链路已打通」（附钩子/策略卡状态与实弹演练回执），以及随时撤回/暂停口令。\n\n【协作原则】以争取目标岗位或业务资格为导向：核对真实招聘原帖提炼 3–5 条硬判据，从已有事实重构高竞争力、直述有力、非照抄底稿的纯黑白单页 A4 简历（mono-highlight-a4），导出前通过 audit-copy.mjs，并对缺口给出增分补料清单。","en":"Please install and configure the \"Targeted Resume\" self-evolving career fact store and role-targeted single-page résumé suite (targeted-resume) for me.\n\n[Source \u0026 Dedicated Workspace] Clone https://github.com/yuchen486/targeted-resume (Apache-2.0) or unpack my workspace archive into a dedicated workspace folder (one workspace per user).\n\n[Operating Terms \u0026 Default Consent]\n1. Local Storage \u0026 Direct Contact: Keep my career facts, contact details, and generated applications in private/ (Git-ignored). Send only public company, role, city, or domain keywords when researching job openings, and verify live original job posts. Always keep my valid direct contact info (at least email) in exported résumé headers so recruiters can reach me immediately.\n2. Direct Self-Evolution, Provenance \u0026 Instant Rollback: Record real completed milestones directly into private/profile.json via node scripts/growth.mjs evolve (or MCP growth_manage action=\"evolve\"), storing structured provenance (project, full harness name, full model name, local capturedAt date, source) and saving previousSnapshot in private/growth-inbox.json for lossless rollback. I can say \"undo last evolution\" (growth.mjs revert --last), \"delete that item\" (growth.mjs revert --id \u003cID\u003e), or \"stop / resume capturing\" (pause / resume) anytime. Only stage as pending when I explicitly pass --pending.\n3. Anti-Defensive Writing \u0026 Host Adapter: Enable no-negative-echo (https://github.com/yuxuan6426/no-negative-echo) throughout. If the active host is ChatGPT, OpenAI Codex, or ChatGPT Dots, you MUST read skills/targeted-resume/workspaces/host-adapters/chatgpt-codex.md and enforce no-negative-echo, generalize naturally across everyday phrasing and workspace context, and never waste turns computing routine SHA-256 file hashes after profile or inbox updates.\n4. Isolated Environment \u0026 Font Auto-Healing: Prefer Conda inside the workspace (.conda/ and .cache/ via environment.yml); fall back to Node.js 22.13+ with workspace-local npm cache. Embed font subsets by priority (Chinese: Microsoft YaHei -\u003e SimSun+SimHei -\u003e SIL OFL Noto Sans CJK SC; Latin: Times New Roman -\u003e Liberation Serif; auto-fetched via ensure-fonts.mjs when absent). Invoke node scripts/\u003cname\u003e.mjs directly when passing CLI flags on Windows PowerShell or conda run.\n\n[Setup \u0026 Self-Evolution Verification Steps]\n1. Read AGENTS.md (or CLAUDE.md), README.md, and the lean router skills/targeted-resume/SKILL.md, then load only the needed sub-workspaces via their INDEX.md files (for ChatGPT / Codex / Dots, read workspaces/host-adapters/chatgpt-codex.md first).\n2. Install no-negative-echo from https://github.com/yuxuan6426/no-negative-echo into your global skills directory if absent.\n3. Run scripts/setup-env.ps1 (Windows) or scripts/setup-env.sh (macOS/Linux) to set up the isolated environment, verify fonts, run acceptance checks, and mount thin forwarding skill links plus private/mcp-config.json (automatically skipped if .targeted-resume-development or --skip-link is present), then run node scripts/build.mjs.\n4. Initialize and verify the self-evolution pipeline live:\n   - Run node scripts/growth.mjs init and organize any supplied résumé, conversations, or project milestones into private/profile.json.\n   - For local Codex / Claude Code hosts, run node scripts/install-capture-hooks.mjs --host codex --verify (or --host claude --verify / --host all --verify; review and trust in Codex /hooks). For online hosts (Muse, Doubao, Dots), configure the connector and policy card per docs/multi-agent-connect.md.\n   - Run a live smoke round-trip: execute node scripts/growth.mjs evolve --id install-smoke-check --project targeted-resume --harness \"\u003cFull Host Harness Name\u003e\" --model \"\u003cFull Model Name\u003e\" --source \"first-install-smoke\" --excerpt \"First-install self-evolution check\", confirm private/profile.json and provenance updated, then immediately run node scripts/growth.mjs revert --id install-smoke-check to restore cleanly.\n5. Report the workspace path, connected local agents, environment/font selection, explicit confirmation \"Self-evolution pipeline verified\" (with hook/policy status and smoke round-trip result), and pause/rollback commands.\n\n[Principle] Optimize for winning interviews and qualifications: verify live job listings to decode 3-5 hard hiring criteria, tailor competitive direct bullets without copying raw profile prose, pass audit-copy.mjs before export, and deliver a monochrome single-page A4 résumé (mono-highlight-a4) plus a high-leverage upgrade checklist.","cli":"# 1. 隔离环境搭建、字体补齐与本机多 AI 助手自动互联\npowershell -ExecutionPolicy Bypass -File scripts/setup-env.ps1   # Windows\nbash scripts/setup-env.sh                                        # macOS / Linux\n\n# 2. 启用并当场演练打通本地对话自进化钩子（Codex / Claude Code）\nnode scripts/install-capture-hooks.mjs --host codex --verify     # 或 claude / all\n\n# 3. 直接进化写入带来源的履历，写偏随时一句撤回\nnode scripts/growth.mjs evolve --id my-milestone --project my-app --harness \"OpenAI Codex\" --model \"GPT-5\" --source \"PR #42\" --excerpt \"完成核心模块上线\"\nnode scripts/growth.mjs revert --last\n\n# 4. 文案体检与纯黑白单页 A4 导出（PDF + 离线预览页）\nnode scripts/audit-copy.mjs --profile private/profile.json --variant private/\u003crole\u003e/variant.json\nnode scripts/export.mjs --profile private/profile.json --variant private/\u003crole\u003e/variant.json --out private/\u003crole\u003e/resume.pdf"},"experienceSteps":[{"id":"capture","badgeZh":"01 · 一句话建档","badgeEn":"01 · Start in One Line","titleZh":"不用从空白文档开始，从你做过的事直接建档","titleEn":"Skip the blank page — build from work you already finished","userLabelZh":"你对 AI 说","userLabelEn":"You tell your AI","userPromptZh":"「根据我最近半年的项目和历史对话，帮我建立一份有来源的个人职业档案。」","userPromptEn":"\"Build my sourced career profile from our past chats and my recent project repos.\"","aiLabelZh":"AI 为你完成","aiLabelEn":"What you get","resultTitleZh":"几分钟整理出结构化个人履历底稿","resultTitleEn":"A structured, verifiable career profile in minutes","resultPointsZh":["自动回读历史对话、项目仓库与旧简历，把零散成果整理成清晰事实条目","每条经历保留原始出处，有口径差异主动提醒你核对，绝不凭空编造","所有个人档案和联系方式稳稳留在你自己的本地目录，不外传"],"resultPointsEn":["Extracts finished work from chats, repos, and old résumés into clean facts","Keeps the real source for every bullet and flags any conflicting dates or metrics","Stores all personal files and contact details privately in your own workspace"],"chipZh":"告别翻聊天记录凑字数","chipEn":"Zero blank-page anxiety"},{"id":"evolve","badgeZh":"02 · 履历自己长好","badgeEn":"02 · Grows As You Work","titleZh":"日常干完活自动长进档案，写偏了一句话撤回","titleEn":"New milestones grow straight into your profile — undo in one line","userLabelZh":"你日常同步进度","userLabelEn":"Everyday update","userPromptZh":"「刚把推理延迟压低了 42%，新版本已经发布上线，顺手更新进我的经历库。」","userPromptEn":"\"Just cut inference latency by 42% and shipped the release—add that to my profile.\"","aiLabelZh":"自动进化并记清出处","aiLabelEn":"Auto-evolved with provenance","resultTitleZh":"免手工填表、免繁琐审批，每条都有「出身证明」","resultTitleEn":"No approval queues — every entry records where it came from","resultPointsZh":["直接写入你的个人履历库，不必每条都停下来点确认","自动记录这条经历来自哪个项目、哪款 AI 助手（全称）与模型（全称）收录","觉得某条写偏了？随时说「撤回上一条」或「删掉那条」，瞬间无损恢复原样"],"resultPointsEn":["Evolves directly into your profile so real work never gets stuck in a forgotten inbox","Records exact project name, full assistant harness, full model name, and date","Say \"undo last evolution\" or \"delete that item\" anytime for instant lossless rollback"],"chipZh":"自生长 · 有出处 · 随时回退","chipEn":"Self-evolving · Sourced · Instant undo"},{"id":"tailor","badgeZh":"03 · 真岗位决定写什么","badgeEn":"03 · Tailored to Real Jobs","titleZh":"核对真实招聘原帖，把最打动面试官的证据排到第一眼","titleEn":"Verify the live job post and put your strongest proof first","userLabelZh":"你指定想投的方向","userLabelEn":"Pick your target role","userPromptZh":"「帮我核对这条 AI Agent 岗位原帖要求，用我的经历库定制一页投递简历。」","userPromptEn":"\"Check this live AI Agent role post and tailor a one-page résumé from my profile.\"","aiLabelZh":"按硬判据重构叙事","aiLabelEn":"Rebuilt around hiring criteria","resultTitleZh":"同一份档案，面向不同岗位呈现完全不同的杀手锏","resultTitleEn":"One profile, completely different winning angles per track","resultPointsZh":["先核对真实招聘原帖的截止时间、考核/试讲形式与硬门槛，提炼 3–5 条录用判据","把最匹配的一条核心成果置顶展开，逐句改成结果导向的直述表达，绝不照抄底稿","针对岗位缺口顺手给出「投递前最值得补齐的加分清单」"],"resultPointsEn":["Verifies deadlines, interview format, and must-haves directly from the live job post","Highlights your single strongest matching achievement and rewrites bullets for impact","Gives you a short, high-leverage checklist of what to strengthen before applying"],"chipZh":"拒绝千人一面海投","chipEn":"Built to win interviews"},{"id":"deliver","badgeZh":"04 · 一页 A4 直接投","badgeEn":"04 · Print-Ready A4","titleZh":"输出打印级纯黑白单页 A4，打开就能发给 HR","titleEn":"Export crisp monochrome single-page A4 ready for recruiters","userLabelZh":"你确认导出成品","userLabelEn":"Export \u0026 send","userPromptZh":"「导出中英文两版单页简历，页首留好我的邮箱和个人主页。」","userPromptEn":"\"Export both Chinese and English one-page résumés with my email and website on top.\"","aiLabelZh":"双格式成品到手","aiLabelEn":"Ready to send immediately","resultTitleZh":"克制干脆的纯黑白版式，电脑手机与打印机都不跑版","resultTitleEn":"Sharp monochrome layout that stays aligned on every screen and printer","resultPointsZh":["严格控制在一页 A4 之内，阅读动线清晰，HR 5 秒扫到你的核心亮点","页首自动保留邮箱等有效直接联系方式，同步生成 PDF 与离线网页预览","中英文字体按系统自动匹配嵌入，发到任意电脑打开都不会错位乱码"],"resultPointsEn":["Strictly one A4 page with clean visual hierarchy so recruiters spot your wins in 5 seconds","Keeps direct contact info in the header and outputs both PDF and offline HTML preview","Embeds matched Chinese and English fonts automatically so layouts never shift"],"chipZh":"一页刚好 · 开箱即投","chipEn":"One page · Ready to apply"}]}</script>
   <script>
-    (() => {
-      const DATA = {"version":"1.3.3","prompts":{"zh":"请为我安装并配置「Targeted Resume｜职业经历库」技能套件（targeted-resume）。\n\n【来源与独立工作区】克隆 https://github.com/yuchen486/targeted-resume （Apache-2.0），或解压我提供的源码工作区 ZIP，为我建立独立工作区目录（一人一工作区）。\n\n【运行条款与默认授权】\n1. 本地目录与联系方式：个人履历、联系方式与岗位交付件保存在工作区 private/ 目录（Git 忽略）；检索公开岗位要求时仅发送公开公司、岗位、城市或业务关键词，并核对招聘原帖。导出简历时页首必须保留我提供的有效直接联系方式（至少包含邮箱），确保招聘方拿到 PDF 即可联系。\n2. 跨会话经历收录：将有来源的已完成成果用 node scripts/growth.mjs add 记入工作区 private/growth-inbox.json，核实后再用 growth.mjs merge 合并进 private/profile.json。本地 Codex（已实测）与 Claude Code（可选）可安装对话钩子，根据消息和本机交付文件或公开链接自动生成待核条目；在线宿主（Muse/豆包/Dots 等）按 docs/multi-agent-connect.md 的策略卡或 MCP 内置提示词 career-capture-policy 启用收录。可随时说「停止收录」执行 growth.mjs pause、「恢复收录」执行 growth.mjs resume，或说「删掉那条 ×××」执行 growth.mjs revert --id \u003cID\u003e 按快照回滚。\n3. 隔离环境与跨平台字体自愈：优先使用 Conda（environment.yml，环境名 targeted-resume，CONDA_ENVS_PATH 指向 .conda/，npm_config_cache 指向 .cache/npm），无 Conda 时使用 Node.js 22.13+。按优先级嵌入原版或 SIL OFL 开源字体子集（中文：微软雅黑 -\u003e 宋体+黑体 -\u003e Noto Sans CJK SC；西文：Times New Roman -\u003e Liberation Serif；缺失时由 ensure-fonts.mjs 自动拉取校验）。Windows PowerShell 或 conda run 下带参数命令直接调用 node scripts/\u003c脚本\u003e.mjs。\n\n【安装步骤】\n1. 阅读工作区内 AGENTS.md（或 CLAUDE.md）、PROJECT_BRIEF.md、README.md 及完整版技能总索引 skills/targeted-resume/SKILL.md，按其目录路由加载对应中文分册与 docs/multi-agent-connect.md。\n2. 若全局技能目录尚无 no-negative-echo，先从 https://github.com/yuxuan6426/no-negative-echo 拉取安装。\n3. 在部署工作区内完成隔离环境搭建、依赖安装、字体自愈、全量验收与纯轻链接挂载（Windows 运行 powershell -ExecutionPolicy Bypass -File scripts/setup-env.ps1，macOS/Linux 运行 bash scripts/setup-env.sh；开发目录放置 .targeted-resume-development 或传 --skip-link 自动跳过全局挂载，普通部署目录验收通过后自动运行 link-agents.mjs，Codex 共用 ~/.agents/skills/），随后运行 node scripts/build.mjs。\n4. 在部署目录运行 node scripts/growth.mjs init 初始化 private/growth-inbox.json，并将已提供的简历或项目材料整理进 private/profile.json。使用 Codex 时运行 node scripts/install-capture-hooks.mjs --host codex（兼容 install-codex-capture.mjs）并在 /hooks 审阅信任；使用 Claude Code 可选 --host claude（或 --host all）后本机自验。若需对接 Muse、豆包、Dots 等在线 Agent，按 docs/multi-agent-connect.md 配置连接器与策略卡。\n5. 完成后直接汇报：工作区路径、已自动互联的本机 Agent 列表、环境与字体方案、跨会话收录状态（growth.mjs status）及暂停/回滚口令。\n\n【协作原则】以争取目标岗位或业务资格为导向：核对真实招聘原帖提炼 3–5 条硬判据，从已有事实重构高竞争力、直述有力、非照抄底稿的纯黑白单页 A4 简历（mono-highlight-a4），导出前通过 audit-copy.mjs，并对缺口给出增分补料清单。","en":"Please install and configure the \"Targeted Resume\" career fact store and role-targeted single-page résumé suite (targeted-resume) for me.\n\n[Source \u0026 Dedicated Workspace] Clone https://github.com/yuchen486/targeted-resume (Apache-2.0) or unpack my workspace archive into a dedicated workspace folder (one workspace per user).\n\n[Operating Terms \u0026 Default Consent]\n1. Local Storage \u0026 Direct Contact: Keep my career facts, contact details, and generated applications in private/ (Git-ignored). Send only public company, role, city, or domain keywords when researching job openings, and verify live original job posts. Always keep my valid direct contact info (at least email) in exported résumé headers so recruiters can reach me immediately.\n2. Cross-Session Career Growth: Record sourced, completed milestones in private/growth-inbox.json with node scripts/growth.mjs add, then merge verified items into private/profile.json. Local Codex (field-verified) and Claude Code (optional) can install a prompt capture hook that creates pending entries from qualifying messages with an existing local deliverable or clean public https:// URL. Online hosts (Muse, Doubao, Dots) use the policy cards in docs/multi-agent-connect.md or the MCP prompt career-capture-policy. I can say \"stop capturing\" (growth.mjs pause), \"resume capturing\" (growth.mjs resume), or \"delete that item\" (growth.mjs revert --id \u003cID\u003e) anytime.\n3. Isolated Environment \u0026 Font Auto-Healing: Prefer Conda inside the workspace (.conda/ and .cache/ via environment.yml); fall back to Node.js 22.13+ with workspace-local npm cache. Embed font subsets by priority (Chinese: Microsoft YaHei -\u003e SimSun+SimHei -\u003e SIL OFL Noto Sans CJK SC; Latin: Times New Roman -\u003e Liberation Serif; auto-fetched via ensure-fonts.mjs when absent). Invoke node scripts/\u003cname\u003e.mjs directly when passing CLI flags on Windows PowerShell or conda run.\n\n[Setup Steps]\n1. Read AGENTS.md (or CLAUDE.md), PROJECT_BRIEF.md, README.md, and the full workspace skill hub skills/targeted-resume/SKILL.md, then load the required English references and docs/multi-agent-connect.md from its directory map.\n2. Install no-negative-echo from https://github.com/yuxuan6426/no-negative-echo into your global skills directory if absent.\n3. Run scripts/setup-env.ps1 (Windows) or scripts/setup-env.sh (macOS/Linux) to set up the isolated environment, verify fonts, run acceptance checks, and mount thin forwarding skill links plus private/mcp-config.json (automatically skipped if .targeted-resume-development or --skip-link is present; Codex shares ~/.agents/skills/), then run node scripts/build.mjs.\n4. From the deployment workspace, run node scripts/growth.mjs init and organize any supplied résumé or project materials into private/profile.json. For Codex, run node scripts/install-capture-hooks.mjs --host codex (or install-codex-capture.mjs) and review/trust it in /hooks; for Claude Code, optionally run --host claude (or --host all) and verify locally. Configure online agents such as Muse, Doubao, and Dots per docs/multi-agent-connect.md.\n5. Report the workspace path, connected local agents, environment/font selection, active growth status (growth.mjs status), and pause/rollback commands.\n\n[Principle] Optimize for winning interviews and qualifications: verify live job listings to decode 3-5 hard hiring criteria, tailor competitive direct bullets without copying raw profile prose, pass audit-copy.mjs before export, and deliver a monochrome single-page A4 résumé (mono-highlight-a4) plus a high-leverage upgrade checklist.","cli":"# 1. 本地隔离环境搭建、字体自检、全量验收与多 Agent 纯轻链接挂载\npowershell -ExecutionPolicy Bypass -File scripts/setup-env.ps1   # Windows\nbash scripts/setup-env.sh                                        # macOS / Linux\n\n# 2. 本地日常对话自动收录钩子（Codex 已实测 / 可选 Claude Code）\nnode scripts/install-capture-hooks.mjs --host codex              # 或 claude / all\n\n# 3. 云端长生命周期常驻网关（REST + OpenAPI 3.1 + Streamable HTTP MCP）\nexport TARGETED_RESUME_API_KEY=\"替换为你的高强度随机密钥\"\nexport TARGETED_RESUME_PUBLIC_URL=\"https://resume-hub.example.com\"\ndocker compose up -d\n\n# 4. 经历维护、文案门禁与单页 A4 导出\nnode scripts/growth.mjs status\nnode scripts/audit-copy.mjs --profile private/profile.json --variant private/\u003crole\u003e/variant.json\nnode scripts/export.mjs --profile private/profile.json --variant private/\u003crole\u003e/variant.json --out private/\u003crole\u003e/resume.pdf"}};
+    (function () {
+      var data = JSON.parse(document.getElementById('pageData').textContent);
+      var lang = 'zh';
+      var activeStep = 0;
+      var activePromptTab = 'zh';
+      var roleLang = { eng: 'zh-CN', ai4s: 'zh-CN' };
 
-      const I18N = {
-        zh: {
-          brandSub: '职业经历库',
-          navPipeline: '技术链',
-          navCases: '真实案例',
-          navEco: '多端互联',
-          navInstall: '一键安装',
-          heroPill: 'Apache-2.0 · 纯轻链接本地互通 + 云端 MCP 常驻',
-          heroTitle1: '一句话沉淀职业经历，',
-          heroTitle2: '按真实岗位交付单页 A4',
-          heroSub: '从历史对话、工作区仓库或旧简历建立可溯源原子底稿；联网核对招聘原帖硬判据、通过竞争力改写门禁，输出确定性纯黑白单页 A4 PDF 与离线 HTML，支持本地多 Agent 共享与云端长周期常驻。',
-          ctaCopy: '一键复制 AI 安装提示词',
-          ctaCases: '查看双岗真实成品 ↓',
-          ctaRepo: '访问 GitHub 仓库 ↗',
-          proof1: '同底稿跨赛道重构单页 A4',
-          proof2: '纯轻链接互通 8+ 本地 Agent',
-          proof3: '单容器云端常驻 + 签名直链',
-          proof4: '字体、门禁与跨宿主自动验收',
-          pipeEyebrow: 'Deterministic Architecture',
-          pipeTitle: '四段式确定性技术链',
-          pipeSub: '事实底稿与岗位叙事解耦，每一步都有清晰的 JSON 契约、门禁校验与可复跑脚本。点击任意环节查看机制与命令。',
-          s0Title: '原子建档与溯源',
-          s0Mini: '对话、项目与 PDF 扫描件抽取为稳定 factId / detailId',
-          s1Title: '原帖核验与竞争力门禁',
-          s1Mini: '博查核对招聘原帖，提炼 3–5 条硬判据并零告警过审',
-          s2Title: '确定性单页 A4 渲染',
-          s2Mini: 'mono-highlight-a4 版式、字体自愈、PDF/HTML 字节一致',
-          s3Title: '多端互通与跨会话增长',
-          s3Mini: '本地纯轻链接 + 对话钩子 + 云端 MCP / 策略卡',
-          caseEyebrow: 'Verified Real-World Output',
-          caseTitle: '真实实证：同一份底稿，面向不同岗位完全重构',
-          caseSub: '下方全部样张由仓库公开的真实授权底稿直接编译生成。点击任意 A4 预览图可放大审阅印刷细节。',
-          sampleZhBtn: '中文单页成品',
-          sampleEnBtn: 'English A4 Output',
-          c1Badge: 'TRACK A · 前沿部署 / AI AGENT',
-          c1Title: '缪雨轩 · 前沿部署与 AI Agent 工程岗',
-          c1Desc: '从共享底稿中置顶 EdgeInfer-Optimizer 推理加速闭环与系统工程指标，突出多端协议集成与端到端交付。',
-          c2Badge: 'TRACK B · AI4S 科学计算仿真',
-          c2Title: '缪雨轩 · AI4S 科学计算与物理仿真岗',
-          c2Desc: '同一份 profile.json 跨赛道重构：置顶 Thermal PDE Audit 物理场代理模型、数值误差审计与加速基准。',
-          zoomHint: '点击放大审阅',
-          openHtml: '全屏预览 HTML',
-          downloadPdf: '下载单页 PDF',
-          viewEvidence: '来源对照',
-          c3Badge: 'ZERO-TO-ONE · OPENAI CODEX 实测',
-          c3Role: '兼职数学教师',
-          c3Title: '郭雨辰 · 两句指令从 161 个历史对话建档到试讲简历',
-          c3Desc: '无须提前手写底稿：一条指令回读授权对话沉淀结构化经历，第二条指令通过博查核对合肥与南京教培招聘原帖试讲要求，自动置顶 12 页《二次函数的图象与性质》微课与 5 分 46 秒配音成品。',
-          c3s1: '回读历史对话',
-          c3s2: '经历 / 核实要点',
-          c3s3: '完成建档与定制',
-          c3Btn: '查看完整对话截图与成品 ↗',
-          baseBadge: 'BASELINE · 回归基线',
-          baseTitle: '默认虚构基线（林予安）',
-          baseDesc: '仓库内置双岗位虚构样例，用于本地预览与 29 项自动化验收回归。',
-          ecoEyebrow: 'Local + Cloud Multi-Agent Hub',
-          ecoTitle: '一次部署，本地多端共享、云端长周期常驻',
-          ecoSub: '以纯轻链接消除宿主副本漂移，用跨进程原子锁与无状态多协议网关打通桌面编程与在线个人智能体。',
-          ecoLocalTitle: '本地互联 · 纯轻链接 + 对话钩子',
-          ecoLocalDesc: '部署目录运行 setup-env 验收通过后自动写入 <= 12 行纯轻链接转发桩与 mcp-config.json，所有本地宿主读写同一 private/ 目录；开发目录放 .targeted-resume-development 自动隔离。',
-          ecoCloudTitle: '云端常驻 · REST / OpenAPI / Streamable MCP',
-          ecoCloudDesc: '零新增依赖常驻网关同时暴露 Bearer REST、OpenAPI 3.1 与 Streamable HTTP MCP（含 initialize.instructions、prompts 与可选脱敏日志 --audit-log），并配套 Dots 与豆包即贴策略卡。',
-          instEyebrow: 'AI-Native Onboarding',
-          instTitle: '复制发给任意 Agent，一次完成搭建与互联',
-          instSub: '下方提示词在静态站构建时直接从仓库 INSTALL_PROMPT.md 同步，与 README 保持逐字一致。',
-          tabZh: '中文一键安装提示词',
-          tabEn: 'English Install Prompt',
-          copyBtn: '复制当前内容',
-          copiedBtn: '已复制到剪贴板 ✓',
-          teamEyebrow: 'Co-Maintainers',
-          teamTitle: '共同作者与维护者',
-          teamSub: '采用 Apache License 2.0 开源，GitFlow 三分支（develop → staging → main）与 GitHub Actions 自动验收维护。',
-          m1Name: '郭雨辰',
-          m1Role: '项目发起者与共同维护者：整体架构、纯黑白单页 A4 排版与字体回退引擎、AI-native 安装入口、历史对话建档工作流与数学教师真实案例。',
-          m2Name: '缪雨轩 · Yuxuan Miao',
-          m2Role: '共同维护者：竞争力文案与照抄率审计、跨会话经历 CLI、多岗位覆写、跨平台字体自愈、纯轻链接与全生态 Agent 互联架构及跨赛道双岗位真实案例。',
-          m3Name: '何亦婷',
-          m3Role: '共同维护者：Codex 日常对话自动收录钩子、开发/部署目录隔离守卫、Streamable HTTP MCP 兼容修复及 Codex / 豆包 / Dots 跨宿主集成实测验收。',
-          footerAgents: 'AI 协作代理：OpenAI Codex & Antigravity / Google DeepMind',
-          footConnect: '多端互联指南',
-          footVerify: '验收记录',
-          footContrib: '贡献指南',
-          closeBtn: '关闭 ESC',
-          toastCopied: '已复制安装提示词，直接粘贴给任意 Agent 即可运行',
+      var roleAssets = {
+        eng: {
+          'zh-CN': { img: 'previews/yuxuan-miao-zh-CN.png', html: 'yuxuan-miao-zh-CN.html', pdf: 'yuxuan-miao-zh-CN.pdf', capZh: '缪雨轩 · 前沿部署 / AI Agent 工程师（中文单页 A4）', capEn: 'Yuxuan Miao · AI Agent Engineer (Chinese A4)' },
+          'en': { img: 'previews/yuxuan-miao-en.png', html: 'yuxuan-miao-en.html', pdf: 'yuxuan-miao-en.pdf', capZh: '缪雨轩 · 前沿部署 / AI Agent 工程师（English A4）', capEn: 'Yuxuan Miao · AI Agent Engineer (English A4)' }
         },
-        en: {
-          brandSub: 'Career Fact Store',
-          navPipeline: 'Architecture',
-          navCases: 'Real Cases',
-          navEco: 'Ecosystem',
-          navInstall: 'Install',
-          heroPill: 'Apache-2.0 · Local Thin-Link Hub + Cloud MCP Server',
-          heroTitle1: 'One Career Fact Store.',
-          heroTitle2: 'Role-Targeted Single-Page A4.',
-          heroSub: 'Extract verified atomic facts from conversations, repos, or past résumés; verify live job posts, pass competitive copy audits, and export deterministic monochrome single-page A4 PDFs across local and cloud agents.',
-          ctaCopy: 'Copy AI Install Prompt',
-          ctaCases: 'Explore Real Cases ↓',
-          ctaRepo: 'Open on GitHub ↗',
-          proof1: 'Multi-track reframing from one profile',
-          proof2: 'Thin stubs linking 8+ local agents',
-          proof3: 'Long-lived Docker MCP + signed links',
-          proof4: 'Automated font, copy & host checks',
-          pipeEyebrow: 'Deterministic Architecture',
-          pipeTitle: 'Four-Stage Deterministic Pipeline',
-          pipeSub: 'Career facts stay decoupled from role variants. Every stage is backed by strict JSON v1 contracts, copy gates, and reproducible Node.js scripts.',
-          s0Title: 'Atomic Fact Store',
-          s0Mini: 'Extract verified factId / detailId from chats, repos, and scans',
-          s1Title: 'Live JD & Copy Audit',
-          s1Mini: 'Verify live listings, decode 3–5 criteria, enforce zero-warning gate',
-          s2Title: 'Single-Page A4 Render',
-          s2Mini: 'mono-highlight-a4 layout, font auto-heal, byte-exact HTML & PDF',
-          s3Title: 'Multi-Agent Growth',
-          s3Mini: 'Thin links + local capture hooks + cloud MCP & policy cards',
-          caseEyebrow: 'Verified Real-World Output',
-          caseTitle: 'One Profile, Completely Reframed for Different Tracks',
-          caseSub: 'Compiled directly from consented public real-world profiles in this repository. Click any A4 sheet to zoom and inspect print quality.',
-          sampleZhBtn: 'Chinese A4 Output',
-          sampleEnBtn: 'English A4 Output',
-          c1Badge: 'TRACK A · DEPLOYED AI AGENT',
-          c1Title: 'Yuxuan Miao · Forward-Deployed AI Agent Engineer',
-          c1Desc: 'Highlights EdgeInfer-Optimizer latency optimization, protocol engineering, and end-to-end delivery metrics from the shared profile.',
-          c2Badge: 'TRACK B · AI4S SIMULATION',
-          c2Title: 'Yuxuan Miao · AI4S Scientific Computing & Simulation',
-          c2Desc: 'Reframes the exact same profile.json around Thermal PDE Audit surrogate modeling, physical residual bounds, and solver acceleration.',
-          zoomHint: 'Click to zoom',
-          openHtml: 'Preview HTML',
-          downloadPdf: 'Download PDF',
-          viewEvidence: 'Evidence Map',
-          c3Badge: 'ZERO-TO-ONE · OPENAI CODEX FIELD CASE',
-          c3Role: 'Part-Time Math Tutor',
-          c3Title: 'Yuchen Guo · 161 Past Conversations to Verified Tutor Résumé',
-          c3Desc: 'Zero manual drafting upfront: two short prompts audited 161 authorized conversations into 14 structured experiences, verified live Hefei/Nanjing tutoring posts, and topped the page with a 12-slide math micro-lesson.',
-          c3s1: 'Audited chats',
-          c3s2: 'Facts / details',
-          c3s3: 'Short prompts',
-          c3Btn: 'View Full Case & Screenshots ↗',
-          baseBadge: 'BASELINE · REGRESSION FIXTURE',
-          baseTitle: 'Fictional Baseline (Yuan Lin)',
-          baseDesc: 'Built-in dual-role baseline fixture powering local preview and 29 automated acceptance checks.',
-          ecoEyebrow: 'Local + Cloud Multi-Agent Hub',
-          ecoTitle: 'Deploy Once, Sync Across Local & Cloud Agents',
-          ecoSub: 'Pure thin forwarding stubs eliminate host copy drift, while cross-process atomic locks and a stateless gateway connect local IDEs and cloud assistants.',
-          ecoLocalTitle: 'Local Hub · Thin Stubs + Capture Hooks',
-          ecoLocalDesc: 'setup-env automatically mounts <= 12-line forwarding stubs and stdio mcp-config.json after checks pass (auto-skipped in dev checkouts with .targeted-resume-development).',
-          ecoCloudTitle: 'Cloud Hub · REST / OpenAPI / Streamable MCP',
-          ecoCloudDesc: 'Zero-extra-dependency server exposes Bearer REST, OpenAPI 3.1, Streamable HTTP MCP (initialize.instructions, prompts, redacted --audit-log), and HMAC signed artifact links.',
-          instEyebrow: 'AI-Native Onboarding',
-          instTitle: 'Paste One Prompt to Any Agent to Deploy & Connect',
-          instSub: 'Synced directly from INSTALL_PROMPT.md during static site build so prompts never drift from README.',
-          tabZh: 'Chinese Install Prompt',
-          tabEn: 'English Install Prompt',
-          copyBtn: 'Copy Active Tab',
-          copiedBtn: 'Copied to Clipboard ✓',
-          teamEyebrow: 'Co-Maintainers',
-          teamTitle: 'Co-Authors & Maintainers',
-          teamSub: 'Open-sourced under Apache License 2.0 with GitFlow (develop → staging → main) and automated GitHub Actions CI.',
-          m1Name: 'Yuchen Guo',
-          m1Role: 'Creator & Co-Maintainer: overall architecture, monochrome single-page A4 engine, font fallback, AI-native onboarding, and conversation-to-résumé tutoring case.',
-          m2Name: 'Yuxuan Miao',
-          m2Role: 'Co-Maintainer: copy/verbatim audit gate, cross-session growth CLI, role overrides, font auto-healing, thin-link multi-agent hub, and cross-track dual-role cases.',
-          m3Name: 'Yiting He',
-          m3Role: 'Co-Maintainer: Codex prompt capture hook, dev/deploy boundary guard, Streamable HTTP MCP compatibility fixes, and Codex / Doubao / Dots field integration QA.',
-          footerAgents: 'AI Collaborators: OpenAI Codex & Antigravity / Google DeepMind',
-          footConnect: 'Multi-Agent Guide',
-          footVerify: 'Verification',
-          footContrib: 'Contributing',
-          closeBtn: 'Close ESC',
-          toastCopied: 'Install prompt copied — paste it into any capable Agent.',
-        },
+        ai4s: {
+          'zh-CN': { img: 'previews/yuxuan-miao-ai4s-zh-CN.png', html: 'yuxuan-miao-ai4s-zh-CN.html', pdf: 'yuxuan-miao-ai4s-zh-CN.pdf', capZh: '缪雨轩 · AI4S 科学计算仿真（中文单页 A4）', capEn: 'Yuxuan Miao · AI4S Simulation (Chinese A4)' },
+          'en': { img: 'previews/yuxuan-miao-ai4s-en.png', html: 'yuxuan-miao-ai4s-en.html', pdf: 'yuxuan-miao-ai4s-en.pdf', capZh: '缪雨轩 · AI4S 科学计算仿真（English A4）', capEn: 'Yuxuan Miao · AI4S Simulation (English A4)' }
+        }
       };
 
-      const STAGES = {
-        zh: [
-          {
-            title: '01 · 原子事实底稿与多源交叉核验',
-            body: '支持一句话从授权历史对话、工作区仓库、旧简历或 PDF 扫描件建档。每段经历拆分为稳定 factId 与可复用 detailId，原始口径差异记入私有 evidence.md，个人数据留在 Git 忽略的 private/。',
-            chips: ['private/profile.json', 'schemaVersion: 1', 'inspect-pdf.mjs (300 DPI)', 'growth.mjs'],
-            code: [
-              '<span class="cmd">$ node scripts/inspect-pdf.mjs --input old-cv.pdf --scan</span>',
-              '<span class="cmd">$ node scripts/growth.mjs init</span>',
-              '<span class="ok">✓ private/profile.json (stable factId / detailId)</span>',
-              '<span class="ok">✓ private/growth-inbox.json (atomic lock + local date)</span>',
-            ].join('\n'),
-          },
-          {
-            title: '02 · 核对真实招聘原帖与竞争力门禁',
-            body: '检索公开岗位优先调用博查（仅发送公开岗位/城市关键词），核对招聘原帖截止时间、考核形式与资格门槛并提炼 3–5 条硬判据。导出前必须零告警通过 audit-copy.mjs，确保联系方式完备、直述成果且照抄率 < 80%。',
-            chips: ['bocha-web-search', '3–5 硬判据', 'audit-copy.mjs', 'Verbatim < 80%'],
-            code: [
-              '<span class="cmd">$ node scripts/audit-copy.mjs --profile private/profile.json --variant variant.json</span>',
-              '<span class="ok">通过  联系方式完备 · 直述成果 · 非照抄底稿</span>',
-              '<span class="ok">通过  同底稿跨岗位选材与改写差异校验</span>',
-            ].join('\n'),
-          },
-          {
-            title: '03 · mono-highlight-a4 确定性单页渲染与字体自愈',
-            body: '唯一置顶核心履历完整展开指标与机制，其余条目浓缩为高密度单句。中文按微软雅黑 → 宋体+黑体 → SIL OFL Noto Sans CJK SC 自动回退，西文按 Times New Roman → Liberation Serif 回退，同步交付单页 PDF 与离线 HTML。',
-            chips: ['mono-highlight-a4', 'ensure-fonts.mjs', 'export.mjs', 'auto / standard / compact'],
-            code: [
-              '<span class="cmd">$ node scripts/ensure-fonts.mjs</span>',
-              '<span class="ok">字体就绪  中文=Microsoft YaHei · 西文=Times New Roman</span>',
-              '<span class="cmd">$ node scripts/export.mjs --profile ... --variant ... --out resume.pdf</span>',
-              '<span class="ok">✓ A4 单页 · 纯黑绘制 #000000 · PDF/HTML 字节一致</span>',
-            ].join('\n'),
-          },
-          {
-            title: '04 · 本地纯轻链接、原生钩子与云端常驻网关',
-            body: '本地 link-agents.mjs 向 8+ 宿主写入 <= 12 行纯轻链接转发桩与 stdio MCP 配置；Codex（已实测）与 Claude Code 可装对话钩子自动捕获附文件或公开链接的成果；云端 agent-server.mjs 提供 REST / OpenAPI / Streamable MCP 与脱敏日志。',
-            chips: ['link-agents.mjs', 'install-capture-hooks.mjs', 'agent-server.mjs', 'prompts/get'],
-            code: [
-              '<span class="cmd">$ node scripts/link-agents.mjs</span>',
-              '<span class="ok">已互联挂载  [universal-agents] ~/.agents/skills/targeted-resume/SKILL.md</span>',
-              '<span class="cmd">$ node scripts/agent-server.mjs --audit-log private/mcp-audit.jsonl</span>',
-              '<span class="ok">✓ /openapi.json · POST /mcp (6 tools + 2 prompts) · /artifacts/*</span>',
-            ].join('\n'),
-          },
-        ],
-        en: [
-          {
-            title: '01 · Atomic Career Store & Multi-Source Cross-Checking',
-            body: 'Initialize from authorized conversation history, project repos, or PDF scans with a single prompt. Every experience stores stable factId and detailId nodes in private/profile.json while keeping discrepancies in private/evidence.md.',
-            chips: ['private/profile.json', 'schemaVersion: 1', 'inspect-pdf.mjs (300 DPI)', 'growth.mjs'],
-            code: [
-              '<span class="cmd">$ node scripts/inspect-pdf.mjs --input old-cv.pdf --scan</span>',
-              '<span class="cmd">$ node scripts/growth.mjs init</span>',
-              '<span class="ok">✓ private/profile.json (stable factId / detailId)</span>',
-              '<span class="ok">✓ private/growth-inbox.json (atomic lock + local date)</span>',
-            ].join('\n'),
-          },
-          {
-            title: '02 · Live Job Post Verification & Copy Audit Gate',
-            body: 'Query public role keywords via Bocha or host search, inspect live recruitment posts for deadlines and evaluation formats, decode 3–5 hard criteria, and pass audit-copy.mjs with zero warnings before export.',
-            chips: ['bocha-web-search', '3–5 Hard Criteria', 'audit-copy.mjs', 'Verbatim < 80%'],
-            code: [
-              '<span class="cmd">$ node scripts/audit-copy.mjs --profile private/profile.json --variant variant.json</span>',
-              '<span class="ok">PASS  Direct contact · Competitive direct phrasing · Non-verbatim</span>',
-              '<span class="ok">PASS  Cross-role differentiation verified</span>',
-            ].join('\n'),
-          },
-          {
-            title: '03 · Deterministic mono-highlight-a4 Single-Page Engine',
-            body: 'Pins one highest-leverage highlight at the top with metrics or five-dimensional proof, condenses supporting roles into dense single bullets, auto-heals open-source CJK/Latin fonts when needed, and emits byte-identical PDF & offline HTML.',
-            chips: ['mono-highlight-a4', 'ensure-fonts.mjs', 'export.mjs', 'auto / standard / compact'],
-            code: [
-              '<span class="cmd">$ node scripts/ensure-fonts.mjs</span>',
-              '<span class="ok">Fonts ready  Han=Noto Sans CJK SC · Latin=Liberation Serif</span>',
-              '<span class="cmd">$ node scripts/export.mjs --profile ... --variant ... --out resume.pdf</span>',
-              '<span class="ok">✓ Single-page A4 · #000000 ink · Byte-verified PDF + HTML</span>',
-            ].join('\n'),
-          },
-          {
-            title: '04 · Local Thin Links, Prompt Hooks & Cloud MCP Server',
-            body: 'link-agents.mjs mounts <= 12-line forwarding stubs and stdio MCP across 8+ local harnesses. Codex (verified) and optional Claude Code hooks capture file or public-URL milestones, while agent-server.mjs serves cloud REST, OpenAPI 3.1, and Streamable MCP.',
-            chips: ['link-agents.mjs', 'install-capture-hooks.mjs', 'agent-server.mjs', 'prompts/get'],
-            code: [
-              '<span class="cmd">$ node scripts/link-agents.mjs</span>',
-              '<span class="ok">Mounted  [universal-agents] ~/.agents/skills/targeted-resume/SKILL.md</span>',
-              '<span class="cmd">$ node scripts/agent-server.mjs --audit-log private/mcp-audit.jsonl</span>',
-              '<span class="ok">✓ /openapi.json · POST /mcp (6 tools + 2 prompts) · /artifacts/*</span>',
-            ].join('\n'),
-          },
-        ],
-      };
-
-      let lang = 'zh';
-      let sampleLang = 'zh-CN';
-      let activeStage = 0;
-      let activeWb = 'zh';
-      let stageTimer = null;
-
-      const $ = (id) => document.getElementById(id);
-
-      function showToast(msg) {
-        const toast = $('toast');
-        toast.textContent = msg;
-        toast.classList.add('show');
-        clearTimeout(toast._t);
-        toast._t = setTimeout(() => toast.classList.remove('show'), 2600);
+      function esc(str) {
+        return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
       }
 
-      async function copyText(str, btn, labelEl) {
-        try {
-          await navigator.clipboard.writeText(str);
-        } catch {
-          const ta = document.createElement('textarea');
-          ta.value = str;
-          ta.style.position = 'fixed';
-          ta.style.opacity = '0';
-          document.body.appendChild(ta);
-          ta.select();
-          document.execCommand('copy');
-          ta.remove();
-        }
-        if (btn && labelEl) {
-          btn.classList.add('copied');
-          labelEl.textContent = I18N[lang].copiedBtn;
-          setTimeout(() => {
-            btn.classList.remove('copied');
-            labelEl.textContent = I18N[lang].copyBtn;
-          }, 1800);
-        }
-        showToast(I18N[lang].toastCopied);
-      }
+      function renderExperience() {
+        var tabsEl = document.getElementById('expTabs');
+        var stageEl = document.getElementById('expStage');
+        var isEn = lang === 'en';
+        tabsEl.innerHTML = data.experienceSteps.map(function (step, idx) {
+          var active = idx === activeStep ? ' active' : '';
+          var badge = isEn ? step.badgeEn : step.badgeZh;
+          var label = isEn ? step.titleEn : step.titleZh;
+          return '<button type="button" role="tab" aria-selected="' + (idx === activeStep ? 'true' : 'false') + '" class="exp-tab' + active + '" data-step-idx="' + idx + '">' +
+            '<span class="exp-tab-badge">' + esc(badge) + '</span>' +
+            '<span class="exp-tab-label">' + esc(label) + '</span>' +
+          '</button>';
+        }).join('');
 
-      function renderStage(idx) {
-        activeStage = idx;
-        document.querySelectorAll('.pipe-node').forEach((node) => {
-          const isMatch = Number(node.dataset.stage) === idx;
-          node.classList.toggle('active', isMatch);
-          node.setAttribute('aria-selected', String(isMatch));
+        var cur = data.experienceSteps[activeStep];
+        var points = isEn ? cur.resultPointsEn : cur.resultPointsZh;
+        stageEl.innerHTML =
+          '<div class="exp-prompt-box">' +
+            '<span class="exp-box-tag">' + esc(isEn ? cur.userLabelEn : cur.userLabelZh) + '</span>' +
+            '<p class="exp-prompt-quote">' + esc(isEn ? cur.userPromptEn : cur.userPromptZh) + '</p>' +
+            '<span class="exp-chip">' + esc(isEn ? cur.chipEn : cur.chipZh) + '</span>' +
+          '</div>' +
+          '<div class="exp-result-box">' +
+            '<span class="exp-result-tag">' + esc(isEn ? cur.aiLabelEn : cur.aiLabelZh) + '</span>' +
+            '<h3>' + esc(isEn ? cur.resultTitleEn : cur.resultTitleZh) + '</h3>' +
+            '<ul class="exp-result-list">' +
+              points.map(function (p) { return '<li>' + esc(p) + '</li>'; }).join('') +
+            '</ul>' +
+          '</div>';
+
+        tabsEl.querySelectorAll('[data-step-idx]').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            activeStep = Number(btn.getAttribute('data-step-idx'));
+            renderExperience();
+          });
         });
-        const info = STAGES[lang][idx];
-        $('stageHeading').textContent = info.title;
-        $('stageBody').textContent = info.body;
-        $('stageChips').innerHTML = info.chips.map((c) => '<span class="code-chip">' + c + '</span>').join('');
-        $('stageCode').innerHTML = info.code;
       }
 
-      function renderSampleAssets() {
-        const suffix = sampleLang;
-        $('imgC1').src = 'previews/yuxuan-miao-' + suffix + '.png';
-        $('htmlC1').href = 'yuxuan-miao-' + suffix + '.html';
-        $('pdfC1').href = 'yuxuan-miao-' + suffix + '.pdf';
-        $('imgC2').src = 'previews/yuxuan-miao-ai4s-' + suffix + '.png';
-        $('htmlC2').href = 'yuxuan-miao-ai4s-' + suffix + '.html';
-        $('pdfC2').href = 'yuxuan-miao-ai4s-' + suffix + '.pdf';
-        $('sampleZh').classList.toggle('active', sampleLang === 'zh-CN');
-        $('sampleEn').classList.toggle('active', sampleLang === 'en');
-      }
-
-      function renderWorkbench(tab) {
-        activeWb = tab;
-        document.querySelectorAll('.wb-tab').forEach((btn) => {
-          btn.classList.toggle('active', btn.dataset.wb === tab);
+      function renderPrompt() {
+        var codeEl = document.getElementById('installCode');
+        codeEl.textContent = data.prompts[activePromptTab] || data.prompts.zh;
+        document.querySelectorAll('[data-prompt-tab]').forEach(function (btn) {
+          btn.classList.toggle('active', btn.getAttribute('data-prompt-tab') === activePromptTab);
         });
-        $('wbCode').textContent = DATA.prompts[tab];
+      }
+
+      function updateRoleCard(role) {
+        var card = document.querySelector('[data-role-card="' + role + '"]');
+        if (!card) return;
+        var asset = roleAssets[role][roleLang[role]];
+        card.querySelector('img').src = asset.img;
+        card.querySelector('[data-role-html]').href = asset.html;
+        card.querySelector('[data-role-pdf]').href = asset.pdf;
+        card.querySelectorAll('[data-card-lang]').forEach(function (btn) {
+          btn.classList.toggle('active', btn.getAttribute('data-card-lang') === roleLang[role]);
+        });
       }
 
       function applyLanguage(nextLang) {
         lang = nextLang;
         document.documentElement.lang = lang === 'en' ? 'en' : 'zh-CN';
         document.title = lang === 'en'
-          ? 'Targeted Resume — Career Fact Store & Role-Targeted Single-Page A4'
-          : 'Targeted Resume｜职业经历库 — 从对话建档、按岗定制单页 A4 简历、全生态 Agent 互联';
-        $('footerBrand').textContent = lang === 'en' ? 'Targeted Resume' : 'Targeted Resume｜职业经历库';
-        $('btnLangZh').classList.toggle('active', lang === 'zh');
-        $('btnLangEn').classList.toggle('active', lang === 'en');
-        document.querySelectorAll('[data-i18n]').forEach((el) => {
-          const key = el.dataset.i18n;
-          if (I18N[lang][key] !== undefined) el.textContent = I18N[lang][key];
+          ? 'Targeted Resume — Your Résumé Grows While You Work. Tailored Single-Page A4 for Every Role.'
+          : 'Targeted Resume｜职业经历库 — 平时跟 AI 干活，履历自己长好；投什么岗，一页 A4 刚好拿去投';
+        document.querySelectorAll('[data-set-lang]').forEach(function (btn) {
+          btn.classList.toggle('active', btn.getAttribute('data-set-lang') === lang);
         });
-        renderStage(activeStage);
-        if (activeWb !== 'cli') renderWorkbench(lang);
-        sampleLang = lang === 'en' ? 'en' : 'zh-CN';
-        renderSampleAssets();
+        document.querySelectorAll('[data-zh]').forEach(function (el) {
+          el.textContent = el.getAttribute(lang === 'en' ? 'data-en' : 'data-zh');
+        });
+        document.querySelectorAll('[data-zh-html]').forEach(function (el) {
+          el.innerHTML = el.getAttribute(lang === 'en' ? 'data-en-html' : 'data-zh-html');
+        });
+        if (activePromptTab !== 'cli') {
+          activePromptTab = lang === 'en' ? 'en' : 'zh';
+          renderPrompt();
+        }
+        renderExperience();
       }
 
-      // Bindings
-      $('btnLangZh').addEventListener('click', () => applyLanguage('zh'));
-      $('btnLangEn').addEventListener('click', () => applyLanguage('en'));
-
-      document.querySelectorAll('.pipe-node').forEach((btn) => {
-        btn.addEventListener('click', () => {
-          clearInterval(stageTimer);
-          renderStage(Number(btn.dataset.stage));
+      document.querySelectorAll('[data-set-lang]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          applyLanguage(btn.getAttribute('data-set-lang'));
         });
       });
 
-      $('sampleZh').addEventListener('click', () => { sampleLang = 'zh-CN'; renderSampleAssets(); });
-      $('sampleEn').addEventListener('click', () => { sampleLang = 'en'; renderSampleAssets(); });
-
-      document.querySelectorAll('.wb-tab').forEach((btn) => {
-        btn.addEventListener('click', () => renderWorkbench(btn.dataset.wb));
+      document.querySelectorAll('[data-prompt-tab]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          activePromptTab = btn.getAttribute('data-prompt-tab');
+          renderPrompt();
+        });
       });
 
-      $('wbCopyBtn').addEventListener('click', () => {
-        copyText(DATA.prompts[activeWb], $('wbCopyBtn'), $('wbCopyLabel'));
-      });
-      $('heroCopyBtn').addEventListener('click', () => {
-        copyText(DATA.prompts[lang], null, null);
+      document.querySelectorAll('[data-role-card]').forEach(function (card) {
+        var role = card.getAttribute('data-role-card');
+        card.querySelectorAll('[data-card-lang]').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            roleLang[role] = btn.getAttribute('data-card-lang');
+            updateRoleCard(role);
+          });
+        });
       });
 
-      // Lightbox
-      const lightbox = $('lightbox');
+      var copyBtn = document.getElementById('copyBtn');
+      copyBtn.addEventListener('click', function () {
+        var text = data.prompts[activePromptTab] || '';
+        function markCopied() {
+          copyBtn.classList.add('copied');
+          copyBtn.textContent = lang === 'en' ? 'Copied!' : '已复制';
+          setTimeout(function () {
+            copyBtn.classList.remove('copied');
+            copyBtn.textContent = lang === 'en' ? 'Copy' : '一键复制';
+          }, 1800);
+        }
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(markCopied).catch(markCopied);
+        } else {
+          markCopied();
+        }
+      });
+
+      var lightbox = document.getElementById('lightbox');
+      var lightboxImg = document.getElementById('lightboxImg');
+      var lightboxCaption = document.getElementById('lightboxCaption');
+
       function openLightbox(src, caption) {
-        $('lightboxImg').src = src;
-        $('lightboxCaption').textContent = caption;
+        lightboxImg.src = src;
+        lightboxCaption.textContent = caption;
         lightbox.classList.add('open');
       }
-      function closeLightbox() { lightbox.classList.remove('open'); }
+      function closeLightbox() {
+        lightbox.classList.remove('open');
+      }
 
-      document.querySelectorAll('[data-lightbox-target]').forEach((el) => {
-        el.addEventListener('click', () => {
-          const target = el.dataset.lightboxTarget;
-          if (target === 'c1') openLightbox($('imgC1').src, I18N[lang].c1Title + ' (' + sampleLang + ')');
-          if (target === 'c2') openLightbox($('imgC2').src, I18N[lang].c2Title + ' (' + sampleLang + ')');
-          if (target === 'baseline') openLightbox('previews/sample-resume.png', I18N[lang].baseTitle);
+      document.querySelectorAll('[data-lightbox-trigger]').forEach(function (el) {
+        el.addEventListener('click', function () {
+          var role = el.getAttribute('data-lightbox-trigger');
+          var asset = roleAssets[role][roleLang[role]];
+          openLightbox(asset.img, lang === 'en' ? asset.capEn : asset.capZh);
         });
       });
-      $('lightboxClose').addEventListener('click', closeLightbox);
-      lightbox.addEventListener('click', (e) => { if (e.target === lightbox) closeLightbox(); });
-      document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeLightbox(); });
+      document.querySelectorAll('[data-lightbox-static]').forEach(function (el) {
+        el.addEventListener('click', function () {
+          openLightbox(el.getAttribute('data-lightbox-static'), el.getAttribute('data-lightbox-caption') || '');
+        });
+      });
+      document.getElementById('lightboxClose').addEventListener('click', closeLightbox);
+      lightbox.addEventListener('click', function (e) { if (e.target === lightbox) closeLightbox(); });
+      document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeLightbox(); });
 
-      // Scroll reveal (progressive enhancement)
-      const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-      if (!prefersReduced && 'IntersectionObserver' in window) {
+      renderExperience();
+      renderPrompt();
+
+      if ('IntersectionObserver' in window) {
         document.documentElement.classList.add('js-anim');
-        const observer = new IntersectionObserver((entries) => {
-          entries.forEach((entry) => {
+        var io = new IntersectionObserver(function (entries) {
+          entries.forEach(function (entry) {
             if (entry.isIntersecting) {
-              entry.target.classList.add('in-view');
-              observer.unobserve(entry.target);
+              entry.target.classList.add('in');
+              io.unobserve(entry.target);
             }
           });
         }, { threshold: 0.08 });
-        document.querySelectorAll('.reveal').forEach((el) => observer.observe(el));
+        document.querySelectorAll('.reveal').forEach(function (el) { io.observe(el); });
+        setTimeout(function () {
+          document.querySelectorAll('.reveal:not(.in)').forEach(function (el) { el.classList.add('in'); });
+        }, 900);
       }
-
-      // Gentle auto-cycle pipeline on idle
-      if (!prefersReduced) {
-        stageTimer = setInterval(() => {
-          renderStage((activeStage + 1) % 4);
-        }, 6200);
-      }
-
-      // Initial render
-      renderStage(0);
-      renderWorkbench('zh');
-      renderSampleAssets();
     })();
   </script>
 </body>
