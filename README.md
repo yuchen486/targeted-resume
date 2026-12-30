@@ -138,4 +138,6 @@ powershell -ExecutionPolicy Bypass -File scripts/setup-env.ps1
 
 ## 许可与贡献
 
+本项目同时作为 **[生生 · Eve of RSI (ASC 2.0)](https://github.com/yuxuan6426/eve-of-rsi)** 协议的旗舰独立细胞最佳实践案例（私有事实边界隔离 + 跨会话可撤回增长 + 无损历史压缩实测）。
+
 本项目采用 **Apache License 2.0**（含明示专利授权），再分发请保留 [LICENSE](LICENSE) 与 [NOTICE](NOTICE)。三分支开发晋级（`develop` → `staging` → `main`）与提交流程见 [CONTRIBUTING.md](CONTRIBUTING.md)，第三方许可见 [THIRD_PARTY.md](THIRD_PARTY.md)。
