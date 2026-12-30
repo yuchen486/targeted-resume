@@ -1,27 +1,38 @@
+<div align="center">
+
 # Targeted Resume｜职业经历库
 
-> 平时跟 AI 干活，履历自己长好；投什么岗，一页 A4 刚好拿去投。
+<p>
+  <a href="https://yuchen486.github.io/targeted-resume/">产品官网</a> · <a href="https://github.com/yuchen486/targeted-resume/releases">版本发布 (Releases)</a> · <a href="#ai-native-一键安装提示词">一键安装</a> · <a href="#真实案例与在线样张">真实案例</a> · <a href="#子工作区与面向-agent-的检索入口">子工作区索引</a> · <a href="llms.txt">llms.txt</a>
+</p>
 
-[![CI](https://github.com/yuchen486/targeted-resume/actions/workflows/ci.yml/badge.svg)](https://github.com/yuchen486/targeted-resume/actions/workflows/ci.yml)
+<p>
+  <a href="https://github.com/yuchen486/targeted-resume/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/yuchen486/targeted-resume/actions/workflows/ci.yml/badge.svg" /></a>
+  <img alt="Mono Highlight A4" src="https://img.shields.io/badge/Output-Mono%20Highlight%20A4%20PDF%20%2B%20HTML-0F172A?style=flat-square" />
+  <img alt="Cross-Harness" src="https://img.shields.io/badge/Harnesses-Codex%20%7C%20Antigravity%20%7C%20Claude%20Code%20%7C%20WorkBuddy-1E3A5F?style=flat-square" />
+  <img alt="ASC 2.0 v2.2" src="https://img.shields.io/badge/ASC%202.0-v2.2%20Showcase-C2410C?style=flat-square" />
+  <img alt="Apache-2.0" src="https://img.shields.io/badge/License-Apache--2.0-334155?style=flat-square" />
+</p>
 
-[产品官网](https://yuchen486.github.io/targeted-resume/) · [版本发布 (Releases)](https://github.com/yuchen486/targeted-resume/releases) · [一键安装](#ai-native-一键安装提示词) · [真实案例](#真实案例与在线样张) · [自进化与来源追踪](#自生长自进化与多端互通) · [子工作区索引](#子工作区与面向-agent-的检索入口) · [llms.txt](llms.txt) · [Apache-2.0](LICENSE)
+</div>
 
 ---
 
-在本地桌面或编程 Agent（**WorkBuddy、Qoder、Codex、Claude Code、Antigravity、Cursor** 等）以及云端常驻的在线 Agent（**Muse、豆包、Dots、Coze、Dify** 等）中，只需一句话启动：「根据已有的对话和项目，帮我建立一份有来源的职业档案。」
+> **平时跟 AI 干活，履历自己长好；投什么岗，一页 A4 刚好拿去投。**
 
-- **边干活边自生长，写歪了一句话撤回**：日常项目落地、发版、写论文、教课、客户交付的真实成果，通过本地对话钩子或 MCP 直接进化写入个人档案 `private/profile.json`，同时自动记录**项目名、Harness 全称、模型全称与日期**（`provenance`）并保留变更前快照；觉得某条不合适，随时说「撤回上一条进化」或「删掉那条 ×××」即可瞬间回退，无需事事手工点审批。
-- **让真实岗位决定这一页写什么**：配置博查检索后按公开岗位关键词核对招聘原帖（截止日期、试讲/考核形式、资格门槛），把录用硬判据映射到可核实经历，通过 `audit:copy` 竞争力改写与直接联系方式门禁，输出 `mono-highlight-a4` 纯黑白单页 A4 PDF 与离线 HTML。[博查 Web Search 开放平台](https://open.bochaai.com/) · [博查技能页](https://clawhub.ai/Iuriak/bocha-web-search)
-- **轻盈总路由 + 分域子工作区 + 跨 AI 互通**：宿主侧仅挂 `<= 12` 行转发桩，仓内主 `SKILL.md` 保持轻盈路由，重型规范拆分到五大独立子工作区并由 `sync-indexes.mjs` 自动维护全部 `INDEX.md`；针对 ChatGPT / OpenAI Codex / Dots 内置专属反防御与泛化调校规范（强制联动 `no-negative-echo`，禁用无意义刷哈希）。
+大多数人写简历的痛点不在文笔，而在**记忆断层与叙事失焦**：平时和 AI 一起落地了十几个项目、发了版、交付了课与文档，真到投递时却翻不出数据与出处；拿一份通用旧简历到处海投，既没对齐招聘原帖的硬判据，又容易塞进自曝短板或照抄底稿的套话；更烦的是，每次换个桌面或云端 Agent 都得重新喂一遍履历，还担心个人隐私与联系方式混进公开仓库。
 
-## 真实案例与在线样张
+**「Targeted Resume｜职业经历库」** 在本地桌面或编程 Agent（**WorkBuddy、Qoder、Codex、Claude Code、Antigravity、Cursor** 等）以及云端常驻在线 Agent（**Muse、豆包、Dots、Coze、Dify** 等）中打通了一条干净闭环：只需一句话启动「根据已有的对话和项目，帮我建立一份有来源的职业档案」，日常成果随协作自动沉淀并可随时一键撤回，投递时按真实岗位原帖硬判据导出纯黑白单页 A4 PDF 与离线 HTML。
 
-| 案例 | 底稿与场景 | 在线预览与 PDF | 来源对照 |
-| --- | --- | --- | --- |
-| **郭雨辰 · 兼职数学教师** | OpenAI Codex 从 161 个历史对话沉淀 **14 条经历 / 23 个事实要点**，核对合肥与南京教培招聘原帖试讲要求，置顶 12 页微课与配音成品 | [完整对话截图与单页成品](docs/cases/codex-math-tutor/README.md) | [案例说明](docs/cases/codex-math-tutor/README.md) |
-| **缪雨轩 · 前沿部署 / AI Agent** | 同一 `profile.json` 面向前沿部署与 AI Agent 岗位重构置顶重点与工程指标 | [中文页](https://yuchen486.github.io/targeted-resume/yuxuan-miao-zh-CN.html)（[PDF](https://yuchen486.github.io/targeted-resume/yuxuan-miao-zh-CN.pdf)） · [English](https://yuchen486.github.io/targeted-resume/yuxuan-miao-en.html)（[PDF](https://yuchen486.github.io/targeted-resume/yuxuan-miao-en.pdf)） | [EVIDENCE.md](examples/yuxuan-miao/EVIDENCE.md) |
-| **缪雨轩 · AI4S 科学计算仿真** | 同一 `profile.json` 面向科学计算与物理仿真岗位跨赛道重构叙事 | [中文页](https://yuchen486.github.io/targeted-resume/yuxuan-miao-ai4s-zh-CN.html)（[PDF](https://yuchen486.github.io/targeted-resume/yuxuan-miao-ai4s-zh-CN.pdf)） · [English](https://yuchen486.github.io/targeted-resume/yuxuan-miao-ai4s-en.html)（[PDF](https://yuchen486.github.io/targeted-resume/yuxuan-miao-ai4s-en.pdf)） | [EVIDENCE.md](examples/yuxuan-miao/EVIDENCE.md) |
-| **默认虚构基线** | 仓库内置双岗位虚构样例，用于离线工作台演示与自动化回归验收 | [在线样张](https://yuchen486.github.io/targeted-resume/sample-resume.html)（[PDF](https://yuchen486.github.io/targeted-resume/sample-resume.pdf)） | [REWRITE_EVIDENCE.md](examples/REWRITE_EVIDENCE.md) |
+## 为什么要用 Targeted Resume？你能直接获得的 5 个好处
+
+| 你正在被折磨的问题 | Targeted Resume 怎么解决 | 用了之后带来的实际好处 |
+| :--- | :--- | :--- |
+| **1. 成果散落几十个对话，写简历靠回忆** | 通过本地对话钩子或 MCP 执行 `growth.mjs evolve`，自动沉淀成果至 `private/profile.json`，记录**项目名、Harness 全称、模型全称与日期**（`provenance`）并保留快照 | **边干活边自生长，写歪了一句话撤回**：无需事事手工审批；随时说「撤回上一条进化」或「删掉那条 ×××」即可原子回退 |
+| **2. 一份通稿海投撞墙，看不清录用硬判据** | 配置[博查 Web Search](https://open.bochaai.com/)（[技能页](https://clawhub.ai/Iuriak/bocha-web-search)）核对公开招聘原帖，提炼 3–5 条硬判据，经 `audit:copy` 竞争力改写与直接联系方式门禁校验 | **让真实岗位决定这一页写什么**：不照抄底稿、不出现防御性自曝套话，且页首始终保留有效直接联系方式 |
+| **3. 排版跑版、跨平台缺字、导出成两页** | 内置 `mono-highlight-a4` 纯黑白单页排版引擎与跨平台字体子集自愈（`ensure-fonts.mjs`） | **一页 A4 刚好拿去投**：同步交付印刷级单页 PDF 与内嵌 PDF 下载按钮的离线 HTML 预览页 |
+| **4. 换个 Agent 就要重喂履历、规则太重塞爆上下文** | 宿主侧仅挂 `<= 12` 行纯轻转发桩，主 `SKILL.md` 保持 23 行轻盈路由，重型规范拆入五大子工作区并由 `sync-indexes.mjs` 自动维护 `INDEX.md` | **本机多端与云端共享同一份经历库，常驻零负担**：针对 ChatGPT / Codex / Dots 内置专属反防御与禁刷哈希调校（强制联动 `no-negative-echo`） |
+| **5. 担心个人履历与联系方式外泄** | 所有真实履历、联系方式与岗位交付严格隔离在 Git 忽略的 `private/` 目录，公开检索仅发送公开岗位关键词 | **一人一工作区，隐私边界清晰可控**：模板、引擎与公开脱敏样例可自由开源复用，个人数据永不入库 |
 
 ## AI-native 一键安装提示词
 
@@ -80,18 +91,27 @@ Please install and configure the "Targeted Resume" self-evolving career fact sto
 
 </details>
 
-## 自生长自进化与多端互通
+## 真实案例与在线样张
+
+| 案例 | 底稿与场景 | 在线预览与 PDF | 来源对照 |
+| :--- | :--- | :--- | :--- |
+| **郭雨辰 · 兼职数学教师** | OpenAI Codex 从 161 个历史对话沉淀 **14 条经历 / 23 个事实要点**，核对合肥与南京教培招聘原帖试讲要求，置顶 12 页微课与配音成品 | [完整对话截图与单页成品](docs/cases/codex-math-tutor/README.md) | [案例说明](docs/cases/codex-math-tutor/README.md) |
+| **缪雨轩 · 前沿部署 / AI Agent** | 同一 `profile.json` 面向前沿部署与 AI Agent 岗位重构置顶重点与工程指标 | [中文页](https://yuchen486.github.io/targeted-resume/yuxuan-miao-zh-CN.html)（[PDF](https://yuchen486.github.io/targeted-resume/yuxuan-miao-zh-CN.pdf)） · [English](https://yuchen486.github.io/targeted-resume/yuxuan-miao-en.html)（[PDF](https://yuchen486.github.io/targeted-resume/yuxuan-miao-en.pdf)） | [EVIDENCE.md](examples/yuxuan-miao/EVIDENCE.md) |
+| **缪雨轩 · AI4S 科学计算仿真** | 同一 `profile.json` 面向科学计算与物理仿真岗位跨赛道重构叙事 | [中文页](https://yuchen486.github.io/targeted-resume/yuxuan-miao-ai4s-zh-CN.html)（[PDF](https://yuchen486.github.io/targeted-resume/yuxuan-miao-ai4s-zh-CN.pdf)） · [English](https://yuchen486.github.io/targeted-resume/yuxuan-miao-ai4s-en.html)（[PDF](https://yuchen486.github.io/targeted-resume/yuxuan-miao-ai4s-en.pdf)） | [EVIDENCE.md](examples/yuxuan-miao/EVIDENCE.md) |
+| **默认虚构基线** | 仓库内置双岗位虚构样例，用于离线工作台演示与自动化回归验收 | [在线样张](https://yuchen486.github.io/targeted-resume/sample-resume.html)（[PDF](https://yuchen486.github.io/targeted-resume/sample-resume.pdf)） | [REWRITE_EVIDENCE.md](examples/REWRITE_EVIDENCE.md) |
+
+## 它到底是怎么运转的？（自生长与多端互通）
 
 ### 日常三句话就够了
 
-- **首次建档**：「根据本项目和我们的历史对话，帮我建立一份有来源的个人职业档案。」（支持附带旧简历、README、DOCX、PDF 或扫描件）
-- **按岗定制**：「使用 `$targeted-resume` 帮我在合肥或南京找一份教培机构的兼职数学教师（或附上目标 JD），核对招聘原帖要求后生成一页简历。」
-- **随时掌控自进化**：日常项目成果会自动进化写入 `private/profile.json` 并附带来源（项目 / Harness 全称 / 模型全称 / 日期）；觉得写偏了随时说「撤回上一条进化」「删掉那条 ×××」或「停止收录 / 恢复收录」。
+1. **首次建档**：「根据本项目和我们的历史对话，帮我建立一份有来源的个人职业档案。」（支持附带旧简历、README、DOCX、PDF 或扫描件）
+2. **按岗定制**：「使用 `$targeted-resume` 帮我在合肥或南京找一份教培机构的兼职数学教师（或附上目标 JD），核对招聘原帖要求后生成一页简历。」
+3. **随时掌控自进化**：日常项目成果会自动进化写入 `private/profile.json` 并附带来源（项目 / Harness 全称 / 模型全称 / 日期）；觉得写偏了随时说「撤回上一条进化」「删掉那条 ×××」或「停止收录 / 恢复收录」。
 
 ### 部署模式与能力分层
 
 | 模式 | 覆盖宿主 | 核心机制 | 接入入口 |
-| --- | --- | --- | --- |
+| :--- | :--- | :--- | :--- |
 | **本地多 Agent 互联** | WorkBuddy、Qoder、Qwen Code、Codex / Antigravity / Copilot（`~/.agents/skills/`）、Claude Code、Cursor / Windsurf / Trae | `scripts/setup-env.*` 验收后自动挂载 `<= 12` 行纯轻链接与 `private/mcp-config.json`（`stdio` MCP），多端并发共享同一经历库 | [本地多端指南](skills/targeted-resume/workspaces/multi-agent/local-hub.md) |
 | **本地对话自进化钩子** | OpenAI Codex（已实测）、Claude Code（可选） | `UserPromptSubmit` 钩子识别工作区真实已完成成果（支持项目上下文、本地文件或公开 `https://` 链接），直接进化入库并记 `provenance`，安装时支持 `--verify` 自检 | [本地对话钩子指南](docs/codex-automatic-capture.md) |
 | **云端常驻与在线连接器** | Muse、豆包桌面端、ChatGPT Dots（Secure MCP Tunnel）、Coze、Dify、ChatGPT Actions | `docker compose up -d` 或 `agent-server.mjs` 提供 Bearer REST、OpenAPI 3.1、Streamable HTTP MCP（含 `evolve`/`revert` 与策略提示词）及短期签名下载直链 | [在线平台与策略卡](docs/multi-agent-connect.md) |
@@ -101,7 +121,7 @@ Please install and configure the "Targeted Resume" self-evolving career fact sto
 主技能 [`skills/targeted-resume/SKILL.md`](skills/targeted-resume/SKILL.md) 保持轻盈路由，重型规则拆入五大领域子工作区；每个子工作区及 `docs/`、`scripts/`、`examples/` 均配备由 `node scripts/sync-indexes.mjs` 自动维护的 `INDEX.md`。
 
 | 子工作区 / 入口 | 文件索引 | 职责与读取时机 |
-| --- | --- | --- |
+| :--- | :--- | :--- |
 | **主技能总路由** | [`skills/targeted-resume/SKILL.md`](skills/targeted-resume/SKILL.md) | 23 行轻盈路由枢纽，配套 [`agents/openai.yaml`](skills/targeted-resume/agents/openai.yaml) 与 [`delivery.json`](skills/targeted-resume/delivery.json) |
 | **建档与数据契约** | [`workspaces/profile-core/INDEX.md`](skills/targeted-resume/workspaces/profile-core/INDEX.md) | 对话/项目/材料建档五步流（`workflow.md`）与 `profile.json` / `variant.json` 契约（`schema.md`） |
 | **按岗定制与单页导出** | [`workspaces/tailor-export/INDEX.md`](skills/targeted-resume/workspaces/tailor-export/INDEX.md) | 招聘原帖硬判据拆解、五维硬证据、反防御改写（`positioning.md`）与 `mono-highlight-a4` 导出规范（`export-spec.md`） |
@@ -110,7 +130,7 @@ Please install and configure the "Targeted Resume" self-evolving career fact sto
 | **ChatGPT / Codex 专属调校** | [`workspaces/host-adapters/INDEX.md`](skills/targeted-resume/workspaces/host-adapters/INDEX.md) | 面向 ChatGPT / OpenAI Codex / Dots 的强制 `no-negative-echo`、语义泛化与禁刷哈希规范（`chatgpt-codex.md`） |
 | **文档、脚本与案例索引** | [`docs/INDEX.md`](docs/INDEX.md) · [`scripts/INDEX.md`](scripts/INDEX.md) · [`examples/INDEX.md`](examples/INDEX.md) | 仓库完整文档、CLI 脚本与双真实案例自动索引（机器总入口见 [`llms.txt`](llms.txt)） |
 
-## 环境与常用命令
+## 3 分钟快速开始与常用命令
 
 ```powershell
 # Windows（macOS / Linux 运行 bash scripts/setup-env.sh）
@@ -120,7 +140,7 @@ powershell -ExecutionPolicy Bypass -File scripts/setup-env.ps1
 已有独立 Node.js 22.13+ 环境可直接调用 `node scripts/<脚本>.mjs`（Windows PowerShell 或 `conda run` 下直接调用避免 `--` 参数分隔符被吞）。
 
 | 场景 | 命令 | 说明 |
-| --- | --- | --- |
+| :--- | :--- | :--- |
 | **直接自进化与撤回** | `node scripts/growth.mjs evolve --id <ID> --project <项目> --harness "<Harness全称>" --model "<模型全称>" --source "<出处>" --excerpt "<成果>"` | 直接进化写入 `profile.json` 并留存快照；随时 `growth.mjs revert --last` 或 `revert --id <ID>` 原子回退 |
 | **对话钩子安装与打通验证** | `node scripts/install-capture-hooks.mjs --host codex\|claude\|all --verify` | 幂等安装 `UserPromptSubmit` 钩子并在隔离沙箱端到端演练进化与回退 |
 | **子工作区索引自同步** | `node scripts/sync-indexes.mjs [--check]` | 新增或改动文件后自动刷新全部 8 份 `INDEX.md`（`--check` 零漂移门禁） |
@@ -136,8 +156,8 @@ powershell -ExecutionPolicy Bypass -File scripts/setup-env.ps1
 - **[Monica-423（何亦婷）](https://github.com/Monica-423)**：共同维护者，负责 Codex 日常对话自动收录钩子（`UserPromptSubmit`）、开发/部署工作区隔离守卫（`.targeted-resume-development`）、Streamable HTTP MCP 兼容修复以及 Codex / 豆包 / ChatGPT Dots 跨宿主集成实测与[实测报告](docs/field-testing/agent-integration-field-report-2026-12-08.md)。
 - **AI 协作代理**：OpenAI Codex 与 Antigravity / Google DeepMind。
 
-## 许可与贡献
+## ASC 2.0 生态与许可协议
 
-本项目同时作为 **[生生 · Eve of RSI (ASC 2.0)](https://github.com/yuxuan6426/eve-of-rsi)** 协议的旗舰独立细胞最佳实践案例（私有事实边界隔离 + 跨会话可撤回增长 + 无损历史压缩实测）。
+本项目同时作为 **[生生 · Eve of RSI (ASC 2.0 v2.2)](https://github.com/yuxuan6426/eve-of-rsi)** 协议的旗舰独立细胞最佳实践案例（私有事实边界隔离 + 跨会话可撤回增长 + 无损历史压缩实测）。
 
 本项目采用 **Apache License 2.0**（含明示专利授权），再分发请保留 [LICENSE](LICENSE) 与 [NOTICE](NOTICE)。三分支开发晋级（`develop` → `staging` → `main`）与提交流程见 [CONTRIBUTING.md](CONTRIBUTING.md)，第三方许可见 [THIRD_PARTY.md](THIRD_PARTY.md)。
