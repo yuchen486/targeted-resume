@@ -8,10 +8,10 @@
 
 <p>
   <a href="https://github.com/yuchen486/targeted-resume/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/yuchen486/targeted-resume/actions/workflows/ci.yml/badge.svg" /></a>
-  <img alt="Mono Highlight A4" src="https://img.shields.io/badge/Output-Mono%20Highlight%20A4%20PDF%20%2B%20HTML-0F172A?style=flat-square" />
-  <img alt="Cross-Harness" src="https://img.shields.io/badge/Harnesses-Codex%20%7C%20Antigravity%20%7C%20Claude%20Code%20%7C%20WorkBuddy-1E3A5F?style=flat-square" />
-  <img alt="ASC 2.0 v2.2" src="https://img.shields.io/badge/ASC%202.0-v2.2%20Showcase-C2410C?style=flat-square" />
-  <img alt="Apache-2.0" src="https://img.shields.io/badge/License-Apache--2.0-334155?style=flat-square" />
+</p>
+
+<p>
+  <code>Mono Highlight A4 PDF + HTML</code> · <code>Codex | Antigravity | Claude Code | WorkBuddy</code> · <code>ASC 2.0 v2.2 Showcase</code> · <a href="LICENSE">Apache-2.0</a>
 </p>
 
 </div>
